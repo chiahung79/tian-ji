@@ -388,6 +388,14 @@ async function playStars(cast) {
   await click('track')
   await click('fight')
   await screenshot('phoenix')
+  for (const [width,height] of [[320,568],[568,320],[360,740],[667,375]]) {
+    await page.setViewportSize({width,height})
+    const ally = await page.locator('.ally').boundingBox()
+    const bar = await page.locator('.artbar strong').boundingBox()
+    const commands = await page.locator('.commands').boundingBox()
+    assert.ok(ally.y + ally.height <= commands.y, 'spell panel must leave the spirit visible')
+    assert.ok(ally.x + ally.width <= bar.x || ally.y + ally.height <= bar.y, 'active art must not obscure the spirit')
+  }
   await page.setViewportSize({width:390,height:844})
   await screenshot('phoenix-mobile')
   await win()

@@ -2283,3 +2283,19 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .artbar button,.artbar strong {padding:5px}
   .eyebrow button {font-size:12px}
 }
+@media(max-width:760px) and (orientation:portrait) and (max-height:800px) {
+  .combatScene:has(+ #fightHud .artbar) {bottom:max(36%,275px)}
+  .combatScene .monster {width:min(50vw,28vh);bottom:4%}
+  .spell {font-size:12px;gap:3px;padding:7px 2px}
+}
+@media(max-width:760px) and (orientation:landscape) and (max-height:440px) {
+  .combatScene {bottom:max(30%,109px)}
+  .combatScene .ally {left:4%;bottom:3%;width:21vh}
+  .combatScene .fighter {left:15%;width:32vh}
+  .combatScene .monster {width:35vh;right:4%;bottom:1%}
+  .feedback {flex-wrap:nowrap;gap:5px}
+  .feedback span {white-space:nowrap}
+  .feedback span:nth-child(2) {order:0;width:auto;white-space:normal;font-size:11px}
+  .feedback button {flex:none}
+  .spell {gap:3px;font-size:11px;padding:5px 1px}
+}
