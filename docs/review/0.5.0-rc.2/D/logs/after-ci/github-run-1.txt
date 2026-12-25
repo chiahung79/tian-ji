@@ -1,0 +1,11 @@
+https://github.com/chiahung79/tian-ji/actions/runs/51752934828 (commit 1a46e0f, ubuntu-24.04), read on 2026-12-25
+Every step before the browser suite passed. From "npx playwright test --project=chromium --workers=2":
+
+  ✘   49 [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (30.0s)
+
+  1) [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness
+
+    Test timeout of 30000ms exceeded.
+
+  1 failed
+  105 passed (1.5m)

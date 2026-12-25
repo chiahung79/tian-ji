@@ -1,0 +1,15 @@
+How long site.stop() takes, by the state of the connections. Limit 15 s by hand, 4 s in browsers.
+
+Before the fix, by hand
+  no connection                                -> stopped after 0 ms
+  one that finished a request and stays open   -> stopped after 0 ms
+  one opened but never used                    -> still waiting after 15001 ms
+Before the fix, visits to the opening page
+  chromium (macOS)   25 visits, unused connection left behind  0 times, slow to stop  0 times
+  firefox  (macOS)   25 visits, unused connection left behind 13 times, slow to stop 13 times, never slow without one
+  webkit   (macOS)   25 visits, unused connection left behind  0 times, slow to stop  0 times
+  chromium (Linux)  120 visits, unused connection left behind  1 time,  slow to stop  0 times
+
+After the fix
+  by hand            all three cases stopped after 0 ms
+  firefox  (macOS)   25 visits, unused connection left behind  7 times, slow to stop  0 times

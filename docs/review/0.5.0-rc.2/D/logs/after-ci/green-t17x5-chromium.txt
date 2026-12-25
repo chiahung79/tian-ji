@@ -1,0 +1,32 @@
+$ npx playwright test --project=chromium --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 25 tests using 2 workers
+
+  ✓   1 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.7s)
+  ✓   2 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.0s)
+  ✓   3 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.3s)
+  ✓   5 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (167ms)
+  ✓   4 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.0s)
+  ✓   7 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.3s)
+  ✓   6 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.7s)
+  ✓   8 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.3s)
+  ✓  10 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (227ms)
+  ✓   9 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.0s)
+  ✓  12 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.4s)
+  ✓  11 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.7s)
+  ✓  13 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.4s)
+  ✓  15 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (167ms)
+  ✓  14 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.9s)
+  ✓  17 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.3s)
+  ✓  16 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.7s)
+  ✓  18 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.3s)
+  ✓  20 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (198ms)
+  ✓  19 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.8s)
+  ✓  22 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.4s)
+  ✓  21 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.7s)
+  ✓  23 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.4s)
+  ✓  25 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (186ms)
+  ✓  24 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.1s)
+
+  25 passed (54.6s)
+exit 0

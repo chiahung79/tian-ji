@@ -1,0 +1,8 @@
+$ npx playwright test --project=chromium --retries=0 --grep T18-C7
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (1.1s)
+
+  1 passed (10.7s)
+exit 0

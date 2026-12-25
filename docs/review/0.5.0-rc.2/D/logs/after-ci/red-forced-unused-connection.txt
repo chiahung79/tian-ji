@@ -1,0 +1,16 @@
+$ npx playwright test --project=chromium --retries=0 --grep T18-C7
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (30.2s)
+
+
+  1) [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results/c--T18-C7-A-failed-write-d-f4337-take-back-offline-readiness-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness 
+exit 1

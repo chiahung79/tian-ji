@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { connect } from 'node:net'
 import { describe, expect, test } from 'vitest'
 import { serve } from '../e2e/server.ts'
 
@@ -57,4 +59,16 @@ describe('[T20-D3] A host is judged by what it really sends', () => {
     expect(text).toMatch(/^sw\.js: differs/m)
     expect(exit).toBe(1)
   })
+})
+
+// Browsers open connections ahead of need. One that was never used kept a finished case waiting until it timed out.
+test('[T18-D6] The test host stops at once, even while a connection nobody used is open', async () => {
+  const site = await serve(BUILD)
+  const unused = connect(Number(new URL(site.url).port), '127.0.0.1')
+  await once(unused, 'connect')
+  // Connections are accepted in order, so after this answer the server certainly holds the unused one
+  await (await fetch(site.url)).text()
+  const limit = new Promise((resolve) => setTimeout(resolve, 2000, 'still waiting'))
+  expect(await Promise.race([site.stop().then(() => 'stopped'), limit])).toBe('stopped')
+  unused.destroy()
 })

@@ -157,3 +157,40 @@
 本報告交付時來源尚未提交。2026-12-25 依 Old Siao 指示提交為 `a8556721a0e963a87d2f37befb58558e09e594d6`，由該提交重建的檔案與候選包逐位元相同，並已補進 `manifest.json`。
 
 2026-12-25，Old Siao 告知 D 批 PASS 之後，開發者發現[放行單](../../../release-candidate.md)的逐檔雜湊表仍是已作廢的舊候選包（建置 `461daae764e2`），重建時漏改。候選包、`manifest.json` 與本報告的內容都正確，不受影響。放行單現在直接連到 `manifest.json`，不再另抄一份。
+
+## 推送後的第一次 CI
+
+2026-12-25，GitHub 第一次執行 `check` 時失敗（[紀錄](logs/after-ci/github-run-1.txt)）。Chromium 105 案通過，T18-C7 在 30 秒逾時。**推定是測試工具的問題，不是遊戲。**
+
+- 原因：測試伺服器的 `stop()` 會等所有連線結束。瀏覽器有時預先開一條連線卻沒有用上，收尾就一直等到逾時。
+- 證據：
+  - 手動留一條這種連線，15 秒仍停不下來。Firefox 25 次造訪有 13 次留下它，正好就是變慢的 13 次（[量測](logs/after-ci/unused-connections.txt)）。
+  - 在 T18-C7 放進一條這種連線，錯誤訊息與 GitHub 上的相同，當時遊戲畫面的反應都正確（[紀錄](logs/after-ci/red-forced-unused-connection.txt)）。
+- 為何是推定：Chromium 沒有在本機自然重現過同樣的卡住，也沒有取得 GitHub 那次失敗當下的畫面。
+- 修正：`tests/e2e/server.ts` 停止時一併關閉連線。新案例 T18-D6 修正前三次都失敗（[紅燈](logs/after-ci/red-stop.txt)），修正後都通過。沒有增加重試、延長時限或略過案例。
+- 影響：`src/` 沒有改動，重建的檔案與候選包逐位元相同，候選包與 D 批結論不變。第 3 輪的 Firefox 逾時另有明確的卡住位置，不是這個原因。
+
+修正後整輪重跑，零重試（[紀錄](logs/after-ci/)）：
+
+| 環境 | 結果 |
+| --- | --- |
+| 單元測試 | 157 passed |
+| macOS，三引擎 | 各 25（T17 五連跑）+ 106 passed |
+| Linux 容器，`check` 工作，Chromium 與 WebKit 候選工作 | 通過，建置檔與候選包逐位元相同 |
+| Linux 容器，Firefox 候選工作 | T17 五連跑 25 passed；全套 105 passed、**1 failed**（T14-B3），見下 |
+| `audit:release` | 仍是 15 個問題，維持 HOLD |
+
+GitHub 上的結果要等修正推送後才知道。
+
+### 未解：Linux Firefox 有一次第二分頁載入逾時
+
+T14-B3「再玩一次」在開第二個分頁時，網頁 30 秒沒有載入完成（[紀錄](logs/after-ci/open-linux-candidate-firefox.txt)）。**原因未明，沒有修正。**
+
+- 這一案不使用上面修正的測試伺服器，不是同一個原因。
+- 當時電腦記憶體吃緊，但同時執行的其他案例速度正常，所以不能歸因於過載。
+- 之後三種方式都沒有重現：
+  - 5 個雙分頁案例各 25 次，共 [125 次](logs/after-ci/search-two-tab-cases-x25.txt)。
+  - 反覆開第二分頁 [184 次](logs/after-ci/search-second-tab-loop.txt)。
+  - Firefox [全套兩次](logs/after-ci/search-full-firefox-x2.txt)，各 106 passed，並開啟追蹤。
+- 不能排除是遊戲的問題。若是，玩家會看到第二個分頁打不開，重新整理前無法使用；存檔不受影響，因為那個分頁還沒有開始遊戲。
+- 再發生時，請用 `--trace retain-on-failure` 保留證據。

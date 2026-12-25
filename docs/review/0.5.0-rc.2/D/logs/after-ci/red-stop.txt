@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 <project>
+
+ ❯ tests/unit/host.test.ts (15 tests | 1 failed) 3763ms
+   × [T18-D6] The test host stops at once, even while a connection nobody used is open 2017ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/host.test.ts > [T18-D6] The test host stops at once, even while a connection nobody used is open
+AssertionError: expected 'still waiting' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "still waiting"
+
+ ❯ tests/unit/host.test.ts:72:74
+     70|   await (await fetch(site.url)).text()
+     71|   const limit = new Promise((resolve) => setTimeout(resolve, 2000, 'st…
+     72|   expect(await Promise.race([site.stop().then(() => 'stopped'), limit]…
+       |                                                                          ^
+     73|   unused.destroy()
+     74| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  16:28:30
+   Duration  3.87s (tests 99%)
+

@@ -105,6 +105,7 @@
 | ID | 測試名稱或描述 |
 | --- | --- |
 | T17-D5 | The offer of a new version moves nothing the player is about to press（360、1440 px） |
+| T18-D6 | `tests/unit/host.test.ts` The test host stops at once, even while a connection nobody used is open（測試工具） |
 | T20-D1 | With the recommended headers the game plays, saves and returns offline（根目錄、子路徑） |
 | T20-D2 | Another site cannot put the game in a frame |
 | T20-D3 | `tests/unit/host.test.ts` A host is judged by what it really sends（2 種正確、12 種錯誤） |

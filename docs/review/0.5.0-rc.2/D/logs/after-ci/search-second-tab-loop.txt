@@ -1,0 +1,3 @@
+Firefox on Linux, two loops at once: open the game, then a second tab, straight away, once the copy is ready, or after a reload.
+firefox 92 second tabs, stuck: 0, ms median 192, slowest 389,391,437,926
+firefox 92 second tabs, stuck: 0, ms median 173, slowest 337,337,397,463

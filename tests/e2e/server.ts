@@ -45,7 +45,12 @@ export async function serve(dir: string, { base = '/', proper = false, spoil = n
     /** Awaited before answering a matching path. Both faults hit only worker installs, never the page itself. */
     hold: null as { path: RegExp; until: Promise<void> } | null,
     url: '',
-    stop: () => new Promise((resolve) => server.close(resolve)),
+    stop: () =>
+      new Promise((resolve) => {
+        server.close(resolve)
+        // Closing alone waits for connections that a browser opened ahead of need and never used.
+        server.closeAllConnections()
+      }),
   }
   const server = createServer(async (request, response) => {
     if (site.down) return void request.socket.destroy()
