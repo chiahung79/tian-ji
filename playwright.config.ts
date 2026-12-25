@@ -14,7 +14,7 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: 'npm run preview',
+    command: 'npm run preview:classic',
     url: 'http://localhost:4173',
     reuseExistingServer: false,
   },

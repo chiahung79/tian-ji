@@ -1,0 +1,103 @@
+import { chromium } from '@playwright/test'
+import { createServer, preview } from 'vite'
+import assert from 'node:assert/strict'
+
+const browser = await chromium.launch()
+try {
+  for (const development of [true, false]) {
+    const server = development
+      ? await createServer({ configFile: 'realm/vite.mjs', server: { host: '127.0.0.1', port: 5186 } }).then(
+          (s) => s.listen(),
+        )
+      : await preview({ build: { outDir: 'realm/dist' }, preview: { host: '127.0.0.1', port: 4186 } })
+    try {
+      const origin = server.resolvedUrls.local[0]
+      const ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      })
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.setDefaultTimeout(8000)
+      await page.goto(origin)
+      await page.tap('[data-do="profile"]:visible')
+      await page.tap('[data-do="edit"]')
+      await page.fill('#alias', '初月')
+      await page.tap('[data-do="face.4"]')
+      await page.tap('[data-do="saveMember"]')
+      await page.tap('dialog .close')
+      await page.tap('nav [data-do="academy"]')
+      for (const [id, right] of [[0, 1], [1, 0], [2, 2]]) {
+        await page.tap('[data-do="lesson.' + id + '"]')
+        await page.tap('[data-do="answer.' + ((right + 1) % 3) + '"]')
+        assert.match(await page.textContent('#feedback'), /再試/)
+        await page.tap('[data-do="answer.' + right + '"]')
+        await page.tap('dialog [data-do="academy"]')
+      }
+      await page.reload()
+      await page.tap('[data-do="profile"]:visible')
+      assert.match(await page.innerText('dialog'), /初月/)
+      assert.match(await page.innerText('dialog'), /3 \/ 3/)
+      await page.tap('dialog .close')
+      await page.tap('#start')
+      const pad = await page.locator('#pad').boundingBox()
+      const touch = await ctx.newCDPSession(page)
+      const point = { x: pad.x + pad.width / 2, y: pad.y + pad.height / 2 }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ ...point, x: point.x + 32 }],
+      })
+      await page.waitForTimeout(340)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('tianji.zhaoye.1')).x > 792)
+      await page.tap('#task')
+      await page.tap('[data-do="mirror"]')
+      await page.tap('#task')
+      await page.tap('[data-do="flip.1"]')
+      await page.tap('[data-do="unlock"]')
+      await page.tap('dialog .close')
+      assert.ok(await page.locator('#pet i').isVisible())
+      for (const viewport of [
+        { width: 360, height: 740 },
+        { width: 844, height: 390 },
+      ]) {
+        await page.setViewportSize(viewport)
+        await page.tap('.tools [data-do="library"]')
+        const overflow = await page.locator('#modal').evaluate((el) => el.scrollWidth - el.clientWidth)
+        assert.ok(overflow <= 1)
+        await page.tap('dialog .close')
+      }
+      // A failed replacement must keep both the screen and the underlying record.
+      await page.tap('.tools [data-do="profile"]')
+      await page.tap('[data-do="reset"]')
+      const before = await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1'))
+      await page.evaluate(() => {
+        Storage.prototype.setItem = () => { throw new DOMException('Quota', 'QuotaExceededError') }
+      })
+      await page.tap('[data-do="erase"]')
+      await page.waitForSelector('dialog .alert')
+      assert.ok(await page.locator('#field').isVisible())
+      assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), before)
+      await page.tap('dialog .close')
+      await page.tap('#hud [data-do="home"]')
+      await page.tap('nav [data-do="school"]')
+      await page.tap('dialog a')
+      await page.waitForSelector('#app button')
+      assert.match(await page.title(), /渡川/)
+      assert.deepEqual(errors, [])
+      await ctx.close()
+      console.log(
+        'PASS | ' +
+          (development ? 'Vite dev' : 'Vite preview') +
+          ' | profile, academy, touch, phone portrait/landscape, failed write, classic link',
+      )
+    } finally {
+      await server.close()
+    }
+  }
+} finally {
+  await browser.close()
+}
