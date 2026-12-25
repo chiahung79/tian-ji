@@ -1,2 +1,2 @@
-# tian-ji
-Tian Ji
+# Tian Ji
+Tian Ji 天機
