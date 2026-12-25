@@ -1,9 +1,12 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列六張圖及自繪標題圖示,未決定,待確認,playtest-only
-realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列六張圖及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/index.html,file,天機官網與照夜行含下列九張圖及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列九張圖及自繪標題圖示,未決定,待確認,playtest-only
 realm/art/actors.webp,file,TianJi-RPG.zip 角色圖集,未決定,待確認,playtest-only
 realm/art/lake.webp,file,TianJi-RPG.zip 月湖白狐,未決定,待確認,playtest-only
 realm/art/village.webp,file,TianJi-RPG.zip 棲霞村,未決定,待確認,playtest-only
 realm/art/grove.webp,file,TianJi-RPG.zip 迴音林,未決定,待確認,playtest-only
 realm/art/isle.webp,file,本專案以圖像生成工具製作潮音洲,未決定,待確認,playtest-only
 realm/art/long.webp,file,本專案以圖像生成工具製作澄瀾,未決定,待確認,playtest-only
+realm/art/snow.webp,file,本專案以圖像生成工具製作星落關,未決定,待確認,playtest-only
+realm/art/sky.webp,file,本專案以圖像生成工具製作觀星臺,未決定,待確認,playtest-only
+realm/art/bird.webp,file,本專案以圖像生成工具製作霜翎,未決定,待確認,playtest-only
