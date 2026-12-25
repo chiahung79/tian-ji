@@ -34,6 +34,8 @@ test('paths connect every quest, herb and inscription without leaving the terrai
       [520, 630],
       [991, 373],
       [1002, 683],
+      [1164, 524],
+      [1100, 570],
     ],
     [
       [807, 735],
@@ -45,6 +47,10 @@ test('paths connect every quest, herb and inscription without leaving the terrai
       [540, 539],
       [1090, 580],
       [813, 676],
+    ],
+    [
+      [830,744], [990,598], [374,464], [1240,411], [830,317], [773,478],
+      [830,798], [486,597], [1232,554], [523,330],
     ],
   ]
   for (const [map, ps] of points.entries()) {
@@ -63,7 +69,7 @@ test('paths connect every quest, herb and inscription without leaving the terrai
   }
 })
 test('clicking a pond snaps to the nearest reachable point', () => {
-  for (const map of [0, 1]) {
+  for (const map of [0, 1, 2]) {
     const p = route(map, { x: 812, y: 468 }, { x: 1655, y: 925 }).at(-1)
     assert.ok(inside(map, p.x, p.y))
   }
@@ -71,7 +77,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 4 },
+    { schema: 5 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -82,6 +88,9 @@ test('invalid or inconsistent saves cannot be restored', () => {
     { marks: [2, 2] },
     { learned: [8] },
     { marks: null },
+    { cards: [] },
+    { cards: Array(8).fill(3) },
+    { cards: Array(8).fill('字'.repeat(43)) },
     { ending: '山' },
     { note: '字'.repeat(1201) },
     { extra: 'no' },
@@ -99,7 +108,7 @@ test('the route follows progress regardless of seal order', () => {
     [{ fire: true }, 'beast'],
     [{ wolf: true, victories: 1 }, 'exit'],
     [{ map: 0 }, 'gate'],
-    [{ ending: '山' }, 'free'],
+    [{ ending: '山' }, 'ferry'],
   ]) {
     Object.assign(s, patch)
     assert.equal(quest(s)[0], next)
@@ -148,12 +157,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 3, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 4, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 3 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 4 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -201,4 +210,63 @@ test('the eight clues correspond to different trigrams and never skip a wrong gu
     for (let i = 0; i < 8; i++) assert.equal(lightSeal(index, i), i === answer ? index + 1 : index)
   }
   assert.equal(lightSeal(8, 7), 8)
+})
+
+const island = () => ({ ...fresh(), started: true, mirror: true, fox: true, fire: true, thunder: true,
+  victories: 1, wolf: true, ending: '村', map: 2, x: 830, y: 744 })
+
+test('schema 3 saves continue at the ferry without inventing missing data', async () => {
+  const { loadJourney } = await import('./rules.mjs')
+  const s = { ...island(), map: 0, name: '雨', note: '船', seals: 8, companion: 'wolf' }
+  const old = { ...s, schema: 3 }
+  for (const k of ['cards','tide','finale','shells','ranks','studyRing','honours','title']) Reflect.deleteProperty(old, k)
+  assert.deepEqual(loadJourney(old), s)
+  assert.equal(loadJourney({ ...old, tide: 3 }), null)
+  assert.equal(loadJourney({ ...old, map: 2 }), null)
+  delete old.sound
+  assert.equal(loadJourney(old), null)
+})
+test('the first ending determines which altar opens first and the second ending permits dragon travel', () => {
+  const s = island()
+  assert.ok(usable(s))
+  assert.equal(quest(s)[0], 'keeper')
+  s.tide = 1
+  assert.equal(quest(s)[0], 'lotus')
+  assert.equal(quest({ ...s, ending: '山' })[0], 'bell')
+  for (const patch of [{ map: 3 }, { ending: '' }, { companion: 'dragon' }, { tide: 5 },
+    { finale: '燈' }, { chase: true }, { shells: 8 }, { ranks: [0,1,0] }, { ranks: [4,0,0] },
+    { studyRing: 1024 }, { title: '隨意' }, { honours: ['燈','燈'] }])
+    assert.equal(usable({ ...s, ...patch }), false)
+  assert.ok(usable({ ...s, tide: 4, victories: 2, finale: '燈', honours: ['燈'], companion: 'dragon' }))
+})
+test('generation and overcoming are different cycles, dragon armour uses the inverse relation', async () => {
+  const { relation, tideWeak } = await import('./rules.mjs')
+  assert.deepEqual(Array.from({length:10}, (_, n) => relation(n)), [1,2,3,4,0,2,3,4,0,1])
+  let b = duel(island())
+  for (let round = 0; round < 5; round++) {
+    const weak = tideWeak(b)
+    assert.equal(relation(weak + 5), stance(b)[2])
+    const miss = turn(b, 10 + (weak + 1) % 5, '月白')
+    assert.ok(miss.hp < b.hp)
+    assert.equal(turn(b, 2, '月白'), null)
+    b = turn(b, 10 + weak, '月白')
+    assert.equal(b.hp, 100)
+  }
+  assert.equal(turn(duel(fresh()), 10, '月白'), null)
+})
+test('training spends finite rewards for the active spirit and changes battle', async () => {
+  const { pearls, train } = await import('./rules.mjs')
+  const s = island()
+  assert.equal(pearls(s), 1)
+  assert.ok(train(s))
+  assert.equal(train(s), false)
+  assert.deepEqual(s.ranks, [1,0,0])
+  assert.equal(usable({ ...s, ranks: [2,0,0] }), false)
+  assert.ok(duel(s).guard > duel(island()).guard)
+  s.shells = 7
+  assert.equal(pearls(s), 3)
+  assert.ok(train(s))
+  assert.ok(train(s))
+  assert.equal(train(s), false)
+  assert.ok(usable(s))
 })

@@ -1978,7 +1978,8 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 .identity {margin-bottom:12px}
 .identity h3 {overflow-wrap:anywhere}
 .identity button {margin-left:auto;flex:none;padding-inline:12px}
-#alias {
+#paper {display:block; width:100%; height:auto; margin-bottom:18px}
+#alias, #reflection {
   display:block;
   width:100%;
   margin:12px 0 22px;
@@ -2076,3 +2077,113 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 }
 .riddle h3 {font-size:clamp(14px,4vw,20px);line-height:1.6;text-wrap:balance}
 #clue {color:var(--sea);margin:16px 0 0}
+
+/* Volume two · island and dragon */
+:root {
+  --isle: url(art/isle.webp);
+  --dragon: url(art/long.webp);
+}
+.isle {background:var(--isle) center/cover}
+.actor.a8 {background:var(--dragon) center/contain no-repeat}
+#duel.seaDuel {
+  background:linear-gradient(#08202ed9, #0c333750 50%,#071d28ed),var(--isle) center/cover;
+}
+.poi[data-do="to.warden"] {--size:175px}
+#pet .a8 {width:125px;filter:drop-shadow(0 0 9px #006363)}
+.combatScene .ally:is(.a8,.a7) {scale:-1 1}
+.combatScene .ally.a7 {--flip:1}
+.isle.lanterns:after,.isle.moonlit:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 16%,#fff5a8a1,transparent 60%);
+}
+.isle.moonlit:after {background:linear-gradient(#34278699,#13649c55);mix-blend-mode:multiply}
+#guest {
+  position:absolute; bottom:2%; left:50%; transform:translateX(-50%); pointer-events:none;
+  background:#052028cd; color:#ffe5b7; padding:4px 10px; border-radius:3px; white-space:nowrap;
+}
+#home.second {
+  background:linear-gradient(180deg,#00141fe6,transparent 35%,#02223455 64%,#02191de6 85%),
+    linear-gradient(90deg,#041920f5,#071f26cb 30%,#17343622 74%),var(--isle) center/cover;
+}
+.coverDragon {display:none}
+.second .coverDragon {
+  display:block;
+  position:absolute;
+  pointer-events:none;
+  width:min(46vw,69vh);
+  aspect-ratio:1;
+  top:46%;
+  left:73%;
+  transform:translate(-50%,-50%);
+  background:var(--dragon) center/contain no-repeat;
+  filter:drop-shadow(0 15px 16px #15212e8f);
+}
+#home header, #home article {position:relative}
+.eyebrow button {min-height:38px; color:#f4ebd7; text-shadow:0 1px 6px #031318; font-weight:700; letter-spacing:.12em}
+.eyebrow [aria-pressed=true] {color:var(--gold);border-bottom:1px solid}
+.eyebrow [aria-pressed=false]:after {content:' ›'; color:var(--gold)}
+.account {max-width:16vw; overflow:hidden;white-space:nowrap}
+.seaDuel .skill0 {color:#a7e49a}
+.seaDuel .skill1 {color:#ffab85}
+.seaDuel .skill2 {color:#f0cb82}
+.seaDuel .skill3 {color:#eef1ed}
+.seaDuel .skill4 {color:#8cdbff}
+.seaDuel .skill5 {color:#82f8d7}
+.vista {aspect-ratio:16/9; border:1px solid var(--edge); margin-bottom:18px}
+.isleChapter {background:linear-gradient(100deg,#031a20fa,#08222abd),var(--isle) center/cover}
+.atlasTabs {display:flex; gap:8px; margin-bottom:16px}
+.atlasTabs button {flex:1; min-height:42px; color:#b7cfcb; border-bottom:1px solid var(--edge)}
+.atlasTabs .chosen {color:var(--gold);border-bottom:2px solid}
+.following {border-color:var(--sea)}
+.rank {font-size:14px;color:var(--gold);margin:6px 0}
+.companion .line {display:block; padding:7px 12px; font-size:14px; margin:6px 0}
+.elements,.chain {display:flex;justify-content:space-evenly;align-items:center;margin:18px 0}
+.chain b {font:600 24px var(--serif);color:var(--gold)}
+.el {
+  display:grid;
+  place-items:center;
+  background:radial-gradient(ellipse at 55% 120%,var(--hue),#0a2530 80%);
+  border-radius:50%;
+  color:#fff8d6;
+  border:1px solid var(--hue);
+  width:clamp(40px,12vw,58px);
+  aspect-ratio:1;
+  font:700 22px var(--serif);
+  box-shadow:inset 0 0 0 3px #082731,inset 0 0 0 4px #dabe7f55;
+}
+.el0 {--hue:#55b281}
+.el1 {--hue:#e26344}
+.el2 {--hue:#d29743}
+.el3 {--hue:#becfd4}
+.el4 {--hue:#549bfa}
+.wheel {width:min(100%,310px);aspect-ratio:300/280;position:relative;margin:18px auto;color:var(--gold)}
+.wheel svg {position:absolute;inset:0;width:100%}
+.wheel .el {position:absolute;translate:-50% -50%;width:20%;font-size:clamp(19px,6vw,25px)}
+.el.origin,.el:hover {border-color:var(--gold);box-shadow:0 0 18px #eec064aa,inset 0 0 12px #ffd99a85}
+#answer {color:var(--sea)}
+@media(max-width:980px) {
+  nav {gap:1.8vw}
+  .account {max-width:18vw}
+}
+@media(max-width:760px), (max-aspect-ratio:4/5) {
+  #home.second {background:linear-gradient(#02191ce8,transparent 30%,#041d24d9 52%,#031c22 70%),var(--isle) center top/auto 60% no-repeat,#031c22}
+  .second .coverDragon {width:min(66vw,32svh);top:max(28svh,174px);left:55%}
+  @media (max-height:620px) {
+    .second .coverDragon {width:26svh; top:29svh}
+  }
+  .account {max-width:42vw}
+  nav {gap:0}
+  nav button {font-size:clamp(12px,3.3vw,18px)}
+  .eyebrow button {font-size:clamp(13px,3.6vw,18px)}
+  .eyebrow i {width:1em}
+}
+@media(max-height:620px) and (orientation:landscape) {
+  #home.second {background:linear-gradient(180deg,#03191dd9,transparent 30%),linear-gradient(90deg,#041920ed,#071f26b0 45%,#17343622 74%),var(--isle) center/cover}
+  .second .coverDragon {width:62vh;top:46%;left:75%}
+  .eyebrow button {min-height:24px;font-size:12px}
+  .account {max-width:19vw}
+  nav {gap:1.25vw}
+}

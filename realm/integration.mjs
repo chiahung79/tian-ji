@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
@@ -41,6 +42,28 @@ try {
       assert.match(await page.innerText('dialog'), /初月/)
       assert.match(await page.innerText('dialog'), /3 \/ 3/)
       await page.tap('dialog .close')
+      await page.tap('[data-do="library"]:visible')
+      await page.tap('[data-do="card.2"]')
+      await page.fill('#reflection', '溪流穿過兩岸')
+      const ready = page.waitForEvent('download')
+      await page.tap('[data-do="downloadCard"]')
+      const image = await readFile(await (await ready).path())
+      assert.equal(image.subarray(1,4).toString(), 'PNG')
+      assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)], [1200,900])
+      await page.reload()
+      await page.tap('[data-do="profile"]:visible')
+      await page.tap('[data-do="card.2"]')
+      assert.equal(await page.inputValue('#reflection'), '溪流穿過兩岸')
+      await page.tap('dialog .close')
+      const member = await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1'))
+      await page.tap('[data-do="cover.1"]')
+      await page.reload()
+      await page.tap('#start')
+      await page.tap('[data-do="demo.鈴"]')
+      assert.equal(await page.innerText('#place'), '潮音洲')
+      await page.tap('#hud [data-do="home"]')
+      assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
+      await page.tap('[data-do="cover.0"]')
       await page.tap('#start')
       const pad = await page.locator('#pad').boundingBox()
       const touch = await ctx.newCDPSession(page)
@@ -92,7 +115,7 @@ try {
       console.log(
         'PASS | ' +
           (development ? 'Vite dev' : 'Vite preview') +
-          ' | profile, academy, touch, phone portrait/landscape, failed write, classic link',
+          ' | profile, PNG card, isolated tide preview, academy, touch, phone portrait/landscape, failed write, classic link',
       )
     } finally {
       await server.close()

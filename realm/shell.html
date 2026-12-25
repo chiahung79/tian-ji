@@ -24,6 +24,7 @@
     <nav aria-label="天機主選單">
       <button data-do="home" aria-current="page">首頁</button>
       <button data-do="school">冒險篇章</button>
+      <button data-do="atlas">山海誌</button>
       <button data-do="academy">傳承書院</button>
       <button data-do="about">關於天機</button>
     </nav>
@@ -32,8 +33,9 @@
       <button class="account" data-do="profile"><span data-icon="user"></span>會員中心</button>
     </div>
   </header>
+  <i class="coverDragon" aria-hidden="true"></i>
   <article>
-    <div class="eyebrow"><i></i>東方奇幻冒險<span></span>單機 RPG<i></i></div>
+    <div class="eyebrow"><i></i><button data-do="cover.0">卷一・棲霞村</button><span></span><button data-do="cover.1">卷二・潮音洲</button><i></i></div>
     <h1 aria-label="照夜行，卷一"><svg class="brush" viewBox="0 0 497 171" aria-hidden="true">
   <defs>
     <linearGradient id="silk" x2=".25" y2="1">
@@ -119,6 +121,7 @@
     </div>
   </div>
   <div id="hud">
+    <small id="guest" hidden>卷二試玩 · 不存檔</small>
     <div class="location"><button data-do="home" aria-label="回天機首頁" data-icon="home"></button><b id="place"></b><button data-do="map" data-icon="map" aria-label="地圖"></button></div>
     <div class="tools">
       <button data-do="party" data-icon="fox">隊伍</button><button data-do="library" data-icon="book">圖鑑</button>
