@@ -7,8 +7,8 @@
     "command": "npm ci && npm run build"
   },
   "source": {
-    "commit": null,
-    "note": "not committed yet; the commit below plus the working tree",
+    "commit": "a8556721a0e963a87d2f37befb58558e09e594d6",
+    "note": "rebuilt from this commit alone on 2026-12-25; every file matched",
     "base_commit": "37a86006c1dbad728d42149e0b0b966767823de9",
     "inputs_sha256": "1c793add719a4201457774785364d2d3a080c46864cac8674eade7400cd5fcd8",
     "inputs": {
