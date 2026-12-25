@@ -1,0 +1,326 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+import { caseHeading, decide, map, marks, option, score, seals, slot } from './helpers'
+import { serve } from './server'
+
+const READY = '離線已就緒'
+const DAY = 24 * 60 * 60 * 1000
+
+async function begin(page: Page, url: string, name: '第一卷' | '第二卷' = '第一卷') {
+  await page.goto(url)
+  await slot(page, name).getByRole('button', { name: '開始新卷' }).click()
+}
+
+test('[T16] Return offline after a long break', async ({ page, context }) => {
+  const site = await serve('dist')
+  // Given the production build reports offline readiness and slot s1 contains AB
+  await begin(page, site.url)
+  await expect(page.getByText(READY)).toBeVisible()
+  await decide(page, 'AB')
+  // When I go offline, close the tab and reopen after 30 days
+  await context.setOffline(true)
+  site.down = true
+  await page.close()
+  const later = await context.newPage()
+  await later.clock.install({ time: new Date(Date.now() + 30 * DAY) })
+  await later.goto(site.url)
+  await slot(later, '第一卷').getByRole('button', { name: '續讀' }).click()
+  // Then decision 03 and the first echo remain unchanged
+  await expect(caseHeading(later)).toContainText('第 03 案')
+  await expect(later.getByRole('region', { name: '回音' })).toContainText('白鷺')
+  // And I can finish the chapter and export a backup offline
+  await decide(later, 'AABA')
+  await expect(later.getByRole('list', { name: '六案年表' }).getByRole('listitem')).toHaveCount(6)
+  const download = later.waitForEvent('download')
+  await later.getByRole('button', { name: '下載備份' }).click()
+  const file = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  expect(file.moves.map((move: { choice: string }) => move.choice).join('')).toBe('ABAABA')
+  await site.stop()
+})
+
+test('[T17] A broken update leaves the old version working and a full one waits for the player', async ({ page, context }) => {
+  const next = mkdtempSync(join(tmpdir(), 'duchuan-b-'))
+  execFileSync('npx', ['vite', 'build', '--outDir', next, '--logLevel', 'error'], {
+    env: { ...process.env, TIANJI_VERSION: '9.9.9-b' },
+  })
+  const site = await serve('dist')
+  const checkForUpdate = (tab: Page) =>
+    tab.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration()
+      await registration?.update().catch(() => undefined)
+      const worker = registration?.installing
+      if (!worker) return 'none'
+      return new Promise<string>((resolve) => {
+        worker.addEventListener('statechange', () => {
+          if (worker.state !== 'installing') resolve(worker.state)
+        })
+      })
+    })
+  // Given version A is ready and holds AB
+  await begin(page, site.url)
+  await expect(page.getByText(READY)).toBeVisible()
+  await decide(page, 'AB')
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+  // When version B is published with a missing script
+  site.dir = next
+  site.missing = /assets\/.*\.js$/
+  expect(await checkForUpdate(page)).toBe('redundant')
+  // Then no update is offered and A still opens offline
+  await expect(page.getByRole('button', { name: '切換到新版' })).toHaveCount(0)
+  await context.setOffline(true)
+  const other = await context.newPage()
+  await other.goto(site.url)
+  await expect(slot(other, '第一卷')).toContainText('已落 2 案')
+  await expect(other.getByText('9.9.9-b')).toHaveCount(0)
+  await expect(other.getByText(READY)).toBeVisible()
+  // When B is published completely
+  await context.setOffline(false)
+  site.missing = null
+  expect(await checkForUpdate(page)).toBe('installed')
+  // Then the player is asked, nothing reloads, and an open second tab blocks the switch
+  await expect(page.getByText('新版已備妥')).toBeVisible()
+  await page.getByRole('button', { name: '切換到新版' }).click()
+  await expect(page.getByText('請先關閉其他')).toBeVisible()
+  expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+  await expect(caseHeading(page)).toContainText('第 03 案')
+  // When the other tab is closed and I switch
+  await other.close()
+  await page.getByRole('button', { name: '切換到新版' }).click()
+  // Then B runs and the record replays
+  await expect(page.getByText('9.9.9-b')).toBeVisible()
+  await expect(page.getByText(READY)).toBeVisible()
+  await slot(page, '第一卷').getByRole('button', { name: '續讀' }).click()
+  await expect(caseHeading(page)).toContainText('第 03 案')
+  await expect(seals(page)).toHaveCount(2)
+  await site.stop()
+})
+
+test('[T18] Readiness is not promised before the first download is complete', async ({ page }) => {
+  const site = await serve('dist')
+  let release = () => {}
+  // Given the page has loaded but the offline copy is still downloading
+  const until = new Promise<void>((resolve) => (release = resolve))
+  site.hold = { path: /assets\//, until }
+  await page.goto(site.url)
+  // Then the page says so
+  await expect(page.getByText('離線資料還沒備妥')).toBeVisible()
+  await expect(page.getByText(READY)).toHaveCount(0)
+  // When the download completes, Then readiness is announced
+  release()
+  await expect(page.getByText(READY)).toBeVisible()
+  await site.stop()
+})
+
+test('[T18] A failed first download is admitted', async ({ page }) => {
+  const site = await serve('dist')
+  site.missing = /assets\/.*\.css$/
+  await page.goto(site.url)
+  await expect(page.getByText('離線資料沒有備妥')).toBeVisible()
+  await expect(page.getByText(READY)).toHaveCount(0)
+  await site.stop()
+})
+
+test('[T18] Without service workers the game still plays online and states the limit', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'serviceWorker'))
+  await begin(page, './')
+  await expect(page.getByText('不支援離線')).toBeVisible()
+  await expect(page.getByText(READY)).toHaveCount(0)
+  await decide(page, 'A')
+  await expect(caseHeading(page)).toContainText('第 02 案')
+})
+
+test('[T19] The whole chapter works with the keyboard alone', async ({ page }) => {
+  await page.goto('./')
+  await expect(slot(page, '第一卷')).toContainText('空卷')
+  const focusedName = () =>
+    page.evaluate(() => {
+      const item = document.activeElement
+      return item?.getAttribute('aria-label') ?? item?.textContent?.trim() ?? ''
+    })
+  const tabTo = async (name: RegExp) => {
+    for (let i = 0; i < 40; i += 1) {
+      if (name.test(await focusedName())) return
+      await page.keyboard.press('Tab')
+    }
+    throw new Error(`Tab never reached ${name}`)
+  }
+  await tabTo(/^開始新卷/)
+  await page.keyboard.press('Enter')
+  await expect(caseHeading(page)).toBeFocused()
+  // Esc cancels the preview and returns to the same option
+  await tabTo(/^甲/)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(option(page, 'A')).toBeFocused()
+  await expect(marks(page).getByRole('listitem')).toHaveCount(0)
+  // The focus ring is visible
+  const ring = await option(page, 'A').evaluate((node) => getComputedStyle(node).outlineStyle)
+  expect(ring).toBe('solid')
+  // One full run
+  for (let turn = 1; turn <= 6; turn += 1) {
+    await tabTo(/^甲/)
+    await page.keyboard.press('Enter')
+    await tabTo(/^確認落筆/)
+    await page.keyboard.press('Enter')
+    await expect(seals(page)).toHaveCount(turn)
+  }
+  await expect(page.getByRole('heading', { level: 2, name: '三聲同渡' })).toBeFocused()
+  await tabTo(/^渡口倉門/)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('region', { name: '查舊案' })).toContainText('阿沅領訖')
+})
+
+test('[T19] Keyboard focus survives a slow save, a failed save and its retry', async ({ page }) => {
+  // Given writes that take several frames and can be made to fail
+  await page.addInitScript(() => {
+    const transaction = IDBDatabase.prototype.transaction
+    IDBDatabase.prototype.transaction = function (...args) {
+      const until = performance.now() + 120
+      const tx = transaction.apply(this, args)
+      if (args[1] !== 'readwrite') return tx
+      // Keep the transaction busy so the page paints while it is still open
+      const spin = () => {
+        if (performance.now() < until) tx.objectStore('slots').get('s1').onsuccess = spin
+        else if ((window as unknown as { failure?: boolean }).failure) tx.abort()
+      }
+      spin()
+      return tx
+    }
+  })
+  await begin(page, './')
+  await decide(page, 'A')
+  // When evidence is read with the keyboard, Then focus stays on that item
+  const ledger = page.getByRole('region', { name: '查舊案' }).getByRole('button', { name: /渡口倉門/ })
+  await ledger.press('Enter')
+  await expect(ledger).toContainText('已讀')
+  await expect(ledger).toBeFocused()
+  // When a decision fails to save, Then focus is still on the option
+  await page.evaluate(() => Object.assign(window, { failure: true }))
+  await option(page, 'B').press('Enter')
+  await page.getByRole('button', { name: '確認落筆' }).press('Enter')
+  await expect(page.getByRole('alert')).toContainText('SAVE_FAILED')
+  await expect(option(page, 'B')).toBeFocused()
+  // When the retry succeeds, Then focus moves on to the next case
+  await page.evaluate(() => Object.assign(window, { failure: false }))
+  await page.getByRole('button', { name: '重試' }).press('Enter')
+  await expect(caseHeading(page)).toContainText('第 03 案')
+  await expect(caseHeading(page)).toBeFocused()
+  // When a side-case retry succeeds, Then focus is not dropped on the empty page body
+  await page.evaluate(() => Object.assign(window, { failure: true }))
+  await page.getByRole('button', { name: '護棚' }).press('Enter')
+  await expect(page.getByRole('alert')).toContainText('SAVE_FAILED')
+  await page.evaluate(() => Object.assign(window, { failure: false }))
+  await page.getByRole('button', { name: '重試' }).press('Enter')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+})
+
+test('[P4] The offline status closes the page at both required sizes', async ({ page }) => {
+  for (const size of [{ width: 360, height: 800 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size)
+    await page.goto('./')
+    await expect(slot(page, '第二卷')).toBeVisible()
+    const panel = await slot(page, '第二卷').boundingBox()
+    const footer = await page.getByRole('contentinfo').boundingBox()
+    expect(footer?.y ?? 0, `${size.width}px`).toBeGreaterThan((panel?.y ?? 0) + (panel?.height ?? 0))
+  }
+})
+
+test('[T19] At 360 px nothing scrolls sideways and every target is at least 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const check = async (where: string) => {
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(width, where).toBeLessThanOrEqual(360)
+    const small = await page.locator('button:visible, summary:visible, .file:visible').evaluateAll((nodes) =>
+      nodes
+        .map((node) => ({ text: node.getAttribute('aria-label') ?? node.textContent, box: node.getBoundingClientRect() }))
+        .filter(({ box }) => box.width < 44 || box.height < 44)
+        .map(({ text, box }) => `${text?.trim()} ${box.width}x${box.height}`),
+    )
+    expect(small, where).toEqual([])
+  }
+  await page.goto('./')
+  await expect(slot(page, '第一卷')).toContainText('空卷')
+  await check('opening')
+  await begin(page, './')
+  await decide(page, 'ABA')
+  await check('playing')
+  await option(page, 'A').click()
+  await check('preview')
+  await page.getByRole('button', { name: '取消' }).click()
+  await decide(page, 'ABA')
+  await check('ending')
+  // Seals and clues on the small map never cover each other's target
+  const boxes = await map(page).getByRole('button').evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { x, y } = node.getBoundingClientRect()
+      return { x, y }
+    }),
+  )
+  expect(boxes).toHaveLength(9)
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))).toBeGreaterThanOrEqual(44)
+  }
+  await page.goto('./')
+  await expect(slot(page, '第一卷')).toContainText('水歸故道')
+  await check('opening with a finished slot')
+})
+
+test('[T19] Reduced motion removes the drawing animation', async ({ page }) => {
+  const animated = () => page.evaluate(() => document.getAnimations().length)
+  await begin(page, './')
+  await decide(page, 'A')
+  expect(await animated()).toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await decide(page, 'A')
+  expect(await animated()).toBe(0)
+})
+
+test('[T20] The game talks only to its own origin and asks for nothing', async ({ page, context }, info) => {
+  const site = await serve('dist')
+  const requests: string[] = []
+  // Service worker traffic is reported on the context as well
+  context.on('request', (request) => requests.push(`${request.method()} ${request.url()}`))
+  // Given a full run with both exports
+  await begin(page, site.url)
+  await expect(page.getByText(READY)).toBeVisible()
+  await decide(page, 'ABAABA')
+  for (const name of ['下載備份', '下載編年史']) {
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name }).click()
+    await download
+  }
+  await expect(score(page)).toBeVisible()
+  // Then every HTTP request is a GET for a built file on the same origin
+  const http = requests.filter((line) => /https?:/.test(line))
+  expect(http.length).toBeGreaterThan(0)
+  const built = new Set(['', 'index.html', 'sw.js', ...readdirSync('dist/assets').map((name) => `assets/${name}`)])
+  const foreign = http.filter((line) => {
+    const [method, url = ''] = line.split(' ')
+    return method !== 'GET' || !url.startsWith(site.url) || !built.has(url.slice(site.url.length))
+  })
+  expect(foreign).toEqual([])
+  await info.attach('requests', { body: http.join('\n') })
+  // And the page itself forbids any other destination
+  const elsewhere = await serve('dist')
+  const blocked = await page.evaluate(async (url) => {
+    const violation = new Promise((resolve) => document.addEventListener('securitypolicyviolation', () => resolve(true)))
+    await fetch(url).catch(() => undefined)
+    return Promise.race([violation, new Promise((resolve) => setTimeout(() => resolve(false), 1000))])
+  }, elsewhere.url)
+  expect(blocked).toBe(true)
+  // When offline, Then no sign-in or payment appears
+  await context.setOffline(true)
+  site.down = true
+  await page.goto(site.url)
+  await expect(slot(page, '第一卷')).toContainText('水歸故道')
+  await expect(page.locator('input:not([type=file])')).toHaveCount(0)
+  await expect(page.getByText(/登入|註冊|付款|購買|訂閱/)).toHaveCount(0)
+  await Promise.all([site.stop(), elsewhere.stop()])
+})

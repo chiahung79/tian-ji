@@ -1,0 +1,11 @@
+item,kind,source,license,rights,status
+index.html,file,index.html 專案自製,未決定,專案自製；對外發布權待 Old Siao 決定,playtest-only
+sw.js,file,src/offline/sw.js 專案自製,未決定,專案自製；對外發布權待 Old Siao 決定,playtest-only
+assets/index-*.js,file,src/ 專案自製程式與繁中文案；含下列 npm 套件,未決定,專案自製部分對外發布權待 Old Siao 決定,playtest-only
+assets/index-*.css,file,src/ui/style.css 專案自製；只引用系統字型名稱,未決定,專案自製；對外發布權待 Old Siao 決定,playtest-only
+assets/icon-*.svg,file,src/icon.svg 專案自製圖形,未決定,專案自製；對外發布權待 Old Siao 決定,playtest-only
+licenses.json,file,Vite 建置時自動彙整的第三方授權全文,MIT,隨建置附上以履行 MIT 聲明義務,approved
+npm:@vue/reactivity,package,npm @vue/reactivity 3.5.48,MIT,MIT 允許再散布；須附著作權與授權聲明,approved
+npm:@vue/runtime-core,package,npm @vue/runtime-core 3.5.48,MIT,MIT 允許再散布；須附著作權與授權聲明,approved
+npm:@vue/runtime-dom,package,npm @vue/runtime-dom 3.5.48,MIT,MIT 允許再散布；須附著作權與授權聲明,approved
+npm:@vue/shared,package,npm @vue/shared 3.5.48,MIT,MIT 允許再散布；須附著作權與授權聲明,approved

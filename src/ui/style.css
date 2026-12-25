@@ -1,0 +1,622 @@
+:root {
+  --paper: #f3f5ee;
+  --sheet: #fbfcf7;
+  --ink: #1b2a27;
+  --ink-soft: #4b5c56;
+  --river: #1d5a4c;
+  --water: #d3e3d9;
+  --ochre: #96480f;
+  --ochre-wash: #f2e3d0;
+  --line: #b4c2b8;
+  --song: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', PMingLiU, serif;
+  --kai: 'Kaiti TC', BiauKaiTC, BiauKai, DFKai-SB, var(--song);
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 1.0625rem/1.8 var(--song);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* Page: the river sheet never leaves; only the panel beside it changes. */
+.sheet {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Its children sit directly on the sheet's grid. */
+main {
+  display: contents;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+header .link {
+  margin-left: auto;
+}
+
+h1 {
+  font: 400 1.75rem/1.3 var(--kai);
+  letter-spacing: 0.06em;
+}
+
+h2 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+.when,
+.hint {
+  color: var(--ink-soft);
+}
+
+.hint {
+  font-size: 0.9375rem;
+}
+
+/* Controls */
+button,
+summary,
+.file {
+  min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button,
+.file {
+  padding: 0.375rem 1rem;
+  border: 1px solid var(--river);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+
+button:hover:not(:disabled),
+.file:hover {
+  background: var(--water);
+}
+
+button:disabled {
+  color: var(--ink-soft);
+  border-style: dashed;
+  cursor: default;
+}
+
+button.primary {
+  color: var(--sheet);
+  background: var(--river);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--ink);
+}
+
+button.link {
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
+  color: var(--river);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration-thickness: 2px;
+}
+
+:is(button, summary, a):focus-visible,
+.file:focus-within {
+  outline: 3px solid var(--ochre);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+/* River map */
+.map {
+  position: relative;
+  align-self: start;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map .edge {
+  stroke: var(--river);
+}
+
+.map .edge.thin {
+  stroke: #6f9a8b;
+}
+
+.map .water .body {
+  stroke: var(--water);
+}
+
+.map .dry .edge {
+  stroke: var(--line);
+  stroke-linecap: butt;
+}
+
+.map .dry .body {
+  stroke: var(--sheet);
+}
+
+.map .land {
+  stroke: var(--ink-soft);
+  stroke-width: 1.8;
+}
+
+.map .land .faint {
+  stroke: var(--line);
+}
+
+.map .names {
+  fill: var(--ink-soft);
+  stroke: none;
+  font: 19px var(--kai);
+}
+
+.map .traces {
+  stroke: var(--ochre);
+  stroke-width: 2.1;
+}
+
+.map .on-water {
+  fill: var(--sheet);
+}
+
+.map .solid {
+  fill: var(--ochre);
+  stroke: none;
+}
+
+.inked {
+  animation: ink-in 900ms ease-out both;
+}
+
+@keyframes ink-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: none;
+  line-height: 1;
+}
+
+button.pin:hover:not(:disabled) {
+  background: none;
+}
+
+.seal,
+.pin > span {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.seal {
+  border-radius: 3px;
+  background: var(--ochre);
+  color: var(--sheet);
+}
+
+.seal b {
+  font: 400 1rem/1 var(--kai);
+}
+
+.pin:hover > .seal {
+  background: var(--ink);
+}
+
+.blank > span {
+  border: 1px dashed var(--ink-soft);
+  border-radius: 3px;
+  background: var(--sheet);
+  color: var(--ink-soft);
+}
+
+.clue > span {
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sheet);
+  font: 1.0625rem/1 var(--kai);
+}
+
+.clue.seen > span {
+  border-style: double;
+  border-width: 4px;
+}
+
+/* Panel */
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.case,
+.ending,
+.inquiry,
+.trace-list,
+.picker {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.case h2 + .when,
+.ending .when + h2 {
+  margin-top: -0.625rem;
+}
+
+.echo,
+.reviews li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.echo {
+  padding: 0.375rem 0.75rem;
+  background: var(--ochre-wash);
+}
+
+blockquote {
+  font: 1.25rem/1.85 var(--kai);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.options button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.options .glyph {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--ochre);
+  border-radius: 3px;
+  color: var(--ochre);
+  font: 1.125rem/1 var(--kai);
+}
+
+.options .name {
+  font-weight: 700;
+}
+
+.options .cost {
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+summary {
+  display: list-item;
+  width: fit-content;
+  padding: 0.375rem 0;
+  color: var(--river);
+}
+
+.note {
+  font: 1.125rem/1.8 var(--kai);
+}
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.ending h2 {
+  font: 400 2.25rem/1.3 var(--kai);
+}
+
+.lead {
+  font-size: 1.1875rem;
+}
+
+.trace-list li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.trace-list .link {
+  margin-right: 1rem;
+}
+
+.later {
+  color: var(--ochre);
+}
+
+.inquiry {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.inquiry small {
+  display: inline-block;
+  margin-left: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.evidence {
+  padding-bottom: 0.5rem;
+  font: 1.125rem/1.8 var(--kai);
+}
+
+.theories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.theories [aria-pressed='true'] {
+  border: 3px double var(--ochre);
+  background: var(--ochre-wash);
+  font-weight: 700;
+}
+
+.verdict {
+  font-weight: 700;
+}
+
+.notices {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.notices:empty {
+  display: none;
+}
+
+.update {
+  border: 2px solid var(--river);
+  background: var(--water);
+}
+
+.fault,
+.update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.fault {
+  border: 2px solid var(--ochre);
+  background: var(--ochre-wash);
+}
+
+.file {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.slot {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.premise {
+  font: 1.25rem/1.8 var(--kai);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Dialogs */
+dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--river);
+  border-radius: 3px;
+  background: var(--sheet);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(27 42 39 / 0.45);
+}
+
+dialog form {
+  display: grid;
+  gap: 0.875rem;
+}
+
+dialog .actions {
+  justify-content: flex-end;
+}
+
+dt {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+dd + dt {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 60rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 1.25rem 2.5rem;
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  header,
+  .notices,
+  footer {
+    grid-column: 1 / -1;
+  }
+
+  /* Rows: header, fault notice, map beside panel, traces beside panel. */
+  .map {
+    grid-row: 3;
+  }
+
+  .panel {
+    grid-row: 3 / span 2;
+    grid-column: 2;
+  }
+
+  .trace-list {
+    grid-row: 4;
+  }
+
+  footer {
+    grid-row: 5;
+  }
+
+  .choosing footer {
+    grid-row: 3;
+  }
+
+  /* On the opening sheet the title stands upright, like the name slip of a scroll. */
+  .choosing {
+    grid-template-columns: minmax(0, 8fr) auto minmax(0, 5fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    min-height: 100dvh;
+  }
+
+  .choosing header {
+    grid-column: 2;
+    grid-row: 2;
+    align-items: flex-start;
+  }
+
+  .choosing .map {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .choosing .panel {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .choosing h1 {
+    writing-mode: vertical-rl;
+    font-size: 4rem;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 24rem) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

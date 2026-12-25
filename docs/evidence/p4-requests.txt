@@ -1,0 +1,8 @@
+GET http://localhost/
+GET http://localhost/assets/index-Bi7syKsV.js
+GET http://localhost/assets/index-BaUt97uj.css
+GET http://localhost/sw.js
+GET http://localhost/
+GET http://localhost/assets/icon-GbH6DxvT.svg
+GET http://localhost/assets/index-BaUt97uj.css
+GET http://localhost/assets/index-Bi7syKsV.js
