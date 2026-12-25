@@ -1,6 +1,19 @@
 # 階段紀錄
 
-更新：2026-12-25。開發者：Claude Code。**以下全部是開發者自測，沒有任何階段經過獨立複驗。**
+更新：2026-12-25。開發者：Claude Code。**測試數字都是開發者自測。** Old Siao 於 2026-12-25 告知 v1.1 A、B、C、D 四批 PASS，複驗紀錄未附。
+
+## v1.1 各批
+
+依 `TianJi_ClaudeCode_Release_v1.1.pdf` 分四批進行，前一批獨立複驗 PASS 後才開始下一批。
+
+| 批次 | 狀態 | 紀錄 |
+| --- | --- | --- |
+| A 內容與因果 | PASS（Old Siao 告知） | [交付報告](review/0.5.0-rc.2/A/README.md) |
+| B 讀寫與安全復原 | PASS（Old Siao 告知） | [交付報告](review/0.5.0-rc.2/B/README.md) |
+| C 小螢幕與跨引擎 | PASS（Old Siao 告知） | [交付報告](review/0.5.0-rc.2/C/README.md) |
+| D 候選交付 | PASS（Old Siao 告知） | [交付報告](review/0.5.0-rc.2/D/README.md) |
+
+以下是 v1.0 的 P0 至 P5 紀錄（RC.1，`37a8600`），數字為當時結果。
 
 ## 與執行書流程的差異
 

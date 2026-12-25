@@ -1,0 +1,11 @@
+> tianji-duchuan@0.5.0-rc.2 test:unit
+> vitest run
+
+
+ RUN  v5.1.2 <project>
+
+
+ Test Files  9 passed (9)
+      Tests  124 passed (124)
+   Start at  12:11:33
+   Duration  1.24s (transform 59%, import 23%, tests 15%, worker 3%)

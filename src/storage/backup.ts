@@ -27,6 +27,19 @@ export const toPortable = ({ moves, inquiry }: Save) => ({
 
 export const encodeBackup = (save: Save): string => `${JSON.stringify(toPortable(save), null, 2)}\n`
 
+/** A damaged record exactly as stored, or null when JSON would drop or change any part of it. */
+export const exportRaw = (raw: unknown): string | null => (survives(raw, []) ? JSON.stringify(raw, null, 2) : null)
+
+function survives(value: unknown, above: unknown[]): boolean {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true
+  if (typeof value === 'number') return Number.isFinite(value) && !Object.is(value, -0)
+  if (typeof value !== 'object' || above.includes(value)) return false
+  const plain = Array.isArray(value)
+    ? Object.keys(value).length === value.length
+    : Object.getPrototypeOf(value) === Object.prototype
+  return plain && Object.values(value).every((item) => survives(item, [...above, value]))
+}
+
 export function decodeBackup(bytes: Uint8Array): Save {
   if (bytes.byteLength > BACKUP_LIMIT) throw new BackupError('TOO_LARGE')
   let value: unknown

@@ -1,0 +1,13 @@
+# batch A
+clear dialog buttons: 先備份現有存檔 / 取消 / 確認取代
+clear dialog starts on: 取代第一卷
+damaged record that JSON cannot hold: files 0, uncaught errors 0, player told no
+damaged record that JSON would alter: files 1, player told no
+failed write offers: 重試
+header shows a revision number: yes
+importing AB over A rings the bell as if it were a decision: yes
+leaving works before the write is done: yes
+says it is recording during a slow write: no
+second question opens during a slow write: yes
+stale clear erases the other tab's decision: no, STALE shown: yes
+that question is carried over to case 02: yes

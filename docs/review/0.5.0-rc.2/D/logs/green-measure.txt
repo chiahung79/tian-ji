@@ -1,0 +1,57 @@
+$ npm run measure
+
+> tianji-duchuan@0.5.0-rc.2 measure
+> node scripts/measure.ts
+
+{
+  "network": {
+    "offline": false,
+    "latency": 150,
+    "downloadThroughput": 200000,
+    "uploadThroughput": 93750
+  },
+  "cpuSlowdown": 4,
+  "milliseconds": [
+    {
+      "start": 1148,
+      "confirm": 127,
+      "script": 439,
+      "styles": 205
+    },
+    {
+      "start": 865,
+      "confirm": 94,
+      "script": 437,
+      "styles": 204
+    },
+    {
+      "start": 921,
+      "confirm": 94,
+      "script": 436,
+      "styles": 203
+    },
+    {
+      "start": 866,
+      "confirm": 77,
+      "script": 442,
+      "styles": 211
+    },
+    {
+      "start": 861,
+      "confirm": 92,
+      "script": 436,
+      "styles": 201
+    }
+  ],
+  "start": {
+    "median": 866,
+    "slowest": 1148,
+    "budget": 2500
+  },
+  "confirm": {
+    "median": 94,
+    "slowest": 127,
+    "budget": 300
+  }
+}
+exit 0

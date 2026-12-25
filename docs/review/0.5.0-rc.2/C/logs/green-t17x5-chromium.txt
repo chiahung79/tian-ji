@@ -1,0 +1,22 @@
+$ npx playwright test --project=chromium --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 15 tests using 2 workers
+
+  ✓   1 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.0s)
+  ✓   3 [chromium] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (455ms)
+  ✓   2 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.3s)
+  ✓   5 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.4s)
+  ✓   4 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.7s)
+  ✓   6 [chromium] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (852ms)
+  ✓   8 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.6s)
+  ✓   9 [chromium] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (535ms)
+  ✓   7 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (9.1s)
+  ✓  10 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.3s)
+  ✓  11 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.5s)
+  ✓  12 [chromium] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (764ms)
+  ✓  14 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.7s)
+  ✓  15 [chromium] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (683ms)
+  ✓  13 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.7s)
+
+  15 passed (51.2s)
+exit 0

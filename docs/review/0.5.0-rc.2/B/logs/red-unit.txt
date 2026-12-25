@@ -1,0 +1,113 @@
+RUN  v5.1.2 <project>
+
+ ❯ tests/unit/recovery.test.ts (15 tests | 15 failed) 37ms
+   ❯ [T10-B1] a confirmation covers only what was shown (2)
+     × a replacement is refused when this page has meanwhile read a newer record 15ms
+     × a retry is bound to the record it was meant for 3ms
+   ❯ [T12-B9] one unreadable slot (1)
+     × is reported on its own and does not block the other 4ms
+   ❯ [T12-B10] a damaged record leaves as it is or not at all (12)
+     × a gap in the turns survives the trip 1ms
+     × text, numbers, null and nesting survives the trip 1ms
+     × a bare value survives the trip 1ms
+     × a big integer is refused instead of being changed silently 1ms
+     × a map is refused instead of being changed silently 1ms
+     × a date is refused instead of being changed silently 2ms
+     × bytes is refused instead of being changed silently 1ms
+     × undefined inside is refused instead of being changed silently 1ms
+     × not a number is refused instead of being changed silently 0ms
+     × negative zero is refused instead of being changed silently 0ms
+     × a hole in a list is refused instead of being changed silently 0ms
+     × a loop is refused instead of being changed silently 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/recovery.test.ts > [T10-B1] a confirmation covers only what was shown > a replacement is refused when this page has meanwhile read a newer record
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/recovery.test.ts:43:58
+     41|     await other.decide('s1', 'B')
+     42|     await mine.load('s1')
+     43|     expect(await mine.replace('s1', emptySave(), shown)).toBe(false)
+       |                                                          ^
+     44|     expect(mine.state.fault?.code).toBe('STALE')
+     45|     expect(path(store.slots.get('s1'))).toBe('AB')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/unit/recovery.test.ts > [T10-B1] a confirmation covers only what was shown > a retry is bound to the record it was meant for
+AssertionError: expected undefined to be 'STALE' // Object.is equality
+
+- Expected:
+"STALE"
+
++ Received:
+undefined
+
+ ❯ tests/unit/recovery.test.ts:60:36
+     58|     await mine.load('s1')
+     59|     await retry?.()
+     60|     expect(mine.state.fault?.code).toBe('STALE')
+       |                                    ^
+     61|     expect(path(store.slots.get('s1'))).toBe('AA')
+     62|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/unit/recovery.test.ts > [T12-B9] one unreadable slot > is reported on its own and does not block the other
+TypeError: Cannot read properties of undefined (reading 's1')
+ ❯ tests/unit/recovery.test.ts:72:32
+     70|     await session.loadAll()
+     71|     expect(session.state.slots.s1).toBeNull()
+     72|     expect(session.state.phase.s1).toBe('unread')
+       |                                ^
+     73|     expect(session.state.fault).toMatchObject({ slot: 's1', code: 'LOA…
+     74|     await session.decide('s2', 'A')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a gap in the turns survives the trip
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > text, numbers, null and nesting survives the trip
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a bare value survives the trip
+TypeError: exportRaw is not a function
+ ❯ tests/unit/recovery.test.ts:89:23
+     87|     ['a bare value', 'not a record'],
+     88|   ])('%s survives the trip', (_name, raw) => {
+     89|     expect(JSON.parse(exportRaw(raw) ?? '')).toEqual(raw)
+       |                       ^
+     90|   })
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a big integer is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a map is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a date is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > bytes is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > undefined inside is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > not a number is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > negative zero is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a hole in a list is refused instead of being changed silently
+ FAIL  tests/unit/recovery.test.ts > [T12-B10] a damaged record leaves as it is or not at all > a loop is refused instead of being changed silently
+TypeError: exportRaw is not a function
+ ❯ tests/unit/recovery.test.ts:105:12
+    103|     ['a loop', loop],
+    104|   ])('%s is refused instead of being changed silently', (_name, raw) =…
+    105|     expect(exportRaw(raw)).toBeNull()
+       |            ^
+    106|   })
+    107| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  15 failed | 109 passed (124)
+   Start at  12:14:50
+   Duration  804ms (transform 49%, import 31%, tests 16%, worker 4%)

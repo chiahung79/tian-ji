@@ -1,0 +1,22 @@
+$ npx playwright test --project=webkit --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 15 tests using 2 workers
+
+  ✓   2 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.4s)
+  ✓   3 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (705ms)
+  ✓   1 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.4s)
+  ✓   4 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.3s)
+  ✓   6 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (1.3s)
+  ✓   5 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.8s)
+  ✓   8 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.8s)
+  ✓   9 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (732ms)
+  ✓   7 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.1s)
+  ✓  10 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.5s)
+  ✓  12 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (970ms)
+  ✓  11 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.6s)
+  ✓  14 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.8s)
+  ✓  15 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (743ms)
+  ✓  13 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.0s)
+
+  15 passed (52.2s)
+exit 0

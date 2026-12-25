@@ -1,0 +1,419 @@
+Running 28 tests using 6 workers
+
+  ✘   4 tests/e2e/b.spec.ts:106:1 › [T11-B5] A slow way out does not carry me off while a later decision is being recorded (6.6s)
+  ✘   1 tests/e2e/b.spec.ts:77:1 › [T11-B5] While a decision is being recorded nothing else can start or leave (6.7s)
+  ✘   5 tests/e2e/b.spec.ts:160:1 › [T11-B6] A version switch waits for the record to be written (6.8s)
+  ✘   6 tests/e2e/b.spec.ts:192:1 › [T11-B7] The player sees what happened last, not a revision number (6.8s)
+  ✘   8 tests/e2e/b.spec.ts:286:1 › [T12-B9] A slot that cannot be read says so while the other one stays open (6.0s)
+  ✘   2 tests/e2e/b.spec.ts:48:1 › [T10-B1] A stale clear cannot erase another tab's work (15.2s)
+  ✘   3 tests/e2e/b.spec.ts:146:1 › [T06-B11] Importing a longer chronicle is not announced as a decision (15.2s)
+  ✘   9 tests/e2e/b.spec.ts:322:1 › [T12-B10] A damaged slot is handed over whole or the failure is admitted (6.0s)
+  ✘  10 tests/e2e/b.spec.ts:229:1 › [T12-B8] A failed write offers the old record and never overwrites a newer one (6.1s)
+  ✓  13 tests/e2e/b.spec.ts:426:1 › [T14-B3] Playing again in an empty slot starts at once (1.2s)
+  ✘   7 tests/e2e/b.spec.ts:260:1 › [T12-B8] A clear or an import that fails to store leaves both slots alone (15.0s)
+  ✘  11 tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over AB can be cancelled and never beats another tab (6.1s)
+  ✘  12 tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over ABBAAB can be cancelled and never beats another tab (6.2s)
+  ✓  18 tests/e2e/p3.spec.ts:47:1 › [T10] Two tabs confirming at the same moment store exactly one decision (1.5s)
+  ✓  19 tests/e2e/p3.spec.ts:64:1 › [T11] Progress survives a reopen, a double click counts once and slots stay apart (1.8s)
+  ✓  17 tests/e2e/p3.spec.ts:19:1 › [T10] A stale tab cannot replace a newer decision (1.8s)
+  ✓  20 tests/e2e/p3.spec.ts:92:3 › [T12] A failed write (abort) keeps the old record and retries once (796ms)
+  ✓  22 tests/e2e/p3.spec.ts:127:1 › [T12] A corrupt record is reported, downloadable and never reset on its own (463ms)
+  ✓  23 tests/e2e/p3.spec.ts:151:1 › [T12] Unreadable storage offers a retry instead of an empty slot (440ms)
+  ✓  21 tests/e2e/p3.spec.ts:92:3 › [T12] A failed write (quota) keeps the old record and retries once (1.0s)
+  ✓  24 tests/e2e/p3.spec.ts:168:1 › [T13] Rejected files leave the slot exactly as it was (907ms)
+  ✓  27 tests/e2e/p3.spec.ts:261:1 › [T15] Compare the first difference between two slots (759ms)
+  ✓  26 tests/e2e/p3.spec.ts:240:1 › [T14] Replaying in a full slot asks before it clears anything (1.6s)
+  ✓  25 tests/e2e/p3.spec.ts:196:1 › [T14] Restore into the other slot after an explicit confirmation (1.8s)
+  ✓  28 tests/e2e/p3.spec.ts:291:1 › [T24] The amended record survives a reopen and a restore to the other slot (1.6s)
+  ✘  14 tests/e2e/b.spec.ts:363:1 › [T13-B2] 65,536 bytes are offered, 65,537 are refused before a byte is read (15.0s)
+  ✘  15 tests/e2e/b.spec.ts:398:1 › [T14-B3] Clearing names its target, starts on cancel and says it is final (15.0s)
+  ✘  16 tests/e2e/b.spec.ts:477:1 › [T24-B4] A finished chronicle with a changed verdict is restored whole, and text is not a backup (15.0s)
+
+
+  1) tests/e2e/b.spec.ts:48:1 › [T10-B1] A stale clear cannot erase another tab's work ─────────────
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '第一卷', exact: true }).getByText('管理存檔', { exact: true })
+
+
+      33 | }
+      34 | async function manage(page: Page, name: Name) {
+    > 35 |   await slot(page, name).getByText('管理存檔', { exact: true }).click()
+         |                                                             ^
+      36 | }
+      37 | async function askToClear(page: Page, name: Name) {
+      38 |   await manage(page, name)
+        at manage (<project>/tests/e2e/b.spec.ts:35:61)
+        at askToClear (<project>/tests/e2e/b.spec.ts:38:9)
+        at <project>/tests/e2e/b.spec.ts:56:9
+
+    Error Context: test-results/b--T10-B1-A-stale-clear-cannot-erase-another-tab-s-work/error-context.md
+
+  2) tests/e2e/b.spec.ts:77:1 › [T11-B5] While a decision is being recorded nothing else can start or leave 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('記錄中')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('記錄中') with timeout 5000ms
+      - waiting for getByText('記錄中')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      82 |   await option(page, 'A').press('Enter')
+      83 |   await dialog(page).getByRole('button', { name: '確認落筆' }).press('Enter')
+    > 84 |   await expect(page.getByText('記錄中')).toHaveCount(1)
+         |                                       ^
+      85 |   // Then the case has not moved, success is not claimed and the keyboard stays where it was
+      86 |   await expect(caseHeading(page)).toContainText('第 01 案')
+      87 |   await expect(page.getByText('已記錄')).toHaveCount(0)
+        at <project>/tests/e2e/b.spec.ts:84:39
+
+    Error Context: test-results/b--T11-B5-While-a-decision-b725e-ing-else-can-start-or-leave/error-context.md
+
+  3) tests/e2e/b.spec.ts:106:1 › [T11-B5] A slow way out does not carry me off while a later decision is being recorded 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('讀取中')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('讀取中') with timeout 5000ms
+      - waiting for getByText('讀取中')
+        13 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      126 |   })
+      127 |   await page.getByRole('button', { name: '回到選卷' }).click()
+    > 128 |   await expect(page.getByText('讀取中')).toHaveCount(1)
+          |                                       ^
+      129 |   // When I confirm a decision instead, and the slow reading then finishes first
+      130 |   await page.evaluate(() => Object.assign(window, { gate: undefined }))
+      131 |   await write({ hold: true })
+        at <project>/tests/e2e/b.spec.ts:128:39
+
+    Error Context: test-results/b--T11-B5-A-slow-way-out-d-90c8d--decision-is-being-recorded/error-context.md
+
+  4) tests/e2e/b.spec.ts:146:1 › [T06-B11] Importing a longer chronicle is not announced as a decision 
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('button', { name: '確認取代第一卷', exact: true })
+
+
+      12 | const dialog = (page: Page) => page.getByRole('dialog')
+      13 | const alert = (page: Page) => page.getByRole('alert')
+    > 14 | const press = (page: Page, name: string) => dialog(page).getByRole('button', { name, exact: true }).click()
+         |                                                                                                     ^
+      15 |
+      16 | /** A stored record as the game itself writes it. */
+      17 | const stored = (path: string, revision: number, extra: object = {}) => ({
+        at press (<project>/tests/e2e/b.spec.ts:14:101)
+        at <project>/tests/e2e/b.spec.ts:151:9
+
+    Error Context: test-results/b--T06-B11-Importing-a-lon-e8fda-not-announced-as-a-decision/error-context.md
+
+  5) tests/e2e/b.spec.ts:160:1 › [T11-B6] A version switch waits for the record to be written ──────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('記錄中')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('記錄中') with timeout 5000ms
+      - waiting for getByText('記錄中')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      177 |   await option(page, 'A').click()
+      178 |   await press(page, '確認落筆')
+    > 179 |   await expect(page.getByText('記錄中')).toHaveCount(1)
+          |                                       ^
+      180 |   await swap.click({ force: true })
+      181 |   // Then the page stays until the write is done
+      182 |   await write({ hold: false })
+        at <project>/tests/e2e/b.spec.ts:179:39
+
+    Error Context: test-results/b--T11-B6-A-version-switch-ce527-or-the-record-to-be-written/error-context.md
+
+  6) tests/e2e/b.spec.ts:192:1 › [T11-B7] The player sees what happened last, not a revision number 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('banner')
+    Expected pattern: not /版本|\d/
+    Received string: "天機・渡川第一卷，存檔版本 2回到選卷"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" getByRole('banner') with timeout 5000ms
+      - waiting for getByRole('banner')
+        14 × locator resolved to <header>…</header>
+           - unexpected value "天機・渡川第一卷，存檔版本 2回到選卷"
+
+
+      197 |   await expect(page.getByText('已記錄。下次用這個瀏覽器，就能接著讀。')).toHaveCount(1)
+      198 |   await expect(banner).toContainText('第一卷')
+    > 199 |   await expect(banner).not.toContainText(/版本|\d/)
+          |                            ^
+      200 |   await expectStored(page, 's1', 2, 'AB')
+      201 |   // When I look at another tab and come back, Then the same case is waiting
+      202 |   const other = await context.newPage()
+        at <project>/tests/e2e/b.spec.ts:199:28
+
+    Error Context: test-results/b--T11-B7-The-player-sees--badb3--last-not-a-revision-number/error-context.md
+
+  7) tests/e2e/b.spec.ts:229:1 › [T12-B8] A failed write offers the old record and never overwrites a newer one 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "停在上次記錄"
+    Received string:    "第一卷：這次變動沒有存入，進度停在上一次存檔。（SAVE_FAILED）重試"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+        14 × locator resolved to <div role="alert" class="fault">…</div>
+           - unexpected value "第一卷：這次變動沒有存入，進度停在上一次存檔。（SAVE_FAILED）重試"
+
+
+      237 |   await press(page, '確認落筆')
+      238 |   await expect(alert(page)).toContainText('SAVE_FAILED')
+    > 239 |   await expect(alert(page)).toContainText('停在上次記錄')
+          |                             ^
+      240 |   await expect(page.getByText(/記錄中|已記錄/)).toHaveCount(0)
+      241 |   expect(await bothRaw(page)).toBe(before)
+      242 |   // When I ask for the old file, Then it is the last record that was stored
+        at <project>/tests/e2e/b.spec.ts:239:29
+
+    Error Context: test-results/b--T12-B8-A-failed-write-o-a0c6a-ever-overwrites-a-newer-one/error-context.md
+
+  8) tests/e2e/b.spec.ts:260:1 › [T12-B8] A clear or an import that fails to store leaves both slots alone 
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '第一卷', exact: true }).getByText('管理存檔', { exact: true })
+
+
+      33 | }
+      34 | async function manage(page: Page, name: Name) {
+    > 35 |   await slot(page, name).getByText('管理存檔', { exact: true }).click()
+         |                                                             ^
+      36 | }
+      37 | async function askToClear(page: Page, name: Name) {
+      38 |   await manage(page, name)
+        at manage (<project>/tests/e2e/b.spec.ts:35:61)
+        at askToClear (<project>/tests/e2e/b.spec.ts:38:9)
+        at <project>/tests/e2e/b.spec.ts:266:9
+
+    Error Context: test-results/b--T12-B8-A-clear-or-an-im-ea087-ore-leaves-both-slots-alone/error-context.md
+
+  9) tests/e2e/b.spec.ts:286:1 › [T12-B9] A slot that cannot be read says so while the other one stays open 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: '第一卷', exact: true })
+    Expected substring: "暫時讀不到這一卷"
+    Received string:    "第一卷"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: '第一卷', exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: '第一卷', exact: true })
+        14 × locator resolved to <section class="slot" aria-label="第一卷">…</section>
+           - unexpected value "第一卷"
+
+
+      300 |   const card = slot(page, '第一卷')
+      301 |   // Then the first is neither empty nor offered for play or replacement
+    > 302 |   await expect(card).toContainText('暫時讀不到這一卷')
+          |                      ^
+      303 |   await expect(card).not.toContainText('空卷')
+      304 |   await expect(card.getByRole('button', { name: /開始新卷|續讀|清成空卷/ })).toHaveCount(0)
+      305 |   await expect(card.getByLabel(/匯入備份/)).toHaveCount(0)
+        at <project>/tests/e2e/b.spec.ts:302:22
+
+    Error Context: test-results/b--T12-B9-A-slot-that-cann-c4559-le-the-other-one-stays-open/error-context.md
+
+  10) tests/e2e/b.spec.ts:322:1 › [T12-B10] A damaged slot is handed over whole or the failure is admitted 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: '第一卷', exact: true }).getByRole('alert')
+    Expected substring: "沒有下載"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: '第一卷', exact: true }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('region', { name: '第一卷', exact: true }).getByRole('alert')
+
+
+      339 |   page.on('download', () => (downloads += 1))
+      340 |   await card.getByRole('button', { name: '下載原檔' }).click()
+    > 341 |   await expect(card.getByRole('alert')).toContainText('沒有下載')
+          |                                         ^
+      342 |   expect(downloads).toBe(0)
+      343 |   // When I look at replacing it, Then the warning is loud and backing out keeps it
+      344 |   await askToClear(page, '第一卷')
+        at <project>/tests/e2e/b.spec.ts:341:41
+
+    Error Context: test-results/b--T12-B10-A-damaged-slot--349d8--or-the-failure-is-admitted/error-context.md
+
+  11) tests/e2e/b.spec.ts:363:1 › [T13-B2] 65,536 bytes are offered, 65,537 are refused before a byte is read 
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('button', { name: '確認取代第一卷', exact: true })
+
+
+      12 | const dialog = (page: Page) => page.getByRole('dialog')
+      13 | const alert = (page: Page) => page.getByRole('alert')
+    > 14 | const press = (page: Page, name: string) => dialog(page).getByRole('button', { name, exact: true }).click()
+         |                                                                                                     ^
+      15 |
+      16 | /** A stored record as the game itself writes it. */
+      17 | const stored = (path: string, revision: number, extra: object = {}) => ({
+        at press (<project>/tests/e2e/b.spec.ts:14:101)
+        at <project>/tests/e2e/b.spec.ts:393:9
+
+    Error Context: test-results/b--T13-B2-65-536-bytes-are-1ca20-fused-before-a-byte-is-read/error-context.md
+
+  12) tests/e2e/b.spec.ts:398:1 › [T14-B3] Clearing names its target, starts on cancel and says it is final 
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '第一卷', exact: true }).getByText('管理存檔', { exact: true })
+
+
+      33 | }
+      34 | async function manage(page: Page, name: Name) {
+    > 35 |   await slot(page, name).getByText('管理存檔', { exact: true }).click()
+         |                                                             ^
+      36 | }
+      37 | async function askToClear(page: Page, name: Name) {
+      38 |   await manage(page, name)
+        at manage (<project>/tests/e2e/b.spec.ts:35:61)
+        at askToClear (<project>/tests/e2e/b.spec.ts:38:9)
+        at <project>/tests/e2e/b.spec.ts:403:11
+
+    Error Context: test-results/b--T14-B3-Clearing-names-i-2cfa6-cancel-and-says-it-is-final/error-context.md
+
+  13) tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over AB can be cancelled and never beats another tab 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "從第 01 案開始"
+    Received string:    "取代第二卷現有內容已落 2 案。上回，阿沅修了魚道。興埠四十年，末青正等你看堤頂。換成空卷取代後，現有內容無法復原。先備份現有存檔取消確認取代"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        14 × locator resolved to <dialog open="" aria-labelledby="v-0">…</dialog>
+           - unexpected value "取代第二卷現有內容已落 2 案。上回，阿沅修了魚道。興埠四十年，末青正等你看堤頂。換成空卷取代後，現有內容無法復原。先備份現有存檔取消確認取代"
+
+
+      445 |       await again.click()
+      446 |       await expect(dialog(page)).toContainText(summary)
+    > 447 |       await expect(dialog(page)).toContainText('從第 01 案開始')
+          |                                  ^
+      448 |       await expect(dialog(page).getByRole('button', { name: '取消' })).toBeFocused()
+      449 |       await page.keyboard.press(key)
+      450 |       await expect(dialog(page)).toHaveCount(0)
+        at <project>/tests/e2e/b.spec.ts:447:34
+
+    Error Context: test-results/b--T14-B3-Playing-again-ov-61d63-and-never-beats-another-tab/error-context.md
+
+  14) tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over ABBAAB can be cancelled and never beats another tab 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "從第 01 案開始"
+    Received string:    "取代第二卷現有內容已落 6 案，終章「渡名長存」。最後，阿禾設立了鐘館。換成空卷取代後，現有內容無法復原。先備份現有存檔取消確認取代"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        14 × locator resolved to <dialog open="" aria-labelledby="v-0">…</dialog>
+           - unexpected value "取代第二卷現有內容已落 6 案，終章「渡名長存」。最後，阿禾設立了鐘館。換成空卷取代後，現有內容無法復原。先備份現有存檔取消確認取代"
+
+
+      445 |       await again.click()
+      446 |       await expect(dialog(page)).toContainText(summary)
+    > 447 |       await expect(dialog(page)).toContainText('從第 01 案開始')
+          |                                  ^
+      448 |       await expect(dialog(page).getByRole('button', { name: '取消' })).toBeFocused()
+      449 |       await page.keyboard.press(key)
+      450 |       await expect(dialog(page)).toHaveCount(0)
+        at <project>/tests/e2e/b.spec.ts:447:34
+
+    Error Context: test-results/b--T14-B3-Playing-again-ov-abd6b-and-never-beats-another-tab/error-context.md
+
+  15) tests/e2e/b.spec.ts:477:1 › [T24-B4] A finished chronicle with a changed verdict is restored whole, and text is not a backup 
+
+    Test timeout of 15000ms exceeded.
+
+    Error: locator.click: Test timeout of 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('button', { name: '確認取代第二卷', exact: true })
+
+
+      12 | const dialog = (page: Page) => page.getByRole('dialog')
+      13 | const alert = (page: Page) => page.getByRole('alert')
+    > 14 | const press = (page: Page, name: string) => dialog(page).getByRole('button', { name, exact: true }).click()
+         |                                                                                                     ^
+      15 |
+      16 | /** A stored record as the game itself writes it. */
+      17 | const stored = (path: string, revision: number, extra: object = {}) => ({
+        at press (<project>/tests/e2e/b.spec.ts:14:101)
+        at <project>/tests/e2e/b.spec.ts:504:9
+
+    Error Context: test-results/b--T24-B4-A-finished-chron-298e0-le-and-text-is-not-a-backup/error-context.md
+
+  15 failed
+    tests/e2e/b.spec.ts:48:1 › [T10-B1] A stale clear cannot erase another tab's work ──────────────
+    tests/e2e/b.spec.ts:77:1 › [T11-B5] While a decision is being recorded nothing else can start or leave 
+    tests/e2e/b.spec.ts:106:1 › [T11-B5] A slow way out does not carry me off while a later decision is being recorded 
+    tests/e2e/b.spec.ts:146:1 › [T06-B11] Importing a longer chronicle is not announced as a decision 
+    tests/e2e/b.spec.ts:160:1 › [T11-B6] A version switch waits for the record to be written ───────
+    tests/e2e/b.spec.ts:192:1 › [T11-B7] The player sees what happened last, not a revision number ─
+    tests/e2e/b.spec.ts:229:1 › [T12-B8] A failed write offers the old record and never overwrites a newer one 
+    tests/e2e/b.spec.ts:260:1 › [T12-B8] A clear or an import that fails to store leaves both slots alone 
+    tests/e2e/b.spec.ts:286:1 › [T12-B9] A slot that cannot be read says so while the other one stays open 
+    tests/e2e/b.spec.ts:322:1 › [T12-B10] A damaged slot is handed over whole or the failure is admitted 
+    tests/e2e/b.spec.ts:363:1 › [T13-B2] 65,536 bytes are offered, 65,537 are refused before a byte is read 
+    tests/e2e/b.spec.ts:398:1 › [T14-B3] Clearing names its target, starts on cancel and says it is final 
+    tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over AB can be cancelled and never beats another tab 
+    tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over ABBAAB can be cancelled and never beats another tab 
+    tests/e2e/b.spec.ts:477:1 › [T24-B4] A finished chronicle with a changed verdict is restored whole, and text is not a backup 
+  13 passed (37.6s)

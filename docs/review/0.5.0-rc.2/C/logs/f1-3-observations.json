@@ -1,0 +1,857 @@
+{
+ "firefox": {
+  "run 2": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 3": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 4": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 5": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 1": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  }
+ },
+ "chromium": {
+  "run 2": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 3": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 4": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 5": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 1": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  }
+ },
+ "webkit": {
+  "run 2": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activating",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 3": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activating",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 4": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activating",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 5": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activating",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  },
+  "run 1": {
+   "a": "0.5.0-rc.2-461daae764e2",
+   "b": "9.9.9-b-79833ff13233",
+   "1 A ready": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ]
+   },
+   "2 B incomplete": {
+    "outcome": "failed",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "redundant"
+    ],
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "0.5.0-rc.2-461daae764e2"
+    ],
+    "served": [
+     "404 /assets/index-Ck5SCUmj.js"
+    ]
+   },
+   "3 B waiting": {
+    "outcome": "waiting",
+    "log": [
+     "update() resolved",
+     "found installing",
+     "installed"
+    ],
+    "active": "activated",
+    "waiting": "installed",
+    "stored": [
+     "0.5.0-rc.2-461daae764e2",
+     "9.9.9-b-79833ff13233"
+    ]
+   },
+   "4 switched to B": {
+    "active": "activating",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ],
+    "loads": "2",
+    "footer": "離線已就緒。清除網站資料仍會影響進度，請下載備份。\n\n版本 9.9.9-b"
+   },
+   "5 B offline": {
+    "active": "activated",
+    "waiting": null,
+    "stored": [
+     "9.9.9-b-79833ff13233"
+    ]
+   }
+  }
+ }
+}

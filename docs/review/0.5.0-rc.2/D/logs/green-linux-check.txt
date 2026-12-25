@@ -1,0 +1,215 @@
+node v26.15.1, npm 11.21.3, Ubuntu 24.04.5 LTS aarch64
+# already in the image: npm install --global npm@11.21.3
+$ npm ci
+
+added 174 packages, and audited 175 packages in 4s
+
+43 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+exit 0
+$ npm run typecheck
+
+> tianji-duchuan@0.5.0-rc.2 typecheck
+> vue-tsc --noEmit
+
+exit 0
+$ npm run lint
+
+> tianji-duchuan@0.5.0-rc.2 lint
+> eslint . --max-warnings 0
+
+exit 0
+$ npm run test:unit
+
+> tianji-duchuan@0.5.0-rc.2 test:unit
+> vitest run
+
+
+ RUN  v5.1.2 /work
+
+ ✓ tests/unit/domain.test.ts (27 tests) 231ms
+ ✓ tests/unit/backup.test.ts (32 tests) 95ms
+ ✓ tests/unit/session.test.ts (5 tests) 85ms
+ ✓ tests/unit/recovery.test.ts (15 tests) 55ms
+ ✓ tests/unit/story.test.ts (16 tests) 412ms
+ ✓ tests/unit/content.test.ts (4 tests) 24ms
+ ✓ tests/unit/assets.test.ts (14 tests) 20ms
+ ✓ tests/unit/inquiry.test.ts (10 tests) 19ms
+ ✓ tests/unit/oracle.test.ts (1 test) 13ms
+ ✓ tests/unit/release.test.ts (18 tests) 4272ms
+   ✓ [T23-D1] Closed testing and public release are two different answers (17)
+     ✓ files cleared for the closed test pass there and are refused one by one for release 957ms
+     ✓ writing "approved" into the register clears nothing by itself 482ms
+     ✓ a sound source with a matching authorization passes both 364ms
+     ✓ the latest authorization for a version counts, whichever way it went 323ms
+ ✓ tests/unit/host.test.ts (14 tests) 4464ms
+   ✓ [T20-D3] A host is judged by what it really sends (14)
+     ✓ a proper host passes at /, and its headers are kept as a record 1076ms
+     ✓ a proper host passes at /play/duchuan/, and its headers are kept as a record 331ms
+     ✓ a host that answers a missing script with the page is refused 343ms
+     ✓ a host that lets sw.js go stale is refused 324ms
+
+ Test Files  11 passed (11)
+      Tests  156 passed (156)
+   Start at  07:39:10
+   Duration  6.17s (tests 57%, transform 29%, import 13%, worker 1%)
+
+    Isolate  11 workers spawned · ~720ms startup each (spawn + environment, per file)
+             at least ~411ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0
+$ npm run build
+
+> tianji-duchuan@0.5.0-rc.2 build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 60 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/icon-GbH6DxvT.svg     0.27 kB │ gzip:  0.21 kB
+dist/index.html                   0.97 kB │ gzip:  0.62 kB
+dist/licenses.json                4.87 kB │ gzip:  0.82 kB
+dist/assets/index-BbFj8qgN.css    9.42 kB │ gzip:  2.95 kB
+dist/assets/index-kjI7LGSL.js   127.77 kB │ gzip: 50.06 kB
+
+✓ built in 478ms
+exit 0
+$ npm run audit:assets
+
+> tianji-duchuan@0.5.0-rc.2 audit:assets
+> node scripts/audit-assets.ts
+
+closed test: 6 files, 4 packages, 0 problems
+exit 0
+$ find dist -type f | LC_ALL=C sort | xargs sha256sum
+eb9874cb5152b489d24cbf47ceb020362a09b4224dbd53ffc845b296b38cdbd8  dist/assets/icon-GbH6DxvT.svg
+23c5ba1c24ab7609d499ad80ae3b31aeeb4600619ced7d0940a0952a989443d2  dist/assets/index-BbFj8qgN.css
+ed319a57a00c50d8d601511e9061c50012a5061d8fb1c3c6e6d64b842939e57f  dist/assets/index-kjI7LGSL.js
+89dd3102b7462fc1bfd6db642c6b09661fe1220d8f5de926f065588a43d7fb8f  dist/index.html
+a8abd454c0eb1742129dbb751b10c3e00cf2a72c74bc005a5128104550b274f9  dist/licenses.json
+8663c7d876c268f560380861d77541757964f772164c4ed24674570582c12412  dist/sw.js
+exit 0
+# already in the image: npx playwright install --with-deps chromium
+$ npx playwright test --project=chromium --workers=2
+
+Running 106 tests using 2 workers
+
+  ✓    1 [chromium] › tests/e2e/a.spec.ts:25:1 › [T00-A1] While saves are loading both slots are named and neither is called empty (827ms)
+  ✓    2 [chromium] › tests/e2e/a.spec.ts:55:1 › [T00-A1] The opening offers one main action that fits what is on record (1.5s)
+  ✓    3 [chromium] › tests/e2e/a.spec.ts:96:1 › [T06-A2] Looking at the water stone and the old post writes nothing (1.1s)
+  ✓    4 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After AA the third case shows and explains only its own past (920ms)
+  ✓    5 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After AB the third case shows and explains only its own past (947ms)
+  ✓    6 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After BA the third case shows and explains only its own past (1.0s)
+  ✓    7 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After BB the third case shows and explains only its own past (971ms)
+  ✓    8 [chromium] › tests/e2e/a.spec.ts:155:1 › [T07-A3] The tally stays folded, and nothing moves until a choice is confirmed (651ms)
+  ✓    9 [chromium] › tests/e2e/a.spec.ts:185:1 › [T07-A3] The two sketches in the fourth note can be compared without choosing (776ms)
+  ✓   10 [chromium] › tests/e2e/a.spec.ts:203:3 › [T08-A4] AAAAAA hears each witness on time and never the other road (1.7s)
+  ✓   11 [chromium] › tests/e2e/a.spec.ts:203:3 › [T08-A4] BBBBBB hears each witness on time and never the other road (1.7s)
+  ✓   13 [chromium] › tests/e2e/a.spec.ts:232:1 › [T09-A5] The end shows the ledger of six entries, the rule and the tally (411ms)
+  ✓   14 [chromium] › tests/e2e/a.spec.ts:247:1 › [T09-A5] A name is either carved or asked for again, never both (877ms)
+  ✓   12 [chromium] › tests/e2e/a.spec.ts:203:3 › [T08-A4] ABBAAB hears each witness on time and never the other road (2.0s)
+  ✓   15 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (1/4) (5.0s)
+  ✓   16 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (2/4) (5.1s)
+  ✓   17 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (3/4) (3.9s)
+  ✓   18 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (4/4) (3.9s)
+  ✓   19 [chromium] › tests/e2e/a.spec.ts:294:1 › [T14-A9] The end asks a question and never risks a chronicle to answer it (1.3s)
+  ✓   20 [chromium] › tests/e2e/a.spec.ts:332:1 › [T15-A6] Two chronicles are compared by what happened, without looking ahead (1.6s)
+  ✓   22 [chromium] › tests/e2e/a.spec.ts:417:1 › [T06-A8] The bell ring answers a saved decision once, and nothing else (1.7s)
+  ✓   21 [chromium] › tests/e2e/a.spec.ts:367:1 › [T24-A7] The side case invites, remembers and can be ignored (2.9s)
+  ✓   23 [chromium] › tests/e2e/a.spec.ts:477:3 › [T19-A10] At 360 px the way in and the third case fit the first screen (961ms)
+  ✓   25 [chromium] › tests/e2e/a.spec.ts:510:1 › [A] Public wording answers the four worries next to the related action (195ms)
+  ✓   24 [chromium] › tests/e2e/a.spec.ts:477:3 › [T19-A10] At 390 px the way in and the third case fit the first screen (827ms)
+  ✓   27 [chromium] › tests/e2e/b.spec.ts:77:1 › [T11-B5] While a decision is being recorded nothing else can start or leave (496ms)
+  ✓   26 [chromium] › tests/e2e/b.spec.ts:48:1 › [T10-B1] A stale clear cannot erase another tab's work (1.4s)
+  ✓   28 [chromium] › tests/e2e/b.spec.ts:106:1 › [T11-B5] A slow way out does not carry me off while a later decision is being recorded (993ms)
+  ✓   29 [chromium] › tests/e2e/b.spec.ts:146:1 › [T06-B11] Importing a longer chronicle is not announced as a decision (368ms)
+  ✓   31 [chromium] › tests/e2e/b.spec.ts:192:1 › [T11-B7] The player sees what happened last, not a revision number (759ms)
+  ✓   30 [chromium] › tests/e2e/b.spec.ts:160:1 › [T11-B6] A version switch waits for the record to be written (1.6s)
+  ✓   32 [chromium] › tests/e2e/b.spec.ts:229:1 › [T12-B8] A failed write offers the old record and never overwrites a newer one (920ms)
+  ✓   33 [chromium] › tests/e2e/b.spec.ts:260:1 › [T12-B8] A clear or an import that fails to store leaves both slots alone (786ms)
+  ✓   34 [chromium] › tests/e2e/b.spec.ts:286:1 › [T12-B9] A slot that cannot be read says so while the other one stays open (1.2s)
+  ✓   35 [chromium] › tests/e2e/b.spec.ts:322:1 › [T12-B10] A damaged slot is handed over whole or the failure is admitted (2.3s)
+  ✓   36 [chromium] › tests/e2e/b.spec.ts:363:1 › [T13-B2] 65,536 bytes are offered, 65,537 are refused before a byte is read (1.7s)
+  ✓   38 [chromium] › tests/e2e/b.spec.ts:426:1 › [T14-B3] Playing again in an empty slot starts at once (510ms)
+  ✓   37 [chromium] › tests/e2e/b.spec.ts:398:1 › [T14-B3] Clearing names its target, starts on cancel and says it is final (996ms)
+  ✓   39 [chromium] › tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over AB can be cancelled and never beats another tab (1.3s)
+  ✓   40 [chromium] › tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over ABBAAB can be cancelled and never beats another tab (1.2s)
+  ✓   41 [chromium] › tests/e2e/b.spec.ts:477:1 › [T24-B4] A finished chronicle with a changed verdict is restored whole, and text is not a backup (2.1s)
+  ✓   42 [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At 320 px every word, cost and button can be read without scrolling sideways (1.8s)
+  ✓   43 [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At doubled text every word, cost and button can be read without scrolling sideways (1.9s)
+  ✓   44 [chromium] › tests/e2e/c.spec.ts:133:1 › [T19-C2] On a wide screen map and text tell the same case and nothing is covered (2.2s)
+  ✓   46 [chromium] › tests/e2e/c.spec.ts:207:1 › [T19-C4] By keyboard a wrong file is explained, a right one restored, and the chronicle read (539ms)
+  ✓   45 [chromium] › tests/e2e/c.spec.ts:190:1 › [T19-C3] Closing a box leads back to what opened it, by mouse as well (1.1s)
+  ✓   48 [chromium] › tests/e2e/c.spec.ts:320:1 › [T18-C6] The first download, an altered file and a full copy are told apart (467ms)
+  ✓   49 [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (354ms)
+  ✓   47 [chromium] › tests/e2e/c.spec.ts:261:1 › [T19-C5] Words stand out from their ground, and traces stay when motion is reduced (1.2s)
+  ✓   51 [chromium] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later (4.8s)
+  ✓   52 [chromium] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own (1.1s)
+  ✓   50 [chromium] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online (11.2s)
+  ✓   54 [chromium] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page (1.6s)
+  ✓   55 [chromium] › tests/e2e/c.spec.ts:508:1 › [T13-C12] A file chosen while another slot is being written is asked about afterwards (827ms)
+  ✓   53 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.3s)
+  ✓   56 [chromium] › tests/e2e/d.spec.ts:25:3 › [T20-D1] With the recommended headers the game plays, saves and returns offline at / (2.4s)
+  ✓   58 [chromium] › tests/e2e/d.spec.ts:62:1 › [T20-D2] Another site cannot put the game in a frame (524ms)
+  ✓   59 [chromium] › tests/e2e/d.spec.ts:84:1 › [T22-D0] The archived builds are the ones on the manifest (11ms)
+  ✓   57 [chromium] › tests/e2e/d.spec.ts:25:3 › [T20-D1] With the recommended headers the game plays, saves and returns offline at /play/duchuan/ (2.6s)
+  ✓   61 [chromium] › tests/e2e/d.spec.ts:134:3 › [T22-D1] RC.1 to this build and back keeps half a chronicle and ABBAAB with the whole old case read, whoever wrote last (5.8s)
+  ✓   60 [chromium] › tests/e2e/d.spec.ts:134:3 › [T22-D1] RC.1 to this build and back keeps AB and a finished AAAAAA, whoever wrote last (6.9s)
+  ✓   62 [chromium] › tests/e2e/d.spec.ts:206:1 › [T22-D2] An RC.1 player is safe from a broken candidate and from an old tab (1.9s)
+  ✓   63 [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, this build over RC.1 never serves a mixed game (6.5s)
+  ✓   64 [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, RC.1 back over this build never serves a mixed game (8.1s)
+  ✓   65 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (5.2s)
+  ✓   67 [chromium] › tests/e2e/d.spec.ts:372:1 › [T22-D4] Closing the door to newcomers leaves players their game and their backup (1.2s)
+  ✓   68 [chromium] › tests/e2e/p0.spec.ts:3:1 › [T00] Enter without credentials (198ms)
+  ✓   69 [chromium] › tests/e2e/p2.spec.ts:4:1 › [T06] Trace a nest back to the first decision (555ms)
+  ✓   66 [chromium] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.6s)
+  ✓   70 [chromium] › tests/e2e/p2.spec.ts:31:1 › [T07] Previewing changes nothing until I confirm (502ms)
+  ✓   71 [chromium] › tests/e2e/p2.spec.ts:64:3 › [T08] AAAAAA echoes only its own past (1.1s)
+  ✓   72 [chromium] › tests/e2e/p2.spec.ts:64:3 › [T08] BBBBBB echoes only its own past (1.1s)
+  ✓   73 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] ABAABA closes as 水歸故道 (1.1s)
+  ✓   74 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] BAABAA closes as 萬舟成街 (1.1s)
+  ✓   75 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] AABAAB closes as 渡名長存 (1.0s)
+  ✓   76 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] AAAAAA closes as 三聲同渡 (1.1s)
+  ✓   77 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] BABBAA closes as 萬舟成街 (975ms)
+  ✓   79 [chromium] › tests/e2e/p2.spec.ts:145:1 › [P2] narrow screens use one column, wide screens put the river on the left (395ms)
+  ✓   78 [chromium] › tests/e2e/p2.spec.ts:117:1 › [T24] An amended record does not rewrite the river (1.2s)
+  ✓   81 [chromium] › tests/e2e/p3.spec.ts:47:1 › [T10] Two tabs confirming at the same moment store exactly one decision (954ms)
+  ✓   80 [chromium] › tests/e2e/p3.spec.ts:19:1 › [T10] A stale tab cannot replace a newer decision (1.2s)
+  ✓   83 [chromium] › tests/e2e/p3.spec.ts:92:3 › [T12] A failed write (abort) keeps the old record and retries once (775ms)
+  ✓   82 [chromium] › tests/e2e/p3.spec.ts:64:1 › [T11] Progress survives a reopen, a double click counts once and slots stay apart (1.4s)
+  ✓   85 [chromium] › tests/e2e/p3.spec.ts:127:1 › [T12] A corrupt record is reported, downloadable and never reset on its own (486ms)
+  ✓   84 [chromium] › tests/e2e/p3.spec.ts:92:3 › [T12] A failed write (quota) keeps the old record and retries once (1.1s)
+  ✓   86 [chromium] › tests/e2e/p3.spec.ts:151:1 › [T12] Unreadable storage offers a retry instead of an empty slot (304ms)
+  ✓   87 [chromium] › tests/e2e/p3.spec.ts:168:1 › [T13] Rejected files leave the slot exactly as it was (925ms)
+  ✓   88 [chromium] › tests/e2e/p3.spec.ts:196:1 › [T14] Restore into the other slot after an explicit confirmation (2.0s)
+  ✓   89 [chromium] › tests/e2e/p3.spec.ts:240:1 › [T14] Replaying in a full slot asks before it clears anything (2.2s)
+  ✓   90 [chromium] › tests/e2e/p3.spec.ts:261:1 › [T15] Compare the first difference between two slots (2.0s)
+  ✓   91 [chromium] › tests/e2e/p3.spec.ts:291:1 › [T24] The amended record survives a reopen and a restore to the other slot (3.1s)
+  ✓   92 [chromium] › tests/e2e/p4.spec.ts:19:1 › [T16] Return offline after a long break (2.0s)
+  ✓   94 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (459ms)
+  ✓   95 [chromium] › tests/e2e/p4.spec.ts:168:1 › [T18] Readiness is not promised before the first download is complete (261ms)
+  ✓   96 [chromium] › tests/e2e/p4.spec.ts:184:1 › [T18] A failed first download is admitted (163ms)
+  ✓   97 [chromium] › tests/e2e/p4.spec.ts:193:1 › [T18] Without service workers the game still plays online and states the limit (314ms)
+  ✓   98 [chromium] › tests/e2e/p4.spec.ts:202:1 › [T19] The whole chapter works with the keyboard alone (632ms)
+  ✓   93 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.3s)
+  ✓  100 [chromium] › tests/e2e/p4.spec.ts:290:1 › [P4] The offline status closes the page at both required sizes (437ms)
+  ✓   99 [chromium] › tests/e2e/p4.spec.ts:245:1 › [T19] Keyboard focus survives a slow save, a failed save and its retry (1.8s)
+  ✓  102 [chromium] › tests/e2e/p4.spec.ts:343:1 › [T19] Reduced motion removes the drawing animation (1.1s)
+  ✓  101 [chromium] › tests/e2e/p4.spec.ts:301:1 › [T19] At 360 px nothing scrolls sideways and every target is at least 44 px (3.0s)
+  ✓  103 [chromium] › tests/e2e/p4.spec.ts:353:1 › [T20] The game talks only to its own origin and asks for nothing (2.2s)
+  ✓  104 [chromium] › tests/e2e/p5.spec.ts:23:1 › [T21] Preserve the whole journey (1.9s)
+  ✓  106 [chromium] › tests/e2e/p5.spec.ts:97:1 › [T23] The production build matches its asset register (193ms)
+  ✓  105 [chromium] › tests/e2e/p5.spec.ts:53:1 › [T22] Upgrade from the previous build and roll back without losing a record (4.7s)
+
+  106 passed (1.7m)
+exit 0
+job failed=0

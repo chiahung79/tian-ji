@@ -1,0 +1,7 @@
+$ npm run audit:assets
+
+> tianji-duchuan@0.5.0-rc.2 audit:assets
+> node scripts/audit-assets.ts
+
+6 files, 4 packages, 0 problems
+exit 0

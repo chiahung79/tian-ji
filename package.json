@@ -1,7 +1,7 @@
 {
   "name": "tianji-duchuan",
   "private": true,
-  "version": "0.5.0-rc.1",
+  "version": "0.5.0-rc.2",
   "type": "module",
   "engines": {
     "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
@@ -14,7 +14,10 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test:e2e": "playwright test",
-    "audit:assets": "node scripts/audit-assets.ts"
+    "audit:assets": "node scripts/audit-assets.ts",
+    "audit:release": "node scripts/audit-assets.ts --release",
+    "check:host": "node scripts/check-host.ts",
+    "measure": "node scripts/measure.ts"
   },
   "dependencies": {
     "vue": "3.5.48"

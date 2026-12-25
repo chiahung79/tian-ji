@@ -1,0 +1,510 @@
+
+ RUN  v5.1.2 <project>
+
+ ❯ tests/unit/host.test.ts (14 tests | 14 failed) 395ms
+   ❯ [T20-D3] A host is judged by what it really sends (14)
+     × a proper host passes at /, and its headers are kept as a record 46ms
+     × a proper host passes at /play/duchuan/, and its headers are kept as a record 29ms
+     × a host that answers a missing script with the page is refused 27ms
+     × a host that lets sw.js go stale is refused 28ms
+     × a host that lets the page go stale is refused 27ms
+     × a host that never lets hashed files rest is refused 25ms
+     × a host that writes its own code into the page is refused 27ms
+     × a host that sends scripts as plain text is refused 27ms
+     × a host that allows framing is refused 29ms
+     × a host that loosens the policy is refused 26ms
+     × a host that allows sniffing is refused 25ms
+     × a host that leaks the address is refused 25ms
+     × a host that redirects the worker is refused 26ms
+     × another version on the host is noticed 26ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a proper host passes at /, and its headers are kept as a record
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a proper host passes at /play/duchuan/, and its headers are kept as a record
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to contain '0 problems'
+
+- Expected
++ Received
+
+- 0 problems
++ node:internal/modules/cjs/loader:1386
++   throw err;
++   ^
++
++ Error: Cannot find module '<project>/scripts/check-host.ts'
++     at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
++     at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
++     at Function._load (node:internal/modules/cjs/loader:1192:37)
++     at TracingChannel.traceSync (node:diagnostics_channel:328:14)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
++     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
++     at node:internal/main/run_main_module:36:49 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++
++ Node.js v22.22.0
++
+
+ ❯ tests/unit/host.test.ts:23:18
+     21|   test.each(['/', '/play/duchuan/'])('a proper host passes at %s, and …
+     22|     const { exit, text } = await inspect({ base, proper: true })
+     23|     expect(text).toContain('0 problems')
+       |                  ^
+     24|     expect(exit).toBe(0)
+     25|     expect(text).toMatch(/^sw\.js {2}200 .*no-cache/m)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that answers a missing script with the page is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /missing file .*200/
+
+- Expected:
+/missing file .*200/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that lets sw.js go stale is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /^sw\.js: cache-control/m
+
+- Expected:
+/^sw\.js: cache-control/m
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that lets the page go stale is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /^\.\/: cache-control/: cache-control
+
+- Expected:
+/^\.\/: cache-control/m
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that never lets hashed files rest is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /\.css: cache-control/
+
+- Expected:
+/\.css: cache-control/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that writes its own code into the page is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /^\.\/: differs/: differs
+
+- Expected:
+/^\.\/: differs/m
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that sends scripts as plain text is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /\.js: content-type/
+
+- Expected:
+/\.js: content-type/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that allows framing is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /content-security-policy .*frame-ances…/
+
+- Expected:
+/content-security-policy .*frame-ancestors/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that loosens the policy is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /content-security-policy .*script-src/
+
+- Expected:
+/content-security-policy .*script-src/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that allows sniffing is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /x-content-type-options/
+
+- Expected:
+/x-content-type-options/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that leaks the address is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /referrer-policy/
+
+- Expected:
+/referrer-policy/
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that redirects the worker is refused
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /^sw\.js: status 302/m
+
+- Expected:
+/^sw\.js: status 302/m
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > another version on the host is noticed
+AssertionError: expected 'node:internal/modules/cjs/loader:1386…' to match /^sw\.js: differs/m
+
+- Expected:
+/^sw\.js: differs/m
+
++ Received:
+"node:internal/modules/cjs/loader:1386
+  throw err;
+  ^
+
+Error: Cannot find module '<project>/scripts/check-host.ts'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Function._load (node:internal/modules/cjs/loader:1192:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.22.0
+"
+
+ ❯ tests/unit/host.test.ts:57:18
+     55|   test('another version on the host is noticed', async () => {
+     56|     const { exit, text } = await inspect({ proper: true }, 'tests/fixt…
+     57|     expect(text).toMatch(/^sw\.js: differs/m)
+       |                  ^
+     58|     expect(exit).toBe(1)
+     59|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed (14)
+   Start at  14:18:57
+   Duration  539ms (tests 88%, transform 7%, import 4%, worker 1%)
+

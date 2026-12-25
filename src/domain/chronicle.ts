@@ -39,11 +39,16 @@ function axisOf(move: Move, turn: number): Axis {
   return pair[move.choice === 'A' ? 0 : 1]
 }
 
+/** The one direction each decision adds to, in turn order. */
+export function votes(moves: readonly Move[]): Axis[] {
+  return moves.map((move, i) => axisOf(move, i + 1))
+}
+
 export function replay(moves: readonly Move[]): View {
-  const votes = moves.map((move, i) => axisOf(move, i + 1))
-  const count = votes.length
+  const cast = votes(moves)
+  const count = cast.length
   const score = { W: 0, R: 0, M: 0 }
-  for (const axis of votes) score[axis] += 1
+  for (const axis of cast) score[axis] += 1
 
   const marks = moves.map((move) => `0${move.turn}${move.choice}`)
   const finished = count === AXES.length
@@ -51,17 +56,17 @@ export function replay(moves: readonly Move[]): View {
     count,
     next: finished ? null : count + 1,
     score,
-    ending: finished ? endingOf(votes, score) : null,
+    ending: finished ? endingOf(cast, score) : null,
     marks,
     // Decision n reveals the echo of decision n - 2; the last one appears on entering 06.
     echoes: marks.slice(0, Math.max(0, Math.min(count, AXES.length - 1) - 1)),
   }
 }
 
-function endingOf(votes: Axis[], score: Record<Axis, number>): Ending | null {
+function endingOf(cast: Axis[], score: Record<Axis, number>): Ending | null {
   if (reasonOf(score) === 'EVEN') return 'T'
   const top = Math.max(score.W, score.R, score.M)
-  return votes.findLast((axis) => score[axis] === top) ?? null
+  return cast.findLast((axis) => score[axis] === top) ?? null
 }
 
 /** Why a finished chronicle ends as it does: all even, one clear lead, or a tie broken by the last vote. */

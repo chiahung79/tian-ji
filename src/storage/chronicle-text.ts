@@ -1,15 +1,15 @@
 import {
   AXIS_NAMES,
-  CASES,
   CHAPTER,
   CHOICE_NAMES,
+  disclose,
   ENDINGS,
   EVIDENCE,
-  landmark,
   OLD_CASE,
   THEORY_NAMES,
   TITLE,
 } from '../content/chapter.ts'
+import { epilogue } from '../content/epilogue.ts'
 import { replay, type Axis } from '../domain/chronicle.ts'
 import { isTraced } from '../domain/inquiry.ts'
 import type { Save } from './store.ts'
@@ -19,20 +19,21 @@ export function chronicleText({ moves, inquiry }: Save): string {
   const view = replay(moves)
   const lines = [`${TITLE}　編年史`, `章節 ${CHAPTER}`, '本檔供閱讀，不能用來還原存檔。', '']
   for (const id of view.marks) {
-    const { source, choice, option } = landmark(id)
+    const { source, choice, option, trace, grown, witness } = disclose(id, view)
     lines.push(
       `${id}　${source.era}　${source.role}${source.person}`,
       `選擇：${CHOICE_NAMES[choice]}　${option.name}`,
-      `痕跡：${option.mark}`,
+      `痕跡：${trace}`,
     )
-    if (view.echoes.includes(id)) lines.push(`回音：${CASES[source.turn + 1]?.era}，${option.later}`)
+    if (grown) lines.push(`後來：${grown}`)
+    if (witness) lines.push(`回音：${witness.era}，${witness.later}`, `見證：${witness.person}「${witness.words}」`)
     lines.push('')
   }
   if (view.ending) {
-    const { title, text, bell } = ENDINGS[view.ending]
+    const { title, bell } = ENDINGS[view.ending]
     const axes = Object.entries(AXIS_NAMES) as [Axis, string][]
-    lines.push(`終章　${title}`, text, bell)
-    lines.push(...view.marks.slice(4).map((id) => `回顧：${landmark(id).option.later}`))
+    lines.push(`終章　${title}`, ...epilogue(view), bell)
+    lines.push(...view.marks.slice(4).map((id) => `回顧：${disclose(id, view).option.later}`))
     lines.push(axes.map(([axis, name]) => `${name} ${view.score[axis]}`).join('　'))
   } else {
     lines.push(`未完，停在第 0${view.next} 案。`)

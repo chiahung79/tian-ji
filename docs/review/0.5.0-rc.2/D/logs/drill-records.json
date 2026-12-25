@@ -1,0 +1,536 @@
+{
+ "chromium": {
+  "ABA and ABBAAB with the old case": {
+   "RC.1": {
+    "s1": {
+     "path": "ABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 1
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "this build": {
+    "s1": {
+     "path": "ABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 1
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "RC.1 again, after this build wrote": {
+    "s1": {
+     "path": "ABAB",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 3
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "this build again, after RC.1 wrote": {
+    "s1": {
+     "path": "ABABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 5
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   }
+  },
+  "AB and AAAAAA": {
+   "RC.1": {
+    "s1": {
+     "path": "AB",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 2
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "this build": {
+    "s1": {
+     "path": "AB",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 2
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "RC.1 again, after this build wrote": {
+    "s1": {
+     "path": "ABB",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 5
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "this build again, after RC.1 wrote": {
+    "s1": {
+     "path": "ABBA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 7
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   }
+  }
+ },
+ "firefox": {
+  "ABA and ABBAAB with the old case": {
+   "RC.1": {
+    "s1": {
+     "path": "ABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 1
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "this build": {
+    "s1": {
+     "path": "ABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 1
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "RC.1 again, after this build wrote": {
+    "s1": {
+     "path": "ABAB",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 3
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "this build again, after RC.1 wrote": {
+    "s1": {
+     "path": "ABABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 5
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   }
+  },
+  "AB and AAAAAA": {
+   "RC.1": {
+    "s1": {
+     "path": "AB",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 2
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "this build": {
+    "s1": {
+     "path": "AB",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 2
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "RC.1 again, after this build wrote": {
+    "s1": {
+     "path": "ABB",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 5
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "this build again, after RC.1 wrote": {
+    "s1": {
+     "path": "ABBA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 7
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   }
+  }
+ },
+ "webkit": {
+  "ABA and ABBAAB with the old case": {
+   "RC.1": {
+    "s1": {
+     "path": "ABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 1
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "this build": {
+    "s1": {
+     "path": "ABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 1
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "RC.1 again, after this build wrote": {
+    "s1": {
+     "path": "ABAB",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 3
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   },
+   "this build again, after RC.1 wrote": {
+    "s1": {
+     "path": "ABABA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 5
+    },
+    "s2": {
+     "path": "ABBAAB",
+     "inquiry": {
+      "seen": [
+       "ledger",
+       "log",
+       "rubbing"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 1
+    }
+   }
+  },
+  "AB and AAAAAA": {
+   "RC.1": {
+    "s1": {
+     "path": "AB",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 2
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "this build": {
+    "s1": {
+     "path": "AB",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 2
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "RC.1 again, after this build wrote": {
+    "s1": {
+     "path": "ABB",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "sale"
+     },
+     "revision": 5
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   },
+   "this build again, after RC.1 wrote": {
+    "s1": {
+     "path": "ABBA",
+     "inquiry": {
+      "seen": [
+       "ledger"
+      ],
+      "theory": "shelter"
+     },
+     "revision": 7
+    },
+    "s2": {
+     "path": "AAAAAA",
+     "inquiry": {
+      "seen": [],
+      "theory": "unsure"
+     },
+     "revision": 6
+    }
+   }
+  }
+ }
+}

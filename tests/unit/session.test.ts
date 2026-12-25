@@ -80,6 +80,27 @@ describe('session over a store', () => {
     expect(store.writes).toBe(1)
   })
 
+  test('[T06-A8] only a decision of my own that was really saved is announced', async () => {
+    const store = fakeStore()
+    const [mine, other] = [createSession(store), createSession(store)]
+    await Promise.all([mine.load('s1'), other.load('s1')])
+    expect(mine.state.fresh).toBeNull()
+    // A failed write is silent; its successful retry is not
+    store.failNext = 'SAVE_FAILED'
+    await mine.decide('s1', 'A')
+    expect(mine.state.fresh).toBeNull()
+    await mine.state.fault?.recover()
+    expect(mine.state.fresh).toBe('01A')
+    // Losing a race and reading the winner's decision is not my doing
+    await other.load('s1')
+    await other.decide('s1', 'B')
+    await mine.decide('s1', 'A')
+    expect(mine.state.fault?.code).toBe('STALE')
+    await mine.state.fault?.recover()
+    expect(path(mine.state.slots.s1)).toBe('AB')
+    expect(mine.state.fresh).toBeNull()
+  })
+
   test('[T24] side-case changes raise the revision once and repeats do not', async () => {
     const store = fakeStore()
     const session = createSession(store)

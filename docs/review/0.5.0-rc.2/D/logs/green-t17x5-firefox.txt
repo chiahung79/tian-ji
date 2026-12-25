@@ -1,0 +1,32 @@
+$ npx playwright test --project=firefox --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 25 tests using 2 workers
+
+  ✓   1 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (6.4s)
+  ✓   2 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (9.2s)
+  ✓   3 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (3.8s)
+  ✓   4 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.9s)
+  ✓   5 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (12.5s)
+  ✓   6 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.9s)
+  ✓   7 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.9s)
+  ✓   8 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (5.1s)
+  ✓   9 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.9s)
+  ✓  10 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (6.8s)
+  ✓  11 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.7s)
+  ✓  12 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (5.3s)
+  ✓  13 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (6.4s)
+  ✓  14 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.8s)
+  ✓  16 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.4s)
+  ✓  15 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (11.3s)
+  ✓  17 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (3.7s)
+  ✓  18 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (5.0s)
+  ✓  19 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.9s)
+  ✓  20 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (6.7s)
+  ✓  21 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.9s)
+  ✓  22 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (6.7s)
+  ✓  23 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (5.3s)
+  ✓  24 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.8s)
+  ✓  25 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (12.4s)
+
+  25 passed (1.7m)
+exit 0

@@ -43,6 +43,10 @@ describe('[T13] Import accepts only a well-formed backup', () => {
     ['an extra key inside inquiry', json({ inquiry: { seen: [], theory: 'unsure', by: 'me' } }), 'BAD_FORMAT'],
     ['an inquiry without theory', json({ inquiry: { seen: [] } }), 'BAD_FORMAT'],
     ['inquiry null', json({ inquiry: null }), 'BAD_FORMAT'],
+    ['[T13-B2] the same item read twice', json({ inquiry: { seen: ['ledger', 'ledger'], theory: 'unsure' } }), 'BAD_FORMAT'],
+    ['[T13-B2] an item that does not exist', json({ inquiry: { seen: ['letter'], theory: 'unsure' } }), 'BAD_FORMAT'],
+    ['[T13-B2] a theory that does not exist', json({ inquiry: { seen: [], theory: 'theft' } }), 'BAD_FORMAT'],
+    ['[T13-B2] turns in the wrong order', json({ moves: [AB[1], AB[0]] }), 'BAD_FORMAT'],
     ['[T24] rubbing before it opens', json({ inquiry: { seen: ['rubbing'], theory: 'unsure' } }), 'BAD_FORMAT'],
     ['[T24] a theory on an empty chronicle', json({ moves: [], inquiry: { seen: [], theory: 'sale' } }), 'BAD_FORMAT'],
   ])('rejects %s', (_name, input, code) => {

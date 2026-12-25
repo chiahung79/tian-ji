@@ -1,0 +1,80 @@
+
+Running 6 tests using 3 workers
+
+firefox
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: none
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  3 [firefox] › tests/e2e/diag.spec.ts:6:1 › diagnosis (7.5s)
+firefox
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: none
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  1 [firefox] › tests/e2e/diag.spec.ts:6:1 › diagnosis (7.2s)
+firefox
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: none
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  2 [firefox] › tests/e2e/diag.spec.ts:6:1 › diagnosis (6.2s)
+firefox
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: none
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  4 [firefox] › tests/e2e/diag.spec.ts:6:1 › diagnosis (5.5s)
+firefox
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: none
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  6 [firefox] › tests/e2e/diag.spec.ts:6:1 › diagnosis (5.5s)
+firefox
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: none
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  5 [firefox] › tests/e2e/diag.spec.ts:6:1 › diagnosis (5.5s)
+
+  6 passed (22.6s)
+
+Running 4 tests using 2 workers
+
+chromium
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: installed
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+chromium
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: installed
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  1 [chromium] › tests/e2e/diag.spec.ts:6:1 › diagnosis (1.2s)
+  ✓  2 [chromium] › tests/e2e/diag.spec.ts:6:1 › diagnosis (1.2s)
+webkit
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: installed
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+webkit
+   broken B, old helper: redundant
+   full B deployed, before asking: installing=- waiting=- target cached=false
+   full B, old helper: installed
+   after asking: installing=- waiting=installed target cached=true
+   banner: 1
+  ✓  4 [webkit] › tests/e2e/diag.spec.ts:6:1 › diagnosis (3.1s)
+  ✓  3 [webkit] › tests/e2e/diag.spec.ts:6:1 › diagnosis (3.0s)
+
+  4 passed (9.5s)

@@ -6,12 +6,15 @@ const FILES = __FILES__
 const PREFIX = 'duchuan-shell-'
 const CACHE = PREFIX + VERSION
 
+async function store(paths) {
+  const cache = await caches.open(CACHE)
+  await cache.addAll(paths.map((path) => new Request(path, { integrity: FILES[path], cache: 'reload' })))
+}
+
 /** All or nothing: one missing or altered file rejects the install and the old version stays. */
 async function prepare() {
-  const cache = await caches.open(CACHE)
   try {
-    const requests = Object.entries(FILES).map(([path, integrity]) => new Request(path, { integrity, cache: 'reload' }))
-    await cache.addAll(requests)
+    await store(Object.keys(FILES))
   } catch (error) {
     await caches.delete(CACHE)
     throw error
@@ -21,10 +24,12 @@ async function prepare() {
 const cached = (key) => caches.match(key, { cacheName: CACHE, ignoreVary: true })
 
 async function isComplete() {
-  const hits = await Promise.all(Object.keys(FILES).map(cached))
-  if (hits.every(Boolean)) return true
-  // The browser may have evicted files; repair them while the network still has this version.
-  return prepare().then(
+  const paths = Object.keys(FILES)
+  const hits = await Promise.all(paths.map(cached))
+  const lost = paths.filter((_, i) => !hits[i])
+  if (!lost.length) return true
+  // The browser may have evicted files. Fetch only those: a failed repair must not cost the files that are left.
+  return store(lost).then(
     () => true,
     () => false,
   )

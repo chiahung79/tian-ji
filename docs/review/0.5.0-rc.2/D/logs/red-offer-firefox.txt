@@ -1,0 +1,74 @@
+$ npx playwright test --project=firefox --retries=0 --grep T17-D5 --workers=2
+
+Running 2 tests using 2 workers
+
+  ✘  1 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.4s)
+  ✘  2 [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.3s)
+
+
+  1) [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+    -   "續讀 17 508",
+    -   "下載備份 17 564",
+    -   "管理存檔 132 564",
+    -   "開始新卷 17 743",
+    -   "匯入備份 132 743",
+    +   "續讀 17 643",
+    +   "下載備份 17 699",
+    +   "管理存檔 132 699",
+    +   "開始新卷 17 878",
+    +   "匯入備份 132 878",
+      ]
+
+      340 |     await page.mouse.down()
+      341 |     await arrive()
+    > 342 |     expect(await places()).toEqual(opening)
+          |                            ^
+      343 |     expect(await covered()).toEqual([])
+      344 |     if (size.width > 1000) await expect(swap(page)).toBeInViewport({ ratio: 1 })
+      345 |     await page.mouse.up()
+        at <clean-copy>/tests/e2e/d.spec.ts:342:28
+
+    Error Context: test-results/d--T17-D5-At-360-px-the-of-48ec5-he-player-is-about-to-press-firefox/error-context.md
+
+  2) [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+    -   "續讀 937 379",
+    -   "下載備份 937 435",
+    -   "管理存檔 1052 435",
+    -   "開始新卷 937 614",
+    -   "匯入備份 1052 614",
+    +   "續讀 937 419",
+    +   "下載備份 937 475",
+    +   "管理存檔 1052 475",
+    +   "開始新卷 937 654",
+    +   "匯入備份 1052 654",
+      ]
+
+      340 |     await page.mouse.down()
+      341 |     await arrive()
+    > 342 |     expect(await places()).toEqual(opening)
+          |                            ^
+      343 |     expect(await covered()).toEqual([])
+      344 |     if (size.width > 1000) await expect(swap(page)).toBeInViewport({ ratio: 1 })
+      345 |     await page.mouse.up()
+        at <clean-copy>/tests/e2e/d.spec.ts:342:28
+
+    Error Context: test-results/d--T17-D5-At-1440-px-the-o-7f914-he-player-is-about-to-press-firefox/error-context.md
+
+  2 failed
+    [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press 
+    [firefox] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press 
+exit 1

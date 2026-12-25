@@ -1,0 +1,6 @@
+chromium button moved 75 px | mousedown: BUTTON 續讀 | mouseup: P 已落 1 案。上回， | click: SECTION 第一卷已落 1 案。 | opened: false
+chromium pressed again, opened: true
+firefox button moved 75 px | mousedown: BUTTON 續讀 | mouseup: P 已落 1 案。上回， | click: SECTION 第一卷已落 1 案。 | opened: false
+firefox pressed again, opened: true
+webkit button moved 75 px | mousedown: BUTTON 續讀 | mouseup: P 已落 1 案。上回， | click: SECTION 第一卷已落 1 案。 | opened: false
+webkit pressed again, opened: true

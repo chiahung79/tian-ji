@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { caseHeading, decide, map, marks, option, score, start } from './helpers'
+import { caseHeading, decide, map, marks, openScore, option, score, start } from './helpers'
 
 test('[T06] Trace a nest back to the first decision', async ({ page }) => {
   // Given I chose "疏通舊汊" and "刻下渡名"
@@ -32,6 +32,7 @@ test('[T07] Previewing changes nothing until I confirm', async ({ page }) => {
   // Given the first decision with its reading note open
   await start(page)
   await page.getByText('觀象手札').click()
+  await openScore(page)
   await expect(page.getByText(/虛構設定/)).toBeVisible()
   // When I preview A and cancel
   await option(page, 'A').click()
@@ -149,7 +150,15 @@ test('[P2] narrow screens use one column, wide screens put the river on the left
   const wideCase = await caseHeading(page).boundingBox()
   expect((wideMap?.x ?? 0) + (wideMap?.width ?? 0)).toBeLessThanOrEqual(wideCase?.x ?? 0)
   await page.setViewportSize({ width: 360, height: 800 })
-  const narrowMap = await map(page).boundingBox()
-  const narrowCase = await caseHeading(page).boundingBox()
-  expect((narrowMap?.y ?? 0) + (narrowMap?.height ?? 0)).toBeLessThanOrEqual(narrowCase?.y ?? 0)
+  // Narrow screens read the case first, then its bearings, then the speech; the full map waits behind a button
+  await expect(map(page)).toHaveCount(0)
+  const boxes = await Promise.all(
+    [caseHeading(page), page.getByRole('button', { name: /展開全圖/ }), page.locator('.case blockquote')].map((item) =>
+      item.boundingBox(),
+    ),
+  )
+  const [title, strip, speech] = boxes.map((box) => ({ top: box?.y ?? NaN, bottom: (box?.y ?? NaN) + (box?.height ?? NaN) }))
+  expect(title?.bottom).toBeLessThanOrEqual(strip?.top ?? NaN)
+  expect(strip?.bottom).toBeLessThanOrEqual(speech?.top ?? NaN)
+  for (const box of boxes) expect(box?.x ?? NaN).toBeLessThan(40)
 })

@@ -1,0 +1,50 @@
+$ npx playwright test --project=webkit --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 15 tests using 2 workers
+
+  ✓   2 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (9.3s)
+  ✘   1 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (9.8s)
+  ✓   3 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (1.4s)
+  ✓   5 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.2s)
+  ✓   6 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (634ms)
+  ✓   4 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.3s)
+  ✓   8 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.7s)
+  ✓   9 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (483ms)
+  ✓   7 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (8.2s)
+  ✓  11 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.3s)
+  ✓  12 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (760ms)
+  ✓  10 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.9s)
+  ✓  14 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.6s)
+  ✓  15 [webkit] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (655ms)
+  ✓  13 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.1s)
+
+
+  1) [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('9.9.9-b')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('9.9.9-b') with timeout 5000ms
+      - waiting for getByText('9.9.9-b')
+
+
+      115 |   await swap.click()
+      116 |   // Then B runs, after exactly one reload, and the record replays
+    > 117 |   await expect(page.getByText('9.9.9-b')).toBeVisible()
+          |                                           ^
+      118 |   await expect(page.getByText(READY)).toBeVisible()
+      119 |   await slot(page, '第一卷').getByRole('button', { name: '續讀' }).click()
+      120 |   await expect(caseHeading(page)).toContainText('第 03 案')
+        at <clean-copy>/tests/e2e/p4.spec.ts:117:43
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-webkit/error-context.md
+
+  1 failed
+    [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+  14 passed (46.9s)
+exit 1

@@ -1,0 +1,15 @@
+$ npm run test:unit
+
+> tianji-duchuan@0.5.0-rc.2 test:unit
+> vitest run
+
+
+ RUN  v5.1.2 <clean-copy>
+
+
+ Test Files  9 passed (9)
+      Tests  124 passed (124)
+   Start at  13:02:38
+   Duration  900ms (transform 68%, import 21%, tests 8%, worker 2%)
+
+exit 0

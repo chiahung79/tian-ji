@@ -1,0 +1,18 @@
+$ npm run build
+
+> tianji-duchuan@0.5.0-rc.2 build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 60 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/icon-GbH6DxvT.svg     0.27 kB │ gzip:  0.21 kB
+dist/index.html                   0.97 kB │ gzip:  0.62 kB
+dist/licenses.json                4.87 kB │ gzip:  0.82 kB
+dist/assets/index-BngRjOkU.css    9.29 kB │ gzip:  2.91 kB
+dist/assets/index-CODtX-0V.js   127.77 kB │ gzip: 50.06 kB
+
+✓ built in 1.50s
+exit 0

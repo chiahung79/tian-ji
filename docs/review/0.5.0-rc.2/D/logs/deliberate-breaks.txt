@@ -1,0 +1,36 @@
+CAUGHT  the public mode forgets the authorizations  <- [T23-D1] unit, 12 failing, first: files cleared for the closed test pass there and are refused one by one for release 458ms
+CAUGHT  a grant for the closed test counts as public  <- [T23-D1] unit, 2 failing, first: the latest authorization for a version counts, whichever way it went 268ms
+CAUGHT  a grant for another version counts  <- [T23-D1] unit, 1 failing, first: release is refused for all five files when the authorization was given for another version 142ms
+CAUGHT  a file changed after approval counts  <- [T23-D1] unit, 1 failing, first: release is refused for all five files when the authorization was given for a file that has changed 
+CAUGHT  any text counts as evidence  <- [T23-D1] unit, 1 failing, first: release is refused for all five files when the authorization has a placeholder as evidence 110ms
+CAUGHT  nobody has to sign  <- [T23-D1] unit, 1 failing, first: release is refused for all five files when the authorization names nobody 108ms
+CAUGHT  an undecided license is ignored  <- [T23-D1] unit, 2 failing, first: files cleared for the closed test pass there and are refused one by one for release 759ms
+CAUGHT  the register status is ignored  <- [T23-D1] unit, 1 failing, first: files cleared for the closed test pass there and are refused one by one for release 403ms
+CAUGHT  an old grant outranks a withdrawal  <- [T23-D1] unit, 1 failing, first: the latest authorization for a version counts, whichever way it went 108ms
+CAUGHT  a lost third-party notice is ignored  <- [T23-D1] unit, 1 failing, first: a package whose notice was lost stops both 210ms
+CAUGHT  "approved" without evidence is not mentioned  <- [T23-D1] unit, 1 failing, first: writing "approved" into the register clears nothing by itself 359ms
+CAUGHT  a mistyped mode runs the closed test  <- [T23-D1] unit, 1 failing, first: a mistyped mode is an error, never a quiet closed-test check 108ms
+CAUGHT  the pipeline may write  <- [T23-D2] unit, 1 failing, first: [T23-D2] The pipeline can read, build and test, and nothing else 17ms
+CAUGHT  an action is not pinned  <- [T23-D2] unit, 1 failing, first: [T23-D2] The pipeline can read, build and test, and nothing else 10ms
+CAUGHT  a red rights check is waved through  <- [T23-D2] unit, 1 failing, first: [T23-D2] The pipeline can read, build and test, and nothing else 14ms
+CAUGHT  the page answering for a missing file is accepted  <- [T20-D3] unit, 1 failing, first: a host that answers a missing script with the page is refused 294ms
+CAUGHT  rewritten files are accepted  <- [T20-D3] unit, 2 failing, first: a host that writes its own code into the page is refused 342ms
+CAUGHT  stale caching is accepted  <- [T20-D3] unit, 3 failing, first: a host that lets sw.js go stale is refused 311ms
+CAUGHT  framing is not asked about  <- [T20-D3] unit, 3 failing, first: a proper host passes at /, and its headers are kept as a record 508ms
+CAUGHT  file types are not looked at  <- [T20-D3] unit, 1 failing, first: a host that sends scripts as plain text is refused 175ms
+CAUGHT  the game only finds its files at the root  <- [T20-D1] chromium, 1 failing at:     await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+CAUGHT  the worker is looked for at the root  <- [T20-D1] chromium, 1 failing at:     await expect(footer(page)).toContainText(READY)
+CAUGHT  the game calls another address  <- [T20-D1] chromium, 2 failing at:     expect(refused).toEqual([])
+CAUGHT  the storage name changes  <- [T22-D1] chromium, 2 failing at:       await slot(page, '第一卷').getByRole('button', { name: '續讀' }).click()
+CAUGHT  this build writes a field RC.1 does not know  <- [T22-D1] chromium, 2 failing at:       await slot(page, '第一卷').getByRole('button', { name: '續讀' }).click()
+CAUGHT  the worker no longer answers RC.1  <- [T22-D1] chromium, 2 failing at:   await expect(footer(page)).toContainText(shown(dir))
+CAUGHT  file fingerprints are not checked  <- [T22-D3] chromium, 1 failing at:       await expect(footer(newcomer)).toContainText(i === 1 ? '沒有備妥' : READY)
+CAUGHT  an incomplete candidate installs anyway  <- [T22-D2] chromium, 1 failing at:   expect((await updateTo(page, versionIn('dist'))).outcome).toBe('failed')
+CAUGHT  old tabs do not hold back the switch  <- [T22-D2] chromium, 1 failing at:   await expect(page.getByText('請先關閉其他')).toBeVisible()
+CAUGHT  closing the other tabs never helps  <- [T17] chromium, 1 failing at:   }).toPass({ timeout: 10_000 })
+CAUGHT  the offer goes back above the page  <- [T17-D5] chromium, 1 failing at:     expect(await places()).toEqual(opening)
+CAUGHT  the offer joins the centred opening sheet  <- [T17-D5] chromium, 1 failing at:     expect(await places()).toEqual(opening)
+CAUGHT  the offer lies over the page  <- [T17-D5] chromium, 1 failing at:     expect(await covered()).toEqual([])
+CAUGHT  the offer hangs below the whole sheet  <- [T17-D5] chromium, 1 failing at:     if (size.width > 1000) await expect(swap(page)).toBeInViewport({ ratio: 1 })
+CAUGHT  an archived build was touched  <- [T22-D0] chromium, 1 failing at:     expect(found).toEqual(listed)
+CAUGHT  the pause notice has no way in  <- [T22-D4] chromium, 1 failing at:   await expect(slot(page, '第一卷')).toContainText('已落 2 案')

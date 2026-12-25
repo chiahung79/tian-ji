@@ -1,0 +1,50 @@
+
+Running 5 tests using 2 workers
+
+error during build:
+  Error: Found another Vite build process for this project (PID <n>).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file://<clean-copy>/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file://<clean-copy>/node_modules/vite/dist/node/cli.js:818:4)
+      at async createCommandLock (file://<clean-copy>/node_modules/vite/dist/node/cli.js:856:2)
+      at async CAC.<anonymous> (file://<clean-copy>/node_modules/vite/dist/node/cli.js:1044:28)
+  ✘  2 [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (4.2s)
+
+  ✓  1 [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (7.4s)
+
+  ✓  3 [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (4.5s)
+
+  ✓  4 [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (4.1s)
+
+  ✓  5 [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (5.6s)
+
+
+  1) [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: Command failed: npx vite build --outDir <tmp>/duchuan-b-VsDVDd --logLevel error
+    error during build:
+      Error: Found another Vite build process for this project (PID <n>).
+      Pass --bypass-lock to bypass this check.
+          at scanCommandLocks (file://<clean-copy>/node_modules/vite/dist/node/cli.js:751:9)
+          at async Object.publish (file://<clean-copy>/node_modules/vite/dist/node/cli.js:818:4)
+          at async createCommandLock (file://<clean-copy>/node_modules/vite/dist/node/cli.js:856:2)
+          at async CAC.<anonymous> (file://<clean-copy>/node_modules/vite/dist/node/cli.js:1044:28)
+
+
+      45 | test('[T17] A broken update leaves the old version working and a full one waits for the player', async ({ page, context }) => {
+      46 |   const next = mkdtempSync(join(tmpdir(), 'duchuan-b-'))
+    > 47 |   execFileSync('npx', ['vite', 'build', '--outDir', next, '--logLevel', 'error'], {
+         |   ^
+      48 |     env: { ...process.env, TIANJI_VERSION: '9.9.9-b' },
+      49 |   })
+      50 |   const site = await serve('dist')
+        at scanCommandLocks (<clean-copy>/node_modules/vite/dist/node/cli.js:751:9)
+        at async Object.publish (<clean-copy>/node_modules/vite/dist/node/cli.js:818:4)
+        at async createCommandLock (<clean-copy>/node_modules/vite/dist/node/cli.js:856:2)
+        at <clean-copy>/tests/e2e/p4.spec.ts:47:3
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-webkit/error-context.md
+
+  1 failed
+    [webkit] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+  4 passed (31.0s)

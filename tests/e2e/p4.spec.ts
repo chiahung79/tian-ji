@@ -1,10 +1,11 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync } from 'node:fs'
+import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { caseHeading, decide, map, marks, option, score, seals, slot } from './helpers'
+import {
+  caseHeading, decide, expectStored, map, marks, option, score, seals, slot, switchAlone, tabKey, updateTo, versionIn, workers,
+} from './helpers'
 import { serve } from './server'
 
 const READY = '離線已就緒'
@@ -34,6 +35,8 @@ test('[T16] Return offline after a long break', async ({ page, context }) => {
   await expect(later.getByRole('region', { name: '回音' })).toContainText('白鷺')
   // And I can finish the chapter and export a backup offline
   await decide(later, 'AABA')
+  await expect(later.getByRole('heading', { level: 2, name: '水歸故道' })).toBeVisible()
+  await expect(score(later)).toHaveText(/水脈\s*4\s*通路\s*2\s*記憶\s*0/)
   await expect(later.getByRole('list', { name: '六案年表' }).getByRole('listitem')).toHaveCount(6)
   const download = later.waitForEvent('download')
   await later.getByRole('button', { name: '下載備份' }).click()
@@ -42,60 +45,123 @@ test('[T16] Return offline after a long break', async ({ page, context }) => {
   await site.stop()
 })
 
-test('[T17] A broken update leaves the old version working and a full one waits for the player', async ({ page, context }) => {
-  const next = mkdtempSync(join(tmpdir(), 'duchuan-b-'))
-  execFileSync('npx', ['vite', 'build', '--outDir', next, '--logLevel', 'error'], {
-    env: { ...process.env, TIANJI_VERSION: '9.9.9-b' },
+/** The update helper used up to 0.5.0-rc.2 batch B: one look at `installing` after update() has resolved. */
+const singleLook = (tab: Page) =>
+  tab.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration()
+    await registration?.update().catch(() => undefined)
+    return registration?.installing?.state ?? 'none'
   })
+
+/** A copy of a build that calls itself something else, for a controlled stand-in of another version. */
+function renamed(dir: string, name: string) {
+  const copy = mkdtempSync(join(tmpdir(), 'duchuan-named-'))
+  cpSync(dir, copy, { recursive: true })
+  writeFileSync(join(copy, 'sw.js'), readFileSync(join(copy, 'sw.js'), 'utf8').replace(versionIn(dir), name))
+  return copy
+}
+
+test('[T17] A broken update leaves the old version working and a full one waits for the player', async ({ page, context }, info) => {
+  const NEXT = process.env.TIANJI_NEXT_BUILD ?? ''
+  const [a, b] = [versionIn('dist'), versionIn(NEXT)]
+  expect(b).toMatch(/^9\.9\.9-b-/)
+  const seen: Record<string, unknown> = { a, b }
+  await page.addInitScript(() => sessionStorage.setItem('loads', String(Number(sessionStorage.getItem('loads')) + 1)))
+  const loads = () => page.evaluate(() => sessionStorage.getItem('loads'))
+  const swap = page.getByRole('button', { name: '切換到新版' })
   const site = await serve('dist')
-  const checkForUpdate = (tab: Page) =>
-    tab.evaluate(async () => {
-      const registration = await navigator.serviceWorker.getRegistration()
-      await registration?.update().catch(() => undefined)
-      const worker = registration?.installing
-      if (!worker) return 'none'
-      return new Promise<string>((resolve) => {
-        worker.addEventListener('statechange', () => {
-          if (worker.state !== 'installing') resolve(worker.state)
-        })
-      })
-    })
-  // Given version A is ready and holds AB
+  // Given version A is ready, nothing else waits, and it holds AB
   await begin(page, site.url)
   await expect(page.getByText(READY)).toBeVisible()
   await decide(page, 'AB')
   await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+  seen['1 A ready'] = await workers(page)
+  expect(seen['1 A ready']).toEqual({ active: 'activated', waiting: null, stored: [a] })
   // When version B is published with a missing script
-  site.dir = next
+  site.dir = NEXT
   site.missing = /assets\/.*\.js$/
-  expect(await checkForUpdate(page)).toBe('redundant')
-  // Then no update is offered and A still opens offline
-  await expect(page.getByRole('button', { name: '切換到新版' })).toHaveCount(0)
+  site.installs.length = 0
+  const broken = await updateTo(page, b)
+  seen['2 B incomplete'] = { ...broken, ...(await workers(page)), served: site.installs.filter((line) => line.startsWith('404')) }
+  // Then the attempt really happened and failed, no update is offered and A still opens offline
+  expect(broken.outcome).toBe('failed')
+  expect(site.installs.filter((line) => /^404 .*\.js$/.test(line)).length).toBeGreaterThan(0)
+  expect(await workers(page)).toEqual({ active: 'activated', waiting: null, stored: [a] })
+  await expect(swap).toHaveCount(0)
   await context.setOffline(true)
+  site.down = true
   const other = await context.newPage()
   await other.goto(site.url)
   await expect(slot(other, '第一卷')).toContainText('已落 2 案')
   await expect(other.getByText('9.9.9-b')).toHaveCount(0)
   await expect(other.getByText(READY)).toBeVisible()
   // When B is published completely
-  await context.setOffline(false)
   site.missing = null
-  expect(await checkForUpdate(page)).toBe('installed')
-  // Then the player is asked, nothing reloads, and an open second tab blocks the switch
+  site.down = false
+  await context.setOffline(false)
+  const complete = await updateTo(page, b)
+  seen['3 B waiting'] = { ...complete, ...(await workers(page)) }
+  // Then this very build waits, the player is asked, nothing reloads, and an open second tab blocks the switch
+  expect(complete.outcome).toBe('waiting')
+  expect(await workers(page)).toEqual({ active: 'activated', waiting: 'installed', stored: [a, b].sort() })
   await expect(page.getByText('新版已備妥')).toBeVisible()
-  await page.getByRole('button', { name: '切換到新版' }).click()
+  await swap.click()
   await expect(page.getByText('請先關閉其他')).toBeVisible()
   expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+  expect(await loads()).toBe('1')
   await expect(caseHeading(page)).toContainText('第 03 案')
   // When the other tab is closed and I switch
   await other.close()
-  await page.getByRole('button', { name: '切換到新版' }).click()
-  // Then B runs and the record replays
-  await expect(page.getByText('9.9.9-b')).toBeVisible()
+  const presses = await switchAlone(page, page.getByText('9.9.9-b'))
+  // Then B runs, after exactly one reload, and the record replays
   await expect(page.getByText(READY)).toBeVisible()
   await slot(page, '第一卷').getByRole('button', { name: '續讀' }).click()
   await expect(caseHeading(page)).toContainText('第 03 案')
+  await expect(page.getByRole('region', { name: '回音' })).toContainText('白鷺')
   await expect(seals(page)).toHaveCount(2)
+  await expectStored(page, 's1', 2, 'AB')
+  expect(await workers(page)).toMatchObject({ waiting: null, stored: [b] })
+  seen['4 switched to B'] = { ...(await workers(page)), presses, loads: await loads(), footer: await page.getByRole('contentinfo').innerText() }
+  expect(await loads()).toBe('2')
+  // And B opens offline on its own. WebKit tells a page that loaded during the switch 'activating' for as long as
+  // it stays open, so the final state is read on the next visit.
+  await context.setOffline(true)
+  site.down = true
+  await page.goto(site.url)
+  await expect(page.getByText('9.9.9-b')).toBeVisible()
+  await expect(slot(page, '第一卷')).toContainText('已落 2 案')
+  seen['5 B offline'] = await workers(page)
+  expect(seen['5 B offline']).toEqual({ active: 'activated', waiting: null, stored: [b] })
+  await writeFile(info.outputPath('update.json'), JSON.stringify(seen, null, 2))
+  await site.stop()
+})
+
+test('[T17-C1] A build that already waits is recognised, and only if it is the wanted one', async ({ page }) => {
+  const NEXT = process.env.TIANJI_NEXT_BUILD ?? ''
+  const older = renamed(NEXT, 'older-build')
+  const [a, b] = [versionIn('dist'), versionIn(NEXT)]
+  const site = await serve('dist')
+  await page.goto(site.url)
+  await expect(page.getByText(READY)).toBeVisible()
+  // Given an older build that has been waiting since before this attempt
+  site.dir = older
+  expect((await updateTo(page, 'older-build')).outcome).toBe('waiting')
+  // Then one look at `installing` finds nothing at all: this is what misled the old helper
+  expect(await singleLook(page)).toBe('none')
+  // And asking again recognises the waiting build by its own identity
+  expect((await updateTo(page, 'older-build')).outcome).toBe('waiting')
+  // But it is never mistaken for the build that is wanted now, not even when that one has begun to store its files
+  await page.evaluate((name) => caches.open(name), `duchuan-shell-${b}`)
+  expect((await updateTo(page, b)).outcome).toBe('other build waiting')
+  // Nor when the wanted build is published with a file missing
+  site.dir = NEXT
+  site.missing = /assets\/.*\.js$/
+  expect((await updateTo(page, b)).outcome).toBe('failed')
+  expect(await workers(page)).toEqual({ active: 'activated', waiting: 'installed', stored: [a, 'older-build'].sort() })
+  // When it is complete, Then it takes the waiting place
+  site.missing = null
+  expect((await updateTo(page, b)).outcome).toBe('waiting')
+  expect((await workers(page)).stored).toContain(b)
   await site.stop()
 })
 
@@ -107,7 +173,7 @@ test('[T18] Readiness is not promised before the first download is complete', as
   site.hold = { path: /assets\//, until }
   await page.goto(site.url)
   // Then the page says so
-  await expect(page.getByText('離線資料還沒備妥')).toBeVisible()
+  await expect(page.getByText('離線資料還沒備妥，請保持連線。')).toBeVisible()
   await expect(page.getByText(READY)).toHaveCount(0)
   // When the download completes, Then readiness is announced
   release()
@@ -119,7 +185,7 @@ test('[T18] A failed first download is admitted', async ({ page }) => {
   const site = await serve('dist')
   site.missing = /assets\/.*\.css$/
   await page.goto(site.url)
-  await expect(page.getByText('離線資料沒有備妥')).toBeVisible()
+  await expect(page.getByText('這次沒有備妥。連線時仍可遊玩。')).toBeVisible()
   await expect(page.getByText(READY)).toHaveCount(0)
   await site.stop()
 })
@@ -127,13 +193,13 @@ test('[T18] A failed first download is admitted', async ({ page }) => {
 test('[T18] Without service workers the game still plays online and states the limit', async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'serviceWorker'))
   await begin(page, './')
-  await expect(page.getByText('不支援離線')).toBeVisible()
+  await expect(page.getByText('暫時無法確認離線狀態。')).toBeVisible()
   await expect(page.getByText(READY)).toHaveCount(0)
   await decide(page, 'A')
   await expect(caseHeading(page)).toContainText('第 02 案')
 })
 
-test('[T19] The whole chapter works with the keyboard alone', async ({ page }) => {
+test('[T19] The whole chapter works with the keyboard alone', async ({ page, browserName }) => {
   await page.goto('./')
   await expect(slot(page, '第一卷')).toContainText('空卷')
   const focusedName = () =>
@@ -144,7 +210,7 @@ test('[T19] The whole chapter works with the keyboard alone', async ({ page }) =
   const tabTo = async (name: RegExp) => {
     for (let i = 0; i < 40; i += 1) {
       if (name.test(await focusedName())) return
-      await page.keyboard.press('Tab')
+      await page.keyboard.press(tabKey(browserName))
     }
     throw new Error(`Tab never reached ${name}`)
   }
@@ -256,7 +322,9 @@ test('[T19] At 360 px nothing scrolls sideways and every target is at least 44 p
   await page.getByRole('button', { name: '取消' }).click()
   await decide(page, 'ABA')
   await check('ending')
-  // Seals and clues on the small map never cover each other's target
+  // Seals and clues on the opened map never cover each other's target
+  await page.getByRole('button', { name: /展開全圖/ }).click()
+  await check('full map')
   const boxes = await map(page).getByRole('button').evaluateAll((nodes) =>
     nodes.map((node) => {
       const { x, y } = node.getBoundingClientRect()

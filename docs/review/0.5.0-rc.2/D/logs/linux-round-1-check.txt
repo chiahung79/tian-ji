@@ -1,0 +1,726 @@
+node v26.15.1, npm 11.21.3, Ubuntu 24.04.5 LTS aarch64
+# already in the image: npm install --global npm@11.21.3
+$ npm ci
+
+added 174 packages, and audited 175 packages in 3s
+
+43 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+exit 0
+$ npm run typecheck
+
+> tianji-duchuan@0.5.0-rc.2 typecheck
+> vue-tsc --noEmit
+
+exit 0
+$ npm run lint
+
+> tianji-duchuan@0.5.0-rc.2 lint
+> eslint . --max-warnings 0
+
+exit 0
+$ npm run test:unit
+
+> tianji-duchuan@0.5.0-rc.2 test:unit
+> vitest run
+
+
+ RUN  v5.1.2 /work
+
+ ✓ tests/unit/backup.test.ts (32 tests) 16ms
+ ✓ tests/unit/domain.test.ts (27 tests) 73ms
+ ✓ tests/unit/session.test.ts (5 tests) 15ms
+ ✓ tests/unit/recovery.test.ts (15 tests) 16ms
+ ✓ tests/unit/story.test.ts (16 tests) 122ms
+ ✓ tests/unit/content.test.ts (4 tests) 9ms
+ ✓ tests/unit/assets.test.ts (14 tests) 8ms
+ ✓ tests/unit/inquiry.test.ts (10 tests) 10ms
+ ✓ tests/unit/oracle.test.ts (1 test) 8ms
+ ❯ tests/unit/host.test.ts (14 tests | 14 failed) 1782ms
+   ❯ [T20-D3] A host is judged by what it really sends (14)
+     × a proper host passes at /, and its headers are kept as a record 211ms
+     × a proper host passes at /play/duchuan/, and its headers are kept as a record 139ms
+     × a host that answers a missing script with the page is refused 102ms
+     × a host that lets sw.js go stale is refused 96ms
+     × a host that lets the page go stale is refused 97ms
+     × a host that never lets hashed files rest is refused 95ms
+     × a host that writes its own code into the page is refused 139ms
+     × a host that sends scripts as plain text is refused 123ms
+     × a host that allows framing is refused 116ms
+     × a host that loosens the policy is refused 117ms
+     × a host that allows sniffing is refused 117ms
+     × a host that leaks the address is refused 118ms
+     × a host that redirects the worker is refused 165ms
+     × another version on the host is noticed 146ms
+ ✓ tests/unit/release.test.ts (18 tests) 2234ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a proper host passes at /, and its headers are kept as a record
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to contain '0 problems'
+
+- Expected
++ Received
+
+- 0 problems
++ node:internal/modules/run_main:111
++     triggerUncaughtException(
++     ^
++
++ [TypeError: fetch failed] {
++   [cause]: Error: connect ECONNREFUSED 127.0.0.1:38775
++       at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
++     errno: -111,
++     code: 'ECONNREFUSED',
++     syscall: 'connect',
++     address: '127.0.0.1',
++     port: 38775
++   }
++ }
++
++ Node.js v26.15.1
++
+
+ ❯ tests/unit/host.test.ts:23:18
+     21|   test.each(['/', '/play/duchuan/'])('a proper host passes at %s, and …
+     22|     const { exit, text } = await inspect({ base, proper: true })
+     23|     expect(text).toContain('0 problems')
+       |                  ^
+     24|     expect(exit).toBe(0)
+     25|     expect(text).toMatch(/^sw\.js {2}200 .*no-cache/m)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a proper host passes at /play/duchuan/, and its headers are kept as a record
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to contain '0 problems'
+
+- Expected
++ Received
+
+- 0 problems
++ node:internal/modules/run_main:111
++     triggerUncaughtException(
++     ^
++
++ [TypeError: fetch failed] {
++   [cause]: Error: connect ECONNREFUSED 127.0.0.1:40191
++       at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
++     errno: -111,
++     code: 'ECONNREFUSED',
++     syscall: 'connect',
++     address: '127.0.0.1',
++     port: 40191
++   }
++ }
++
++ Node.js v26.15.1
++
+
+ ❯ tests/unit/host.test.ts:23:18
+     21|   test.each(['/', '/play/duchuan/'])('a proper host passes at %s, and …
+     22|     const { exit, text } = await inspect({ base, proper: true })
+     23|     expect(text).toContain('0 problems')
+       |                  ^
+     24|     expect(exit).toBe(0)
+     25|     expect(text).toMatch(/^sw\.js {2}200 .*no-cache/m)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that answers a missing script with the page is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /missing file .*200/
+
+- Expected:
+/missing file .*200/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:35119
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 35119
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that lets sw.js go stale is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /^sw\.js: cache-control/m
+
+- Expected:
+/^sw\.js: cache-control/m
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:44443
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 44443
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that lets the page go stale is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /^\.\/: cache-control/: cache-control
+
+- Expected:
+/^\.\/: cache-control/m
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:44665
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 44665
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that never lets hashed files rest is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /\.css: cache-control/
+
+- Expected:
+/\.css: cache-control/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43495
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 43495
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that writes its own code into the page is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /^\.\/: differs/: differs
+
+- Expected:
+/^\.\/: differs/m
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:45825
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 45825
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that sends scripts as plain text is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /\.js: content-type/
+
+- Expected:
+/\.js: content-type/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:38119
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 38119
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that allows framing is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /content-security-policy .*frame-ances…/
+
+- Expected:
+/content-security-policy .*frame-ancestors/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:33169
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 33169
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that loosens the policy is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /content-security-policy .*script-src/
+
+- Expected:
+/content-security-policy .*script-src/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:38343
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 38343
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that allows sniffing is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /x-content-type-options/
+
+- Expected:
+/x-content-type-options/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:36637
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 36637
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that leaks the address is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /referrer-policy/
+
+- Expected:
+/referrer-policy/
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:39327
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 39327
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > a host that redirects the worker is refused
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /^sw\.js: status 302/m
+
+- Expected:
+/^sw\.js: status 302/m
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:39203
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 39203
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:51:18
+     49|   ])('a host that %s is refused', async (_name, spoil, reason) => {
+     50|     const { exit, text } = await inspect({ proper: true, spoil })
+     51|     expect(text).toMatch(reason)
+       |                  ^
+     52|     expect(exit).toBe(1)
+     53|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  tests/unit/host.test.ts > [T20-D3] A host is judged by what it really sends > another version on the host is noticed
+AssertionError: expected 'node:internal/modules/run_main:111\n …' to match /^sw\.js: differs/m
+
+- Expected:
+/^sw\.js: differs/m
+
++ Received:
+"node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:43569
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2085:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 43569
+  }
+}
+
+Node.js v26.15.1
+"
+
+ ❯ tests/unit/host.test.ts:57:18
+     55|   test('another version on the host is noticed', async () => {
+     56|     const { exit, text } = await inspect({ proper: true }, 'tests/fixt…
+     57|     expect(text).toMatch(/^sw\.js: differs/m)
+       |                  ^
+     58|     expect(exit).toBe(1)
+     59|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  14 failed | 142 passed (156)
+   Start at  06:48:40
+   Duration  2.47s (tests 77%, transform 14%, import 7%, worker 1%)
+
+exit 1
+$ npm run build
+
+> tianji-duchuan@0.5.0-rc.2 build
+> vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 60 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/icon-GbH6DxvT.svg     0.27 kB │ gzip:  0.21 kB
+dist/index.html                   0.97 kB │ gzip:  0.62 kB
+dist/licenses.json                4.87 kB │ gzip:  0.82 kB
+dist/assets/index-BngRjOkU.css    9.29 kB │ gzip:  2.91 kB
+dist/assets/index-CODtX-0V.js   127.77 kB │ gzip: 50.06 kB
+
+✓ built in 437ms
+exit 0
+$ npm run audit:assets
+
+> tianji-duchuan@0.5.0-rc.2 audit:assets
+> node scripts/audit-assets.ts
+
+closed test: 6 files, 4 packages, 0 problems
+exit 0
+$ find dist -type f | LC_ALL=C sort | xargs sha256sum
+eb9874cb5152b489d24cbf47ceb020362a09b4224dbd53ffc845b296b38cdbd8  dist/assets/icon-GbH6DxvT.svg
+20d771ce3b1e7493e5323f04b141fe64034aac7f1b7302d60690c8a1767ef64c  dist/assets/index-BngRjOkU.css
+17bf4c1a5f4254ef129f3718abb31b155f101c93886f7797b7ba1afe0d04bb4a  dist/assets/index-CODtX-0V.js
+cfc592660eedece7c6a38c01fee9c775f8d239b1fc3e7c55252a2c0559d360be  dist/index.html
+a8abd454c0eb1742129dbb751b10c3e00cf2a72c74bc005a5128104550b274f9  dist/licenses.json
+486a6b9c98002fb8449f8c3e833d73106bb66d498c0205c31708c118b1fc3f9b  dist/sw.js
+exit 0
+# already in the image: npx playwright install --with-deps chromium
+$ npx playwright test --project=chromium --workers=2
+
+Running 104 tests using 2 workers
+
+  ✓    1 [chromium] › tests/e2e/a.spec.ts:25:1 › [T00-A1] While saves are loading both slots are named and neither is called empty (564ms)
+  ✓    2 [chromium] › tests/e2e/a.spec.ts:55:1 › [T00-A1] The opening offers one main action that fits what is on record (968ms)
+  ✓    3 [chromium] › tests/e2e/a.spec.ts:96:1 › [T06-A2] Looking at the water stone and the old post writes nothing (852ms)
+  ✓    4 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After AA the third case shows and explains only its own past (780ms)
+  ✓    5 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After AB the third case shows and explains only its own past (768ms)
+  ✓    6 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After BA the third case shows and explains only its own past (731ms)
+  ✓    7 [chromium] › tests/e2e/a.spec.ts:121:3 › [T06-A2] After BB the third case shows and explains only its own past (764ms)
+  ✓    8 [chromium] › tests/e2e/a.spec.ts:155:1 › [T07-A3] The tally stays folded, and nothing moves until a choice is confirmed (574ms)
+  ✓    9 [chromium] › tests/e2e/a.spec.ts:185:1 › [T07-A3] The two sketches in the fourth note can be compared without choosing (751ms)
+  ✓   10 [chromium] › tests/e2e/a.spec.ts:203:3 › [T08-A4] AAAAAA hears each witness on time and never the other road (1.5s)
+  ✓   11 [chromium] › tests/e2e/a.spec.ts:203:3 › [T08-A4] BBBBBB hears each witness on time and never the other road (1.5s)
+  ✓   13 [chromium] › tests/e2e/a.spec.ts:232:1 › [T09-A5] The end shows the ledger of six entries, the rule and the tally (402ms)
+  ✓   12 [chromium] › tests/e2e/a.spec.ts:203:3 › [T08-A4] ABBAAB hears each witness on time and never the other road (1.5s)
+  ✓   14 [chromium] › tests/e2e/a.spec.ts:247:1 › [T09-A5] A name is either carved or asked for again, never both (537ms)
+  ✓   16 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (2/4) (3.6s)
+  ✓   15 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (1/4) (3.7s)
+  ✓   17 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (3/4) (4.7s)
+  ✓   18 [chromium] › tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (4/4) (4.7s)
+  ✓   19 [chromium] › tests/e2e/a.spec.ts:294:1 › [T14-A9] The end asks a question and never risks a chronicle to answer it (1.0s)
+  ✓   20 [chromium] › tests/e2e/a.spec.ts:332:1 › [T15-A6] Two chronicles are compared by what happened, without looking ahead (1.3s)
+  ✓   22 [chromium] › tests/e2e/a.spec.ts:417:1 › [T06-A8] The bell ring answers a saved decision once, and nothing else (795ms)
+  ✓   21 [chromium] › tests/e2e/a.spec.ts:367:1 › [T24-A7] The side case invites, remembers and can be ignored (1.7s)
+  ✓   23 [chromium] › tests/e2e/a.spec.ts:477:3 › [T19-A10] At 360 px the way in and the third case fit the first screen (903ms)
+  ✓   25 [chromium] › tests/e2e/a.spec.ts:510:1 › [A] Public wording answers the four worries next to the related action (176ms)
+  ✓   24 [chromium] › tests/e2e/a.spec.ts:477:3 › [T19-A10] At 390 px the way in and the third case fit the first screen (710ms)
+  ✓   27 [chromium] › tests/e2e/b.spec.ts:77:1 › [T11-B5] While a decision is being recorded nothing else can start or leave (311ms)
+  ✓   26 [chromium] › tests/e2e/b.spec.ts:48:1 › [T10-B1] A stale clear cannot erase another tab's work (1.1s)
+  ✓   29 [chromium] › tests/e2e/b.spec.ts:146:1 › [T06-B11] Importing a longer chronicle is not announced as a decision (304ms)
+  ✓   28 [chromium] › tests/e2e/b.spec.ts:106:1 › [T11-B5] A slow way out does not carry me off while a later decision is being recorded (877ms)
+  ✓   31 [chromium] › tests/e2e/b.spec.ts:192:1 › [T11-B7] The player sees what happened last, not a revision number (677ms)
+  ✓   32 [chromium] › tests/e2e/b.spec.ts:229:1 › [T12-B8] A failed write offers the old record and never overwrites a newer one (700ms)
+  ✓   30 [chromium] › tests/e2e/b.spec.ts:160:1 › [T11-B6] A version switch waits for the record to be written (1.5s)
+  ✓   33 [chromium] › tests/e2e/b.spec.ts:260:1 › [T12-B8] A clear or an import that fails to store leaves both slots alone (468ms)
+  ✓   34 [chromium] › tests/e2e/b.spec.ts:286:1 › [T12-B9] A slot that cannot be read says so while the other one stays open (559ms)
+  ✓   36 [chromium] › tests/e2e/b.spec.ts:363:1 › [T13-B2] 65,536 bytes are offered, 65,537 are refused before a byte is read (412ms)
+  ✓   35 [chromium] › tests/e2e/b.spec.ts:322:1 › [T12-B10] A damaged slot is handed over whole or the failure is admitted (726ms)
+  ✓   38 [chromium] › tests/e2e/b.spec.ts:426:1 › [T14-B3] Playing again in an empty slot starts at once (328ms)
+  ✓   37 [chromium] › tests/e2e/b.spec.ts:398:1 › [T14-B3] Clearing names its target, starts on cancel and says it is final (611ms)
+  ✓   39 [chromium] › tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over AB can be cancelled and never beats another tab (1.0s)
+  ✓   40 [chromium] › tests/e2e/b.spec.ts:438:3 › [T14-B3] Playing again over ABBAAB can be cancelled and never beats another tab (1.0s)
+  ✓   42 [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At 320 px every word, cost and button can be read without scrolling sideways (1.6s)
+  ✓   41 [chromium] › tests/e2e/b.spec.ts:477:1 › [T24-B4] A finished chronicle with a changed verdict is restored whole, and text is not a backup (1.8s)
+  ✓   43 [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At doubled text every word, cost and button can be read without scrolling sideways (1.9s)
+  ✓   44 [chromium] › tests/e2e/c.spec.ts:133:1 › [T19-C2] On a wide screen map and text tell the same case and nothing is covered (2.0s)
+  ✓   46 [chromium] › tests/e2e/c.spec.ts:207:1 › [T19-C4] By keyboard a wrong file is explained, a right one restored, and the chronicle read (595ms)
+  ✓   45 [chromium] › tests/e2e/c.spec.ts:190:1 › [T19-C3] Closing a box leads back to what opened it, by mouse as well (1.1s)
+  ✓   48 [chromium] › tests/e2e/c.spec.ts:320:1 › [T18-C6] The first download, an altered file and a full copy are told apart (478ms)
+  ✓   49 [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (305ms)
+  ✓   47 [chromium] › tests/e2e/c.spec.ts:261:1 › [T19-C5] Words stand out from their ground, and traces stay when motion is reduced (1.2s)
+  ✓   51 [chromium] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later (4.7s)
+  ✓   52 [chromium] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own (570ms)
+  ✓   50 [chromium] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online (10.6s)
+  ✓   54 [chromium] › tests/e2e/c.spec.ts:473:1 › [T18-C11] After site data is gone, the way back is on the first page (1.2s)
+  ✓   55 [chromium] › tests/e2e/c.spec.ts:510:1 › [T13-C12] A file chosen while another slot is being written is asked about afterwards (247ms)
+  ✓   56 [chromium] › tests/e2e/d.spec.ts:25:3 › [T20-D1] With the recommended headers the game plays, saves and returns offline at / (568ms)
+  ✓   53 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.7s)
+  ✓   57 [chromium] › tests/e2e/d.spec.ts:25:3 › [T20-D1] With the recommended headers the game plays, saves and returns offline at /play/duchuan/ (537ms)
+  ✓   59 [chromium] › tests/e2e/d.spec.ts:84:1 › [T22-D0] The archived builds are the ones on the manifest (7ms)
+  ✓   58 [chromium] › tests/e2e/d.spec.ts:62:1 › [T20-D2] Another site cannot put the game in a frame (183ms)
+  ✓   61 [chromium] › tests/e2e/d.spec.ts:134:3 › [T22-D1] RC.1 to this build and back keeps half a chronicle and ABBAAB with the whole old case read, whoever wrote last (5.0s)
+  ✓   60 [chromium] › tests/e2e/d.spec.ts:134:3 › [T22-D1] RC.1 to this build and back keeps AB and a finished AAAAAA, whoever wrote last (6.0s)
+  ✓   62 [chromium] › tests/e2e/d.spec.ts:206:1 › [T22-D2] An RC.1 player is safe from a broken candidate and from an old tab (1.8s)
+  ✘   63 [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, this build over RC.1 never serves a mixed game (1.7s)
+  ✘   64 [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, RC.1 back over this build never serves a mixed game (2.0s)
+  ✓   65 [chromium] › tests/e2e/d.spec.ts:288:1 › [T22-D4] Closing the door to newcomers leaves players their game and their backup (997ms)
+  ✓   67 [chromium] › tests/e2e/p0.spec.ts:3:1 › [T00] Enter without credentials (284ms)
+  ✓   66 [chromium] › tests/e2e/p2.spec.ts:4:1 › [T06] Trace a nest back to the first decision (762ms)
+  ✓   68 [chromium] › tests/e2e/p2.spec.ts:31:1 › [T07] Previewing changes nothing until I confirm (643ms)
+  ✓   69 [chromium] › tests/e2e/p2.spec.ts:64:3 › [T08] AAAAAA echoes only its own past (1.9s)
+  ✓   70 [chromium] › tests/e2e/p2.spec.ts:64:3 › [T08] BBBBBB echoes only its own past (1.8s)
+  ✓   71 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] ABAABA closes as 水歸故道 (1.3s)
+  ✓   72 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] BAABAA closes as 萬舟成街 (1.2s)
+  ✓   73 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] AABAAB closes as 渡名長存 (1.2s)
+  ✓   74 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] AAAAAA closes as 三聲同渡 (1.1s)
+  ✓   75 [chromium] › tests/e2e/p2.spec.ts:95:3 › [T09] BABBAA closes as 萬舟成街 (994ms)
+  ✓   76 [chromium] › tests/e2e/p2.spec.ts:117:1 › [T24] An amended record does not rewrite the river (1.2s)
+  ✓   77 [chromium] › tests/e2e/p2.spec.ts:145:1 › [P2] narrow screens use one column, wide screens put the river on the left (397ms)
+  ✓   79 [chromium] › tests/e2e/p3.spec.ts:47:1 › [T10] Two tabs confirming at the same moment store exactly one decision (880ms)
+  ✓   78 [chromium] › tests/e2e/p3.spec.ts:19:1 › [T10] A stale tab cannot replace a newer decision (1.2s)
+  ✓   81 [chromium] › tests/e2e/p3.spec.ts:92:3 › [T12] A failed write (abort) keeps the old record and retries once (679ms)
+  ✓   80 [chromium] › tests/e2e/p3.spec.ts:64:1 › [T11] Progress survives a reopen, a double click counts once and slots stay apart (1.0s)
+  ✓   83 [chromium] › tests/e2e/p3.spec.ts:127:1 › [T12] A corrupt record is reported, downloadable and never reset on its own (327ms)
+  ✓   84 [chromium] › tests/e2e/p3.spec.ts:151:1 › [T12] Unreadable storage offers a retry instead of an empty slot (191ms)
+  ✓   82 [chromium] › tests/e2e/p3.spec.ts:92:3 › [T12] A failed write (quota) keeps the old record and retries once (660ms)
+  ✓   85 [chromium] › tests/e2e/p3.spec.ts:168:1 › [T13] Rejected files leave the slot exactly as it was (553ms)
+  ✓   86 [chromium] › tests/e2e/p3.spec.ts:196:1 › [T14] Restore into the other slot after an explicit confirmation (1.5s)
+  ✓   87 [chromium] › tests/e2e/p3.spec.ts:240:1 › [T14] Replaying in a full slot asks before it clears anything (1.3s)
+  ✓   88 [chromium] › tests/e2e/p3.spec.ts:261:1 › [T15] Compare the first difference between two slots (569ms)
+  ✓   90 [chromium] › tests/e2e/p4.spec.ts:19:1 › [T16] Return offline after a long break (1.1s)
+  ✓   89 [chromium] › tests/e2e/p3.spec.ts:291:1 › [T24] The amended record survives a reopen and a restore to the other slot (1.5s)
+  ✓   92 [chromium] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (244ms)
+  ✓   93 [chromium] › tests/e2e/p4.spec.ts:168:1 › [T18] Readiness is not promised before the first download is complete (170ms)
+  ✓   94 [chromium] › tests/e2e/p4.spec.ts:184:1 › [T18] A failed first download is admitted (154ms)
+  ✓   95 [chromium] › tests/e2e/p4.spec.ts:193:1 › [T18] Without service workers the game still plays online and states the limit (283ms)
+  ✓   96 [chromium] › tests/e2e/p4.spec.ts:202:1 › [T19] The whole chapter works with the keyboard alone (514ms)
+  ✓   91 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.1s)
+  ✓   98 [chromium] › tests/e2e/p4.spec.ts:290:1 › [P4] The offline status closes the page at both required sizes (228ms)
+  ✓   97 [chromium] › tests/e2e/p4.spec.ts:245:1 › [T19] Keyboard focus survives a slow save, a failed save and its retry (1.5s)
+  ✓  100 [chromium] › tests/e2e/p4.spec.ts:343:1 › [T19] Reduced motion removes the drawing animation (388ms)
+  ✓   99 [chromium] › tests/e2e/p4.spec.ts:301:1 › [T19] At 360 px nothing scrolls sideways and every target is at least 44 px (1.2s)
+  ✓  101 [chromium] › tests/e2e/p4.spec.ts:353:1 › [T20] The game talks only to its own origin and asks for nothing (1.0s)
+  ✓  102 [chromium] › tests/e2e/p5.spec.ts:23:1 › [T21] Preserve the whole journey (1.4s)
+  ✓  104 [chromium] › tests/e2e/p5.spec.ts:97:1 › [T23] The production build matches its asset register (170ms)
+  ✓  103 [chromium] › tests/e2e/p5.spec.ts:53:1 › [T22] Upgrade from the previous build and roll back without losing a record (4.0s)
+
+
+  1) [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, this build over RC.1 never serves a mixed game 
+
+    TypeError: fetch failed
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:45467
+
+    Error Context: test-results/d--T22-D3-Published-step-b-0c673-1-never-serves-a-mixed-game-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, RC.1 back over this build never serves a mixed game 
+
+    TypeError: fetch failed
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:43697
+
+    Error Context: test-results/d--T22-D3-Published-step-b-88a3e-d-never-serves-a-mixed-game-chromium/error-context.md
+
+  2 failed
+    [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, this build over RC.1 never serves a mixed game 
+    [chromium] › tests/e2e/d.spec.ts:242:3 › [T22-D3] Published step by step, RC.1 back over this build never serves a mixed game 
+  102 passed (1.3m)
+exit 1
+job failed=1

@@ -1,0 +1,150 @@
+
+ RUN  v5.1.2 <project>
+
+ ❯ tests/unit/release.test.ts (17 tests | 14 failed) 1211ms
+   ❯ [T23-D1] Closed testing and public release are two different answers (16)
+     × files cleared for the closed test pass there and are refused one by one for release 133ms
+     × writing "approved" into the register clears nothing by itself 56ms
+     × release is refused for all five files when the authorization covers only the closed test 58ms
+     × release is refused for all five files when the authorization was given for another version 59ms
+     × release is refused for all five files when the authorization was given for a file that has changed since 58ms
+     × release is refused for all five files when the authorization has no evidence 58ms
+     × release is refused for all five files when the authorization has a placeholder as evidence 58ms
+     × release is refused for all five files when the authorization names nobody 57ms
+     × release is refused for all five files when the authorization has no real date 56ms
+     × release is refused for all five files when the authorization has a stray comma 59ms
+     × release is refused for all five files when the authorization meets an undecided license 55ms
+     × a package whose notice was lost stops both 110ms
+     × a mistyped mode is an error, never a quiet closed-test check 56ms
+   × [T23-D2] The pipeline can read, build and test, and nothing else 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > files cleared for the closed test pass there and are refused one by one for release
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/release.test.ts:67:18
+     65|     expect(playtest(today)).toMatchObject({ exit: 0, text: expect.stri…
+     66|     const { exit, text } = release(today)
+     67|     expect(exit).toBe(1)
+       |                  ^
+     68|     for (const file of OWN) {
+     69|       const reasons = text.split('\n').filter((line) => line.startsWit…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > writing "approved" into the register clears nothing by itself
+AssertionError: expected '6 files, 1 packages, 0 problems\n' to contain 'needs a person to check: index.html'
+
+- Expected
++ Received
+
+- needs a person to check: index.html
++ 6 files, 1 packages, 0 problems
++
+
+ ❯ tests/unit/release.test.ts:80:49
+     78|     const closed = playtest(renamed)
+     79|     expect(closed.exit).toBe(0)
+     80|     for (const file of OWN) expect(closed.text).toContain(`needs a per…
+       |                                                 ^
+     81|     const open = release(renamed)
+     82|     expect(open.exit).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization covers only the closed test
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization was given for another version
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization was given for a file that has changed since
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization has no evidence
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization has a placeholder as evidence
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization names nobody
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization has no real date
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization has a stray comma
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > release is refused for all five files when the authorization meets an undecided license
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/release.test.ts:105:18
+    103|   ])('release is refused for all five files when the authorization %s'…
+    104|     const { exit, text } = release(delivery)
+    105|     expect(exit).toBe(1)
+       |                  ^
+    106|     for (const file of OWN) {
+    107|       expect(text.split('\n').filter((line) => line.startsWith(`${file…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > a package whose notice was lost stops both
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/release.test.ts:117:20
+    115|   ])('%s stops both', (_name, delivery, reason) => {
+    116|     for (const { exit, text } of [playtest(delivery), release(delivery…
+    117|       expect(exit).toBe(1)
+       |                    ^
+    118|       expect(text).toMatch(reason)
+    119|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/release.test.ts > [T23-D1] Closed testing and public release are two different answers > a mistyped mode is an error, never a quiet closed-test check
+AssertionError: expected { exit: +0, …(1) } to match object { exit: 2, text: StringContaining{…} }
+
+- Expected
++ Received
+
+  {
+-   "exit": 2,
+-   "text": StringContaining "--relase",
++   "exit": 0,
++   "text": "6 files, 1 packages, 0 problems
++ ",
+  }
+
+ ❯ tests/unit/release.test.ts:123:37
+    121|
+    122|   test('a mistyped mode is an error, never a quiet closed-test check',…
+    123|     expect(check(['--relase'], {})).toMatchObject({ exit: 2, text: exp…
+       |                                     ^
+    124|   })
+    125| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/release.test.ts > [T23-D2] The pipeline can read, build and test, and nothing else
+AssertionError: expected [] to include 'ci.yml'
+ ❯ tests/unit/release.test.ts:130:17
+    128|   const dir = '.github/workflows'
+    129|   const files = existsSync(dir) ? readdirSync(dir) : []
+    130|   expect(files).toContain('ci.yml')
+       |                 ^
+    131|   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))…
+    132|   for (const file of files) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 3 passed (17)
+   Start at  14:15:51
+   Duration  1.31s (tests 99%, import 1%)
+
+exit 1

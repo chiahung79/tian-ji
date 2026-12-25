@@ -1,0 +1,10 @@
+# RC.1 (37a8600)
+1440x900 bottom edges in CSS px: start 320, case 03 echo 254, option names 448/448, old case heading 757
+360x800 bottom edges in CSS px: start 680, case 03 echo 607, option names 880/984, old case heading 1293
+390x844 bottom edges in CSS px: start 670, case 03 echo 635, option names 908/908, old case heading 1242
+ABBAAB explains how the lost names came back: no
+ending lists the direction of each case: no
+ending states the tie rule: no
+source of 01A shows the option given up: no
+source of 01A shows 阿沅's own words: no
+tally visible before asking: yes

@@ -1,0 +1,6 @@
+added 173 packages, and audited 174 packages in 3s
+
+42 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities

@@ -131,6 +131,12 @@ button.primary:hover:not(:disabled) {
   background: var(--ink);
 }
 
+/* For what cannot be undone: marked, but not dressed up as the thing to press. */
+button.final {
+  border: 2px solid var(--ochre);
+  color: var(--ochre);
+}
+
 button.link {
   padding: 0.375rem 0;
   border: 0;
@@ -167,7 +173,7 @@ button.link:hover:not(:disabled) {
   background: var(--sheet);
 }
 
-.map svg {
+.river {
   display: block;
   width: 100%;
   height: auto;
@@ -176,58 +182,95 @@ button.link:hover:not(:disabled) {
   stroke-linejoin: round;
 }
 
-.map .edge {
+.river .edge {
   stroke: var(--river);
 }
 
-.map .edge.thin {
+.river .edge.thin {
   stroke: #6f9a8b;
 }
 
-.map .water .body {
+.river .water .body {
   stroke: var(--water);
 }
 
-.map .dry .edge {
+.river .dry .edge {
   stroke: var(--line);
   stroke-linecap: butt;
 }
 
-.map .dry .body {
+.river .dry .body {
   stroke: var(--sheet);
 }
 
-.map .land {
+.river .dry.lit .edge {
+  stroke: var(--ochre);
+  stroke-width: 29;
+}
+
+.river .land,
+.river .lamp {
   stroke: var(--ink-soft);
   stroke-width: 1.8;
 }
 
-.map .land .faint {
+.river .land .faint {
   stroke: var(--line);
 }
 
-.map .names {
+.river .names {
   fill: var(--ink-soft);
   stroke: none;
   font: 19px var(--kai);
 }
 
-.map .traces {
+.river .traces {
   stroke: var(--ochre);
   stroke-width: 2.1;
 }
 
-.map .on-water {
+.river .found {
+  stroke: var(--ink);
+}
+
+.river .preview {
+  stroke-dasharray: 5 5;
+}
+
+.river .on-water {
   fill: var(--sheet);
 }
 
-.map .solid {
+.river .paper {
+  fill: var(--sheet);
+  stroke: var(--ochre);
+  stroke-width: 2;
+}
+
+.river .solid {
   fill: var(--ochre);
   stroke: none;
 }
 
+/* The bell answers a saved decision once: three rings settle on the river and stay for this visit. */
+.ring {
+  stroke: var(--ochre);
+  stroke-width: 1.6;
+}
+
+.ring ellipse {
+  animation: ring-out 300ms ease-out both;
+}
+
+@keyframes ring-out {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
 .inked {
-  animation: ink-in 900ms ease-out both;
+  animation: ink-in 300ms ease-out both;
 }
 
 @keyframes ink-in {
@@ -240,8 +283,8 @@ button.link:hover:not(:disabled) {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: max(44px, 2.5rem);
+  height: max(44px, 2.5rem);
   min-width: 0;
   padding: 0;
   transform: translate(-50%, -50%);
@@ -259,8 +302,8 @@ button.pin:hover:not(:disabled) {
   display: grid;
   place-items: center;
   align-content: center;
-  width: 34px;
-  height: 34px;
+  width: 2rem;
+  height: 2rem;
   font-size: 0.75rem;
   line-height: 1;
 }
@@ -298,6 +341,44 @@ button.pin:hover:not(:disabled) {
   border-width: 4px;
 }
 
+.sight > span {
+  border: 1px solid var(--river);
+  border-radius: 50%;
+  background: var(--water);
+  color: var(--river);
+}
+
+/* A slice of the river inside the text column, for screens without room for the whole map */
+.strip {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border-color: var(--line);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.strip > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.strip u {
+  color: var(--river);
+  text-underline-offset: 0.3em;
+}
+
+.weighing .river,
+.case figure .river,
+.banner {
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+
 /* Panel */
 .panel {
   display: grid;
@@ -310,7 +391,9 @@ button.pin:hover:not(:disabled) {
 .ending,
 .inquiry,
 .trace-list,
-.picker {
+.picker,
+.invite,
+.why {
   display: grid;
   gap: 0.875rem;
 }
@@ -323,9 +406,13 @@ button.pin:hover:not(:disabled) {
 .echo,
 .reviews li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 0 0.75rem;
+}
+
+:is(.echo, .reviews li) .seal {
+  grid-row: span 2;
 }
 
 .echo {
@@ -339,8 +426,14 @@ blockquote {
 
 .options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Side by side while both names fit, stacked once the text is enlarged. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.75rem;
+}
+
+.just-now {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--ochre);
 }
 
 .options button {
@@ -385,6 +478,12 @@ summary {
   font: 1.125rem/1.8 var(--kai);
 }
 
+.case figure {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
 .score {
   display: flex;
   flex-wrap: wrap;
@@ -395,8 +494,42 @@ summary {
   font: 400 2.25rem/1.3 var(--kai);
 }
 
-.lead {
+.closing {
+  display: grid;
+  gap: 0.75rem;
   font-size: 1.1875rem;
+}
+
+/* The one line at the end that points outside this chronicle */
+.invite {
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--line);
+}
+
+.invite .primary {
+  justify-self: start;
+}
+
+.question,
+.lead {
+  font: 1.375rem/1.6 var(--kai);
+}
+
+.lead span,
+.charge span {
+  display: block;
+}
+
+.why ol li {
+  display: flex;
+  justify-content: space-between;
+  max-width: 24rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.trace-list {
+  align-content: start;
 }
 
 .trace-list li {
@@ -423,6 +556,32 @@ summary {
   color: var(--ink-soft);
 }
 
+.charge {
+  font: 1.125rem/1.7 var(--kai);
+  color: var(--ochre);
+}
+
+.inquiry li > span {
+  margin-right: 0.75rem;
+}
+
+.witness,
+dialog blockquote,
+.exhibits .evidence {
+  font: 1.125rem/1.7 var(--kai);
+}
+
+.exhibits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+.exhibits li {
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ochre);
+}
+
 .evidence {
   padding-bottom: 0.5rem;
   font: 1.125rem/1.8 var(--kai);
@@ -434,7 +593,7 @@ summary {
   gap: 0.5rem;
 }
 
-.theories [aria-pressed='true'] {
+button[aria-pressed='true'] {
   border: 3px double var(--ochre);
   background: var(--ochre-wash);
   font-weight: 700;
@@ -492,8 +651,43 @@ summary {
   border-top: 1px solid var(--line);
 }
 
-.premise {
-  font: 1.25rem/1.8 var(--kai);
+.featured .primary {
+  flex: 1 0 100%;
+}
+
+.slot .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+
+.slot .name p,
+.status {
+  color: var(--river);
+}
+
+/* On an empty slot the import button simply joins the row. */
+div.manage,
+div.manage > .actions {
+  display: contents;
+}
+
+.manage[open] {
+  flex: 1 0 100%;
+}
+
+.manage .hint {
+  margin-top: 0.5rem;
+}
+
+.actions > .fault {
+  flex: 1 0 100%;
+}
+
+.annotation {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
 }
 
 footer {
@@ -520,6 +714,29 @@ dialog::backdrop {
   background: rgb(27 42 39 / 0.45);
 }
 
+dialog.wide {
+  width: min(52rem, calc(100vw - 2rem));
+}
+
+/* The full map needs every pixel a narrow screen has to keep its nine targets apart. */
+dialog.atlas {
+  width: calc(100vw - 1rem);
+  max-width: none;
+  padding: 0.5rem;
+}
+
+/* With enlarged text the map grows along and is moved inside its own frame; the page never scrolls sideways.
+   The padding leaves room for the focus ring of the outermost targets. */
+.pan {
+  overflow: auto;
+  margin: -5px;
+  padding: 5px;
+}
+
+.pan .map {
+  min-width: 17rem;
+}
+
 dialog form {
   display: grid;
   gap: 0.875rem;
@@ -538,7 +755,44 @@ dd + dt {
   margin-top: 0.5rem;
 }
 
+@media (max-width: 59.99rem) {
+  .beside {
+    display: none;
+  }
+
+  header {
+    justify-content: space-between;
+  }
+
+  /* Its line is always kept, so the page does not jump while a decision is being recorded. */
+  .status {
+    order: 1;
+    flex: 1 0 100%;
+    min-height: 1.75em;
+    font-size: 0.9375rem;
+  }
+
+  .sheet:not(.choosing) h1 {
+    font-size: 1.25rem;
+  }
+}
+
 @media (min-width: 60rem) {
+  .strip,
+  .banner,
+  .weighing .river {
+    display: none;
+  }
+
+  /* Leaves the river in view, so the sketch of the choice can be seen while it is weighed. */
+  dialog.weighing {
+    margin-right: 2rem;
+  }
+
+  dialog.weighing::backdrop {
+    background: rgb(27 42 39 / 0.12);
+  }
+
   .sheet {
     grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
     grid-template-rows: auto auto auto 1fr;
@@ -548,11 +802,12 @@ dd + dt {
 
   header,
   .notices,
-  footer {
+  footer,
+  .update {
     grid-column: 1 / -1;
   }
 
-  /* Rows: header, fault notice, map beside panel, traces beside panel. */
+  /* Rows: header, fault notice, map beside panel, traces beside panel, offline status, update offer. */
   .map {
     grid-row: 3;
   }
@@ -570,8 +825,21 @@ dd + dt {
     grid-row: 5;
   }
 
+  .update {
+    grid-row: 6;
+  }
+
   .choosing footer {
     grid-row: 3;
+  }
+
+  /* The opening sheet is centred, so a new row would move it. The offer hangs below the last one instead. */
+  .choosing .update {
+    position: absolute;
+    grid-row: 3 / 4;
+    top: calc(100% + 0.75rem);
+    left: 0;
+    right: 0;
   }
 
   /* On the opening sheet the title stands upright, like the name slip of a scroll. */
@@ -579,6 +847,7 @@ dd + dt {
     grid-template-columns: minmax(0, 8fr) auto minmax(0, 5fr);
     grid-template-rows: auto auto;
     align-content: center;
+    position: relative;
     min-height: 100dvh;
   }
 
@@ -603,12 +872,6 @@ dd + dt {
     font-size: 4rem;
     line-height: 1.2;
     letter-spacing: 0.12em;
-  }
-}
-
-@media (max-width: 24rem) {
-  .options {
-    grid-template-columns: 1fr;
   }
 }
 

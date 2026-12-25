@@ -1,0 +1,30 @@
+node v26.15.1, npm 11.21.3, Ubuntu 24.04.5 LTS aarch64
+$ npm run audit:release
+
+> tianji-duchuan@0.5.0-rc.2 audit:release
+> node scripts/audit-assets.ts --release
+
+assets/icon-GbH6DxvT.svg: register says playtest-only
+assets/icon-GbH6DxvT.svg: license is 未決定
+assets/icon-GbH6DxvT.svg: no authorization in docs/rights/index.csv
+assets/index-BbFj8qgN.css: register says playtest-only
+assets/index-BbFj8qgN.css: license is 未決定
+assets/index-BbFj8qgN.css: no authorization in docs/rights/index.csv
+assets/index-BngRjOkU.css: register says playtest-only
+assets/index-BngRjOkU.css: license is 未決定
+assets/index-BngRjOkU.css: no authorization in docs/rights/index.csv
+assets/index-CODtX-0V.js: register says playtest-only
+assets/index-CODtX-0V.js: license is 未決定
+assets/index-CODtX-0V.js: no authorization in docs/rights/index.csv
+assets/index-kjI7LGSL.js: register says playtest-only
+assets/index-kjI7LGSL.js: license is 未決定
+assets/index-kjI7LGSL.js: no authorization in docs/rights/index.csv
+index.html: register says playtest-only
+index.html: license is 未決定
+index.html: no authorization in docs/rights/index.csv
+sw.js: register says playtest-only
+sw.js: license is 未決定
+sw.js: no authorization in docs/rights/index.csv
+public release: 8 files, 4 packages, 21 problems
+exit 1
+job failed=1

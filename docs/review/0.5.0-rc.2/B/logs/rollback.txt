@@ -1,0 +1,6 @@
+same play, same raw records: yes
+before clear: {"s1":{"schema":1,"chapter":"duchuan-v1","moves":[{"turn":1,"choice":"A"},{"turn":2,"choice":"B"},{"turn":3,"choice":"B"},{"turn":4,"choice":"A"},{"turn":5,"choice":"A"},{"turn":6,"choice":"B"}],"inquiry":{"seen":["ledger","log","rubbing"],"theory":"sale"},"revision":11},"s2":{"schema":1,"chapter":"duchuan-v1","moves":[{"turn":1,"choice":"A"},{"turn":2,"choice":"B"},{"turn":3,"choice":"A"}],"inquiry":{"seen":[],"theory":"unsure"},"revision":2}}
+after clear:  {"s1":{"schema":1,"chapter":"duchuan-v1","moves":[{"turn":1,"choice":"A"},{"turn":2,"choice":"B"},{"turn":3,"choice":"B"},{"turn":4,"choice":"A"},{"turn":5,"choice":"A"},{"turn":6,"choice":"B"}],"inquiry":{"seen":["ledger","log","rubbing"],"theory":"sale"},"revision":11},"s2":{"schema":1,"chapter":"duchuan-v1","moves":[],"inquiry":{"seen":[],"theory":"unsure"},"revision":3}}
+batch B opens case 03, record untouched by opening: yes, then holds ABB at revision 3
+RC.1 opens case 04, record untouched by opening: yes, then holds ABBA at revision 4
+batch B opens case 05, record untouched by opening: yes, then holds ABBAA at revision 5

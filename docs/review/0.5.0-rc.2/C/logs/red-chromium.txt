@@ -1,0 +1,356 @@
+$ npx playwright test --project=chromium --retries=0 c.spec p4.spec --workers=2
+
+Running 26 tests using 2 workers
+
+  ✘   2 [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At doubled text every word, cost and button can be read without scrolling sideways (2.7s)
+  ✓   1 [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At 320 px every word, cost and button can be read without scrolling sideways (3.2s)
+  ✓   3 [chromium] › tests/e2e/c.spec.ts:190:1 › [T19-C3] Closing a box leads back to what opened it, by mouse as well (1.3s)
+  ✓   4 [chromium] › tests/e2e/c.spec.ts:207:1 › [T19-C4] By keyboard a wrong file is explained, a right one restored, and the chronicle read (887ms)
+  ✓   6 [chromium] › tests/e2e/c.spec.ts:261:1 › [T19-C5] Words stand out from their ground, and traces stay when motion is reduced (1.8s)
+  ✓   5 [chromium] › tests/e2e/c.spec.ts:133:1 › [T19-C2] On a wide screen map and text tell the same case and nothing is covered (2.9s)
+  ✘   7 [chromium] › tests/e2e/c.spec.ts:320:1 › [T18-C6] The first download, an altered file and a full copy are told apart (5.4s)
+  ✘   8 [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (5.4s)
+  ✘   9 [chromium] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online (5.8s)
+  ✘  10 [chromium] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later (10.5s)
+  ✘  11 [chromium] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own (5.6s)
+  ✘  12 [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (5.5s)
+  ✘  13 [chromium] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page (6.8s)
+  ✘  14 [chromium] › tests/e2e/c.spec.ts:508:1 › [T13-C12] A file chosen while another slot is being written is asked about afterwards (5.6s)
+  ✓  15 [chromium] › tests/e2e/p4.spec.ts:19:1 › [T16] Return offline after a long break (2.5s)
+  ✓  16 [chromium] › tests/e2e/p4.spec.ts:140:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (614ms)
+  ✓  18 [chromium] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (2.4s)
+  ✘  17 [chromium] › tests/e2e/p4.spec.ts:169:1 › [T18] Readiness is not promised before the first download is complete (5.2s)
+  ✘  19 [chromium] › tests/e2e/p4.spec.ts:185:1 › [T18] A failed first download is admitted (5.3s)
+  ✓  21 [chromium] › tests/e2e/p4.spec.ts:203:1 › [T19] The whole chapter works with the keyboard alone (1.1s)
+  ✓  22 [chromium] › tests/e2e/p4.spec.ts:246:1 › [T19] Keyboard focus survives a slow save, a failed save and its retry (1.9s)
+  ✘  20 [chromium] › tests/e2e/p4.spec.ts:194:1 › [T18] Without service workers the game still plays online and states the limit (5.8s)
+  ✓  23 [chromium] › tests/e2e/p4.spec.ts:291:1 › [P4] The offline status closes the page at both required sizes (401ms)
+  ✓  24 [chromium] › tests/e2e/p4.spec.ts:344:1 › [T19] Reduced motion removes the drawing animation (726ms)
+  ✓  25 [chromium] › tests/e2e/p4.spec.ts:354:1 › [T20] The game talks only to its own origin and asks for nothing (1.9s)
+  ✓  26 [chromium] › tests/e2e/p4.spec.ts:302:1 › [T19] At 360 px nothing scrolls sideways and every target is at least 44 px (2.0s)
+
+
+  1) [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At doubled text every word, cost and button can be read without scrolling sideways 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+      Object {
+        "count": 9,
+    -   "faults": Array [],
+    +   "faults": Array [
+    +     "01A 甲 疏通舊汊 needs 59.5 px of height in its seal",
+    +     "02B 乙 修築魚道 needs 59.5 px of height in its seal",
+    +     "03A 甲 拓寬驛道 needs 59.5 px of height in its seal",
+    +     "04A 甲 退堤還灘 needs 59.5 px of height in its seal",
+    +     "05B 乙 復育蘆洲 needs 59.5 px of height in its seal",
+    +     "06A 甲 開通山路 needs 59.5 px of height in its seal",
+    +     "渡口倉門 needs 36.125 px of height in its seal",
+    +     "水位石背 needs 36.125 px of height in its seal",
+    +     "北岸舊棚 needs 36.125 px of height in its seal",
+    +   ],
+      }
+
+      113 |     await expect(seals(page)).toHaveCount(6)
+      114 |     await whole('full map')
+    > 115 |     expect(await targets(page)).toEqual({ count: 9, faults: [] })
+          |                                 ^
+      116 |     await seals(page).last().click()
+      117 |     await expect(dialog(page).last()).toContainText('第 06 案')
+      118 |     await whole('source')
+        at <clean-copy>/tests/e2e/c.spec.ts:115:33
+
+    Error Context: test-results/c--T19-C1-At-doubled-text--25c7a--without-scrolling-sideways-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/c.spec.ts:320:1 › [T18-C6] The first download, an altered file and a full copy are told apart 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('離線資料還沒備妥，請保持連線。', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('離線資料還沒備妥，請保持連線。', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('contentinfo').getByText('離線資料還沒備妥，請保持連線。', { exact: true })
+
+
+      325 |   site.altered = /assets\/.*\.css$/
+      326 |   await page.goto(site.url)
+    > 327 |   await expect(line(page, PREPARING)).toBeVisible()
+          |                                       ^
+      328 |   // When everything has arrived, Then a wrong fingerprint counts as not ready
+      329 |   release()
+      330 |   await expect(line(page, NOT_READY)).toBeVisible()
+        at <clean-copy>/tests/e2e/c.spec.ts:327:39
+
+    Error Context: test-results/c--T18-C6-The-first-downlo-287cf--a-full-copy-are-told-apart-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true })
+
+
+      348 |   const site = await serve('dist')
+      349 |   await page.goto(site.url)
+    > 350 |   await expect(line(page, READY)).toBeVisible()
+          |                                   ^
+      351 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      352 |   await setWrites({ failure: true })
+      353 |   await option(page, 'A').click()
+        at <clean-copy>/tests/e2e/c.spec.ts:350:35
+
+    Error Context: test-results/c--T18-C7-A-failed-write-d-f4337-take-back-offline-readiness-chromium/error-context.md
+
+  4) [chromium] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true })
+
+
+      362 |   const site = await serve('dist')
+      363 |   await page.goto(site.url)
+    > 364 |   await expect(line(page, READY)).toBeVisible()
+          |                                   ^
+      365 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      366 |   await decide(page, 'AB')
+      367 |   const files = () =>
+        at <clean-copy>/tests/e2e/c.spec.ts:364:35
+
+    Error Context: test-results/c--T18-C8-An-evicted-file--67fb8-copy-and-is-repaired-online-chromium/error-context.md
+
+  5) [chromium] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true }) with timeout 10000ms
+      - waiting for getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+
+
+      404 |   await page.goto(site.url)
+      405 |   // Then the wait ends without a promise, and the game can be played and saved
+    > 406 |   await expect(line(page, UNKNOWN)).toBeVisible({ timeout: 10_000 })
+          |                                     ^
+      407 |   await expect(line(page, READY)).toHaveCount(0)
+      408 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      409 |   await decide(page, 'A')
+        at <clean-copy>/tests/e2e/c.spec.ts:406:37
+
+    Error Context: test-results/c--T18-C9-A-worker-that-ne-3707b--and-may-still-answer-later-chromium/error-context.md
+
+  6) [chromium] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+
+
+      420 |   site.gone = /sw\.js$/
+      421 |   await page.goto(site.url)
+    > 422 |   await expect(line(page, UNKNOWN)).toBeVisible()
+          |                                     ^
+      423 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      424 |   await decide(page, 'AB')
+      425 |   // When it is back, Then the next visit becomes ready
+        at <clean-copy>/tests/e2e/c.spec.ts:422:37
+
+    Error Context: test-results/c--T18-C9-Without-a-worker-be8cb-an-older-copy-keeps-its-own-chromium/error-context.md
+
+  7) [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('contentinfo').getByText('離線已就緒。清除網站資料仍會影響進度，請下載備份。', { exact: true })
+
+
+      442 |   const site = await serve('dist')
+      443 |   await page.goto(site.url)
+    > 444 |   await expect(line(page, READY)).toBeVisible()
+          |                                   ^
+      445 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      446 |   await decide(page, 'A')
+      447 |   await muteWorkers(page)
+        at <clean-copy>/tests/e2e/c.spec.ts:444:35
+
+    Error Context: test-results/c--T17-C10-A-switch-that-g-f0010-nd-leaves-the-game-as-it-is-chromium/error-context.md
+
+  8) [chromium] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: '第一卷', exact: true }).getByText('離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: '第一卷', exact: true }).getByText('離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。') with timeout 5000ms
+      - waiting for getByRole('region', { name: '第一卷', exact: true }).getByText('離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。')
+
+
+      481 |   const help = '離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。'
+      482 |   await slot(page, '第一卷').getByText('管理存檔').click()
+    > 483 |   await expect(slot(page, '第一卷').getByText(help)).toBeVisible()
+          |                                                   ^
+      484 |   // When this test's own site data is wiped and the page is opened again online
+      485 |   await page.goto(`${site.url}licenses.json`)
+      486 |   await page.evaluate(async () => {
+        at <clean-copy>/tests/e2e/c.spec.ts:483:51
+
+    Error Context: test-results/c--T18-C11-After-site-data-a3540-y-back-is-on-the-first-page-chromium/error-context.md
+
+  9) [chromium] › tests/e2e/c.spec.ts:508:1 › [T13-C12] A file chosen while another slot is being written is asked about afterwards 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "第二卷"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+
+
+      521 |   // When the write is over, Then the choice was not lost
+      522 |   await setWrites({ hold: false })
+    > 523 |   await expect(dialog(page)).toContainText('第二卷')
+          |                              ^
+      524 |   await dialog(page).getByRole('button', { name: /^確認匯入/ }).click()
+      525 |   await expectStored(page, 's1', 1, 'AB')
+      526 |   await expectStored(page, 's2', 1, 'BBB')
+        at <clean-copy>/tests/e2e/c.spec.ts:523:30
+
+    Error Context: test-results/c--T13-C12-A-file-chosen-w-15182-n-is-asked-about-afterwards-chromium/error-context.md
+
+  10) [chromium] › tests/e2e/p4.spec.ts:169:1 › [T18] Readiness is not promised before the first download is complete 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('離線資料還沒備妥，請保持連線。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('離線資料還沒備妥，請保持連線。') with timeout 5000ms
+      - waiting for getByText('離線資料還沒備妥，請保持連線。')
+
+
+      175 |   await page.goto(site.url)
+      176 |   // Then the page says so
+    > 177 |   await expect(page.getByText('離線資料還沒備妥，請保持連線。')).toBeVisible()
+          |                                                   ^
+      178 |   await expect(page.getByText(READY)).toHaveCount(0)
+      179 |   // When the download completes, Then readiness is announced
+      180 |   release()
+        at <clean-copy>/tests/e2e/p4.spec.ts:177:51
+
+    Error Context: test-results/p4--T18-Readiness-is-not-p-db277--first-download-is-complete-chromium/error-context.md
+
+  11) [chromium] › tests/e2e/p4.spec.ts:185:1 › [T18] A failed first download is admitted ──────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('這次沒有備妥。連線時仍可遊玩。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('這次沒有備妥。連線時仍可遊玩。') with timeout 5000ms
+      - waiting for getByText('這次沒有備妥。連線時仍可遊玩。')
+
+
+      187 |   site.missing = /assets\/.*\.css$/
+      188 |   await page.goto(site.url)
+    > 189 |   await expect(page.getByText('這次沒有備妥。連線時仍可遊玩。')).toBeVisible()
+          |                                                   ^
+      190 |   await expect(page.getByText(READY)).toHaveCount(0)
+      191 |   await site.stop()
+      192 | })
+        at <clean-copy>/tests/e2e/p4.spec.ts:189:51
+
+    Error Context: test-results/p4--T18-A-failed-first-download-is-admitted-chromium/error-context.md
+
+  12) [chromium] › tests/e2e/p4.spec.ts:194:1 › [T18] Without service workers the game still plays online and states the limit 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('暫時無法確認離線狀態。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('暫時無法確認離線狀態。') with timeout 5000ms
+      - waiting for getByText('暫時無法確認離線狀態。')
+
+
+      195 |   await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'serviceWorker'))
+      196 |   await begin(page, './')
+    > 197 |   await expect(page.getByText('暫時無法確認離線狀態。')).toBeVisible()
+          |                                               ^
+      198 |   await expect(page.getByText(READY)).toHaveCount(0)
+      199 |   await decide(page, 'A')
+      200 |   await expect(caseHeading(page)).toContainText('第 02 案')
+        at <clean-copy>/tests/e2e/p4.spec.ts:197:47
+
+    Error Context: test-results/p4--T18-Without-service-wo-3e448-online-and-states-the-limit-chromium/error-context.md
+
+  12 failed
+    [chromium] › tests/e2e/c.spec.ts:85:3 › [T19-C1] At doubled text every word, cost and button can be read without scrolling sideways 
+    [chromium] › tests/e2e/c.spec.ts:320:1 › [T18-C6] The first download, an altered file and a full copy are told apart 
+    [chromium] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness 
+    [chromium] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online 
+    [chromium] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later 
+    [chromium] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own 
+    [chromium] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is 
+    [chromium] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page 
+    [chromium] › tests/e2e/c.spec.ts:508:1 › [T13-C12] A file chosen while another slot is being written is asked about afterwards 
+    [chromium] › tests/e2e/p4.spec.ts:169:1 › [T18] Readiness is not promised before the first download is complete 
+    [chromium] › tests/e2e/p4.spec.ts:185:1 › [T18] A failed first download is admitted ────────────
+    [chromium] › tests/e2e/p4.spec.ts:194:1 › [T18] Without service workers the game still plays online and states the limit 
+  14 passed (1.1m)
+exit 1

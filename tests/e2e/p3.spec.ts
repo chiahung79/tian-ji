@@ -1,46 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Download, type Page } from '@playwright/test'
-import { caseHeading, decide, map, marks, option, score, seals, slot, start } from './helpers'
+import {
+  backup, caseHeading, decide, expectStored, map, marks, option, plant, record, score, seals, slot, start, upload,
+} from './helpers'
 
 const alert = (page: Page) => page.getByRole('alert')
-const revision = (page: Page) => page.getByText(/存檔版本 \d+/)
-
-/** Reads the raw record straight from IndexedDB, bypassing the game. */
-const record = (page: Page, key: 's1' | 's2') =>
-  page.evaluate(
-    (key) =>
-      new Promise<unknown>((resolve, reject) => {
-        const request = indexedDB.open('tianji-duchuan')
-        request.onerror = () => reject(request.error)
-        request.onsuccess = () => {
-          const get = request.result.transaction('slots').objectStore('slots').get(key)
-          get.onsuccess = () => {
-            request.result.close()
-            resolve(get.result ?? null)
-          }
-        }
-      }),
-    key,
-  )
-
-async function plant(page: Page, key: 's1' | 's2', value: unknown) {
-  await page.evaluate(
-    ([key, value]) =>
-      new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('tianji-duchuan')
-        request.onsuccess = () => {
-          const tx = request.result.transaction('slots', 'readwrite')
-          tx.objectStore('slots').put(value, key as string)
-          tx.oncomplete = () => {
-            request.result.close()
-            resolve()
-          }
-          tx.onabort = () => reject(tx.error)
-        }
-      }),
-    [key, value] as const,
-  )
-}
 
 async function resume(page: Page, name: '第一卷' | '第二卷' = '第一卷') {
   await page.goto('./')
@@ -52,27 +16,15 @@ async function saved(download: Promise<Download>) {
   return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) }
 }
 
-const upload = (page: Page, name: '第一卷' | '第二卷', content: string | Buffer) =>
-  slot(page, name)
-    .getByLabel(/匯入備份/)
-    .setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(content) })
-
-const backup = (path: string, extra: object = {}) =>
-  JSON.stringify({
-    schema: 1,
-    chapter: 'duchuan-v1',
-    moves: [...path].map((choice, i) => ({ turn: i + 1, choice })),
-    ...extra,
-  })
-
 test('[T10] A stale tab cannot replace a newer decision', async ({ page, context }) => {
   // Given two tabs opened slot s1 at revision 2
   await start(page)
   await decide(page, 'AB')
-  await expect(revision(page)).toHaveText(/存檔版本 2/)
+  await expectStored(page, 's1', 2, 'AB')
   const second = await context.newPage()
   await resume(second)
-  await expect(revision(second)).toHaveText(/存檔版本 2/)
+  await expect(caseHeading(second)).toContainText('第 03 案')
+  await expectStored(second, 's1', 2, 'AB')
   // When the first commits 03A and the second attempts 03B
   await decide(page, 'A')
   await option(second, 'B').click()
@@ -84,7 +36,8 @@ test('[T10] A stale tab cannot replace a newer decision', async ({ page, context
   // And reloading either shows 03A at revision 3
   await resume(page)
   for (const tab of [page, second]) {
-    await expect(revision(tab)).toHaveText(/存檔版本 3/)
+    await expectStored(tab, 's1', 3, 'ABA')
+    await expect(caseHeading(tab)).toContainText('第 04 案')
     await expect(seals(tab)).toHaveCount(3)
     await expect(map(tab).getByRole('button', { name: /^03A/ })).toBeVisible()
     await expect(alert(tab)).toHaveCount(0)
@@ -125,7 +78,8 @@ test('[T11] Progress survives a reopen, a double click counts once and slots sta
   await expect(seals(reopened)).toHaveCount(3)
   // Then only one decision and one revision were added
   await expect(caseHeading(reopened)).toContainText('第 04 案')
-  await expect(revision(reopened)).toHaveText(/存檔版本 3/)
+  await expect(reopened.getByText('已記錄')).toHaveCount(1)
+  await expectStored(reopened, 's1', 3, 'ABA')
   // And s2 is untouched, and writing s2 leaves s1 alone
   expect(await record(reopened, 's2')).toBeNull()
   const before = await record(reopened, 's1')
@@ -164,7 +118,8 @@ for (const failure of ['abort', 'quota'] as const) {
     await alert(page).getByRole('button', { name: '重試' }).click()
     // Then exactly one decision is written
     await expect(caseHeading(page)).toContainText('第 04 案')
-    await expect(revision(page)).toHaveText(/存檔版本 3/)
+    await expect(page.getByText('已記錄')).toHaveCount(1)
+    await expectStored(page, 's1', 3, 'ABA')
     await expect(alert(page)).toHaveCount(0)
   })
 }
@@ -243,7 +198,8 @@ test('[T14] Restore into the other slot after an explicit confirmation', async (
   await start(page)
   await decide(page, 'ABAABA')
   await page.getByRole('region', { name: '查舊案' }).getByRole('button', { name: /渡口倉門/ }).click()
-  await expect(revision(page)).toHaveText(/存檔版本 7/)
+  await expect(page.getByRole('button', { name: /渡口倉門.*已讀/ }).first()).toBeVisible()
+  await expectStored(page, 's1', 7, 'ABAABA')
   const text = page.waitForEvent('download')
   await page.getByRole('button', { name: '下載編年史' }).click()
   const chronicle = await saved(text)
@@ -274,7 +230,8 @@ test('[T14] Restore into the other slot after an explicit confirmation', async (
   // Then s2 holds the same world at its own next revision
   await expect(slot(page, '第二卷')).toContainText('水歸故道')
   await slot(page, '第二卷').getByRole('button', { name: '重看終章' }).click()
-  await expect(revision(page)).toHaveText(/存檔版本 2/)
+  await expect(page.getByRole('banner')).toContainText('第二卷')
+  await expectStored(page, 's2', 2, 'ABAABA')
   await expect(score(page)).toHaveText(/水脈\s*4\s*通路\s*2\s*記憶\s*0/)
   await expect(page.getByRole('button', { name: /渡口倉門.*已讀/ }).first()).toBeVisible()
   expect(await record(page, 's1')).toMatchObject({ revision: 7 })
@@ -296,7 +253,8 @@ test('[T14] Replaying in a full slot asks before it clears anything', async ({ p
   await page.getByRole('button', { name: '在第二卷重新開始' }).click()
   await page.getByRole('button', { name: '確認取代' }).click()
   await expect(caseHeading(page)).toContainText('第 01 案')
-  await expect(revision(page)).toHaveText(/第二卷，存檔版本 2/)
+  await expect(page.getByRole('banner')).toContainText('第二卷')
+  await expectStored(page, 's2', 2, '')
   expect(await record(page, 's1')).toMatchObject({ revision: 6 })
 })
 
@@ -337,12 +295,12 @@ test('[T24] The amended record survives a reopen and a restore to the other slot
   const inquiry = page.getByRole('region', { name: '查舊案' })
   for (const name of [/渡口倉門/, /水位石背/, /北岸舊棚/, '護棚']) await inquiry.getByRole('button', { name }).click()
   await expect(inquiry).toContainText('木料去向可考，調令者未詳')
-  await expect(revision(page)).toHaveText(/存檔版本 10/)
+  await expectStored(page, 's1', 10, 'AAAAAA')
   // Re-reading does not add a revision
   await inquiry.getByRole('button', { name: /渡口倉門/ }).click()
   await inquiry.getByRole('button', { name: /渡口倉門/ }).click()
   await expect(inquiry).toContainText('阿沅領訖')
-  await expect(revision(page)).toHaveText(/存檔版本 10/)
+  await expectStored(page, 's1', 10, 'AAAAAA')
   // When it is reopened and restored into s2
   await resume(page)
   await expect(inquiry).toContainText('木料去向可考，調令者未詳')
@@ -354,7 +312,7 @@ test('[T24] The amended record survives a reopen and a restore to the other slot
   await page.getByRole('button', { name: '確認匯入' }).click()
   await slot(page, '第二卷').getByRole('button', { name: '重看終章' }).click()
   // Then the evidence, the note, the ending and the six decisions are intact
-  await expect(inquiry.getByText('已讀')).toHaveCount(3)
+  await expect(inquiry.getByText('已讀', { exact: true })).toHaveCount(3)
   await expect(inquiry).toContainText('木料去向可考，調令者未詳')
   await expect(page.getByRole('heading', { level: 2, name: '三聲同渡' })).toBeVisible()
   await expect(marks(page)).toHaveCount(0)

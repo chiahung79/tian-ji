@@ -1,0 +1,50 @@
+$ npx playwright test --project=firefox --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 15 tests using 2 workers
+
+  ✓   1 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (17.5s)
+  ✘   2 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (21.5s)
+  ✓   3 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (8.6s)
+  ✓   4 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (10.9s)
+  ✓   5 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (7.0s)
+  ✓   6 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (6.8s)
+  ✓   7 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (9.1s)
+  ✓   8 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (7.2s)
+  ✓   9 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (11.1s)
+  ✓  10 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (23.2s)
+  ✓  11 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (25.9s)
+  ✓  12 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (12.8s)
+  ✓  13 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (14.9s)
+  ✓  14 [firefox] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (14.3s)
+  ✓  15 [firefox] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (8.3s)
+
+
+  1) [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('heading', { name: /^第 0\d 案/, level: 2 })
+    Expected substring: "第 02 案"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('heading', { name: /^第 0\d 案/, level: 2 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: /^第 0\d 案/, level: 2 })
+
+
+      453 |   await swap.click()
+      454 |   await expect(page.getByText('這次沒有切換成功')).toBeVisible({ timeout: 10_000 })
+    > 455 |   await expect(caseHeading(page)).toContainText('第 02 案')
+          |                                   ^
+      456 |   expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+      457 |   // When the first request is finally answered, Then the page is not pulled away from the player
+      458 |   await speak(page)
+        at <clean-copy>/tests/e2e/c.spec.ts:455:35
+
+    Error Context: test-results/c--T17-C10-A-switch-that-g-f0010-nd-leaves-the-game-as-it-is-firefox/error-context.md
+
+  1 failed
+    [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is 
+  14 passed (2.4m)
+exit 1

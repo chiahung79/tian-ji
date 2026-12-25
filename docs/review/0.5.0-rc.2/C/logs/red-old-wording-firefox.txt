@@ -1,0 +1,169 @@
+
+Running 10 tests using 3 workers
+
+  ✓   1 [firefox] › tests/e2e/c.spec.ts:320:1 › [T18-C6] The first download, an altered file and a full copy are told apart (10.6s)
+  ✓   2 [firefox] › tests/e2e/c.spec.ts:346:1 › [T18-C7] A failed write does not take back offline readiness (13.1s)
+  ✘   3 [firefox] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online (14.5s)
+  ✘   4 [firefox] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later (12.2s)
+  ✘   5 [firefox] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own (6.9s)
+  ✓   7 [firefox] › tests/e2e/p4.spec.ts:159:1 › [T18] Readiness is not promised before the first download is complete (2.3s)
+  ✓   9 [firefox] › tests/e2e/p4.spec.ts:175:1 › [T18] A failed first download is admitted (944ms)
+  ✘  10 [firefox] › tests/e2e/p4.spec.ts:184:1 › [T18] Without service workers the game still plays online and states the limit (5.7s)
+  ✘   8 [firefox] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page (9.1s)
+  ✘   6 [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (15.3s)
+
+
+  1) [firefox] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online 
+
+    Error: first
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 0
+
+      387 |     await expect(line(page, NOT_READY), visit).toBeVisible()
+      388 |     await expect(slot(page, '第一卷')).toContainText('已落 2 案')
+    > 389 |     expect(await files(), visit).toBe(complete - 1)
+          |                                  ^
+      390 |   }
+      391 |   // When the connection returns, Then the copy is checked again and repaired without a reload
+      392 |   await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+        at <clean-copy>/tests/e2e/c.spec.ts:389:34
+
+    Error Context: test-results/c--T18-C8-An-evicted-file--67fb8-copy-and-is-repaired-online-firefox/error-context.md
+
+  2) [firefox] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true }) with timeout 10000ms
+      - waiting for getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+
+
+      404 |   await page.goto(site.url)
+      405 |   // Then the wait ends without a promise, and the game can be played and saved
+    > 406 |   await expect(line(page, UNKNOWN)).toBeVisible({ timeout: 10_000 })
+          |                                     ^
+      407 |   await expect(line(page, READY)).toHaveCount(0)
+      408 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      409 |   await decide(page, 'A')
+        at <clean-copy>/tests/e2e/c.spec.ts:406:37
+
+    Error Context: test-results/c--T18-C9-A-worker-that-ne-3707b--and-may-still-answer-later-firefox/error-context.md
+
+  3) [firefox] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('contentinfo').getByText('暫時無法確認離線狀態。', { exact: true })
+
+
+      420 |   site.gone = /sw\.js$/
+      421 |   await page.goto(site.url)
+    > 422 |   await expect(line(page, UNKNOWN)).toBeVisible()
+          |                                     ^
+      423 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      424 |   await decide(page, 'AB')
+      425 |   // When it is back, Then the next visit becomes ready
+        at <clean-copy>/tests/e2e/c.spec.ts:422:37
+
+    Error Context: test-results/c--T18-C9-Without-a-worker-be8cb-an-older-copy-keeps-its-own-firefox/error-context.md
+
+  4) [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('這次沒有切換成功')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('這次沒有切換成功') with timeout 10000ms
+      - waiting for getByText('這次沒有切換成功')
+
+
+      452 |   const swap = page.getByRole('button', { name: '切換到新版' })
+      453 |   await swap.click()
+    > 454 |   await expect(page.getByText('這次沒有切換成功')).toBeVisible({ timeout: 10_000 })
+          |                                            ^
+      455 |   await expect(caseHeading(page)).toContainText('第 02 案')
+      456 |   expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+      457 |   // When the first request is finally answered, Then the page is not pulled away from the player
+        at <clean-copy>/tests/e2e/c.spec.ts:454:44
+
+    Error Context: test-results/c--T17-C10-A-switch-that-g-f0010-nd-leaves-the-game-as-it-is-firefox/error-context.md
+
+  5) [firefox] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: '第一卷', exact: true }).getByText('離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: '第一卷', exact: true }).getByText('離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。') with timeout 5000ms
+      - waiting for getByRole('region', { name: '第一卷', exact: true }).getByText('離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。')
+
+
+      481 |   const help = '離線打不開時，先恢復連線，再用原本的瀏覽器開同一個網址。別急著清除網站資料。'
+      482 |   await slot(page, '第一卷').getByText('管理存檔').click()
+    > 483 |   await expect(slot(page, '第一卷').getByText(help)).toBeVisible()
+          |                                                   ^
+      484 |   // When this test's own site data is wiped and the page is opened again online
+      485 |   await page.goto(`${site.url}licenses.json`)
+      486 |   await page.evaluate(async () => {
+        at <clean-copy>/tests/e2e/c.spec.ts:483:51
+
+    Error Context: test-results/c--T18-C11-After-site-data-a3540-y-back-is-on-the-first-page-firefox/error-context.md
+
+  6) [firefox] › tests/e2e/p4.spec.ts:184:1 › [T18] Without service workers the game still plays online and states the limit 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('暫時無法確認離線狀態。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('暫時無法確認離線狀態。') with timeout 5000ms
+      - waiting for getByText('暫時無法確認離線狀態。')
+
+
+      185 |   await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'serviceWorker'))
+      186 |   await begin(page, './')
+    > 187 |   await expect(page.getByText('暫時無法確認離線狀態。')).toBeVisible()
+          |                                               ^
+      188 |   await expect(page.getByText(READY)).toHaveCount(0)
+      189 |   await decide(page, 'A')
+      190 |   await expect(caseHeading(page)).toContainText('第 02 案')
+        at <clean-copy>/tests/e2e/p4.spec.ts:187:47
+
+    Error Context: test-results/p4--T18-Without-service-wo-3e448-online-and-states-the-limit-firefox/error-context.md
+
+  6 failed
+    [firefox] › tests/e2e/c.spec.ts:361:1 › [T18-C8] An evicted file is admitted, never costs the rest of the copy, and is repaired online 
+    [firefox] › tests/e2e/c.spec.ts:401:1 › [T18-C9] A worker that never answers ends the wait and may still answer later 
+    [firefox] › tests/e2e/c.spec.ts:417:1 › [T18-C9] Without a worker script there is no promise, and an older copy keeps its own 
+    [firefox] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is 
+    [firefox] › tests/e2e/c.spec.ts:471:1 › [T18-C11] After site data is gone, the way back is on the first page 
+    [firefox] › tests/e2e/p4.spec.ts:184:1 › [T18] Without service workers the game still plays online and states the limit 
+  4 passed (45.4s)
+exit 1

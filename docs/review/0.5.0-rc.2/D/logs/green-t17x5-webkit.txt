@@ -1,0 +1,32 @@
+$ npx playwright test --project=webkit --retries=0 --grep T17 --repeat-each=5 --workers=2
+
+Running 25 tests using 2 workers
+
+  ✓   1 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.9s)
+  ✓   2 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.6s)
+  ✓   3 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (3.9s)
+  ✓   4 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.5s)
+  ✓   5 [webkit] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (475ms)
+  ✓   7 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.3s)
+  ✓   6 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.1s)
+  ✓   8 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (3.7s)
+  ✓  10 [webkit] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (471ms)
+  ✓   9 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.6s)
+  ✓  12 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.4s)
+  ✓  11 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.1s)
+  ✓  13 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (4.0s)
+  ✓  14 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.5s)
+  ✓  15 [webkit] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (479ms)
+  ✓  17 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.2s)
+  ✓  16 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.0s)
+  ✓  18 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (3.9s)
+  ✓  19 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.5s)
+  ✓  20 [webkit] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (470ms)
+  ✓  22 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 360 px the offer of a new version moves nothing the player is about to press (4.2s)
+  ✓  21 [webkit] › tests/e2e/c.spec.ts:441:1 › [T17-C10] A switch that gets no answer says so and leaves the game as it is (7.0s)
+  ✓  23 [webkit] › tests/e2e/d.spec.ts:289:3 › [T17-D5] At 1440 px the offer of a new version moves nothing the player is about to press (3.8s)
+  ✓  25 [webkit] › tests/e2e/p4.spec.ts:139:1 › [T17-C1] A build that already waits is recognised, and only if it is the wanted one (491ms)
+  ✓  24 [webkit] › tests/e2e/p4.spec.ts:64:1 › [T17] A broken update leaves the old version working and a full one waits for the player (1.6s)
+
+  25 passed (54.1s)
+exit 0

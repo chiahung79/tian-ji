@@ -1,0 +1,48 @@
+RUN  v5.1.2 <project>
+
+ ❯ tests/unit/story.test.ts (0 test)
+ ❯ tests/unit/session.test.ts (5 tests | 1 failed) 14ms
+   ❯ session over a store (5)
+     × [T06-A8] only a decision of my own that was really saved is announced 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/story.test.ts [ tests/unit/story.test.ts ]
+Error: Cannot find module '../../src/content/epilogue.ts' imported from <project>/tests/unit/story.test.ts
+ ❯ tests/unit/story.test.ts:3:1
+      1| import { describe, expect, test } from 'vitest'
+      2| import { CASES, disclose } from '../../src/content/chapter.ts'
+      3| import { epilogue } from '../../src/content/epilogue.ts'
+       | ^
+      4| import { replay, votes, type Move } from '../../src/domain/chronicle.t…
+      5| import { NO_INQUIRY, type Evidence, type Inquiry, type Theory } from '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/session.test.ts > session over a store > [T06-A8] only a decision of my own that was really saved is announced
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/unit/session.test.ts:87:30
+     85|     const [mine, other] = [createSession(store), createSession(store)]
+     86|     await Promise.all([mine.load('s1'), other.load('s1')])
+     87|     expect(mine.state.fresh).toBeNull()
+       |                              ^
+     88|     // A failed write is silent; its successful retry is not
+     89|     store.failNext = 'SAVE_FAILED'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 6 passed (8)
+      Tests  1 failed | 88 passed (89)
+   Start at  11:53:13
+   Duration  512ms (transform 62%, import 23%, tests 10%, worker 4%)

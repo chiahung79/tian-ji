@@ -1,0 +1,841 @@
+Running 63 tests using 6 workers
+
+  ✘   2 tests/e2e/a.spec.ts:55:1 › [T00-A1] The opening offers one main action that fits what is on record (5.7s)
+  ✘   3 tests/e2e/a.spec.ts:25:1 › [T00-A1] While saves are loading both slots are named and neither is called empty (6.0s)
+  ✘   4 tests/e2e/a.spec.ts:96:1 › [T06-A2] Looking at the water stone and the old post writes nothing (6.2s)
+  ✘   1 tests/e2e/a.spec.ts:121:3 › [T06-A2] After BA the third case shows and explains only its own past (6.4s)
+  ✘   6 tests/e2e/a.spec.ts:121:3 › [T06-A2] After AB the third case shows and explains only its own past (6.4s)
+  ✘   5 tests/e2e/a.spec.ts:121:3 › [T06-A2] After AA the third case shows and explains only its own past (6.5s)
+  ✘   7 tests/e2e/a.spec.ts:121:3 › [T06-A2] After BB the third case shows and explains only its own past (6.0s)
+  ✘   8 tests/e2e/a.spec.ts:155:1 › [T07-A3] The tally stays folded, and nothing moves until a choice is confirmed (5.6s)
+  ✘   9 tests/e2e/a.spec.ts:185:1 › [T07-A3] The two sketches in the fourth note can be compared without choosing (6.1s)
+  ✘  11 tests/e2e/a.spec.ts:203:3 › [T08-A4] ABBAAB hears each witness on time and never the other road (6.1s)
+  ✘  10 tests/e2e/a.spec.ts:203:3 › [T08-A4] AAAAAA hears each witness on time and never the other road (6.1s)
+  ✘  12 tests/e2e/a.spec.ts:203:3 › [T08-A4] BBBBBB hears each witness on time and never the other road (6.1s)
+  ✘  15 tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (1/4) (922ms)
+  ✘  17 tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (3/4) (1.0s)
+  ✘  16 tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (2/4) (1.0s)
+  ✘  18 tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (4/4) (892ms)
+  ✘  13 tests/e2e/a.spec.ts:232:1 › [T09-A5] The end shows the ledger of six entries, the rule and the tally (5.4s)
+  ✘  14 tests/e2e/a.spec.ts:247:1 › [T09-A5] A name is either carved or asked for again, never both (5.5s)
+  ✘  23 tests/e2e/a.spec.ts:477:3 › [T19-A10] At 360 px the way in and the third case fit the first screen (320ms)
+  ✘  24 tests/e2e/a.spec.ts:477:3 › [T19-A10] At 390 px the way in and the third case fit the first screen (299ms)
+  ✓  26 tests/e2e/p0.spec.ts:3:1 › [T00] Enter without credentials (224ms)
+  ✓  27 tests/e2e/p2.spec.ts:4:1 › [T06] Trace a nest back to the first decision (591ms)
+  ✘  19 tests/e2e/a.spec.ts:294:1 › [T14-A9] The end asks a question and never risks a chronicle to answer it (5.6s)
+  ✘  20 tests/e2e/a.spec.ts:367:1 › [T24-A7] The side case invites, remembers and can be ignored (5.9s)
+  ✘  21 tests/e2e/a.spec.ts:332:1 › [T15-A6] Two chronicles are compared by what happened, without looking ahead (5.9s)
+  ✘  22 tests/e2e/a.spec.ts:417:1 › [T06-A8] The bell ring answers a saved decision once, and nothing else (6.0s)
+  ✓  29 tests/e2e/p2.spec.ts:64:3 › [T08] AAAAAA echoes only its own past (1.2s)
+  ✓  31 tests/e2e/p2.spec.ts:95:3 › [T09] AABAAB closes as 渡名長存 (1.4s)
+  ✘  25 tests/e2e/a.spec.ts:510:1 › [A] Public wording answers the four worries next to the related action (5.3s)
+  ✓  30 tests/e2e/p2.spec.ts:95:3 › [T09] ABAABA closes as 水歸故道 (1.5s)
+  ✓  32 tests/e2e/p2.spec.ts:64:3 › [T08] BBBBBB echoes only its own past (1.6s)
+  ✓  33 tests/e2e/p2.spec.ts:95:3 › [T09] BAABAA closes as 萬舟成街 (1.6s)
+  ✓  34 tests/e2e/p2.spec.ts:95:3 › [T09] AAAAAA closes as 三聲同渡 (1.4s)
+  ✓  35 tests/e2e/p2.spec.ts:117:1 › [T24] An amended record does not rewrite the river (1.7s)
+  ✓  38 tests/e2e/p3.spec.ts:44:1 › [T10] Two tabs confirming at the same moment store exactly one decision (1.4s)
+  ✓  37 tests/e2e/p3.spec.ts:18:1 › [T10] A stale tab cannot replace a newer decision (1.7s)
+  ✓  40 tests/e2e/p3.spec.ts:61:1 › [T11] Progress survives a reopen, a double click counts once and slots stay apart (1.6s)
+  ✓  41 tests/e2e/p3.spec.ts:88:3 › [T12] A failed write (abort) keeps the old record and retries once (1.0s)
+  ✓  42 tests/e2e/p3.spec.ts:88:3 › [T12] A failed write (quota) keeps the old record and retries once (990ms)
+  ✓  39 tests/e2e/p2.spec.ts:95:3 › [T09] BABBAA closes as 萬舟成街 (1.6s)
+  ✓  44 tests/e2e/p3.spec.ts:146:1 › [T12] Unreadable storage offers a retry instead of an empty slot (482ms)
+  ✓  43 tests/e2e/p3.spec.ts:122:1 › [T12] A corrupt record is reported, downloadable and never reset on its own (710ms)
+  ✓  45 tests/e2e/p3.spec.ts:163:1 › [T13] Rejected files leave the slot exactly as it was (1.1s)
+  ✓  48 tests/e2e/p3.spec.ts:253:1 › [T15] Compare the first difference between two slots (908ms)
+  ✓  47 tests/e2e/p3.spec.ts:233:1 › [T14] Replaying in a full slot asks before it clears anything (1.7s)
+  ✓  46 tests/e2e/p3.spec.ts:191:1 › [T14] Restore into the other slot after an explicit confirmation (2.2s)
+  ✘  36 tests/e2e/p2.spec.ts:145:1 › [P2] narrow screens use one column, wide screens put the river on the left (5.8s)
+  ✓  52 tests/e2e/p4.spec.ts:102:1 › [T18] Readiness is not promised before the first download is complete (445ms)
+  ✓  49 tests/e2e/p3.spec.ts:283:1 › [T24] The amended record survives a reopen and a restore to the other slot (2.1s)
+  ✓  50 tests/e2e/p4.spec.ts:18:1 › [T16] Return offline after a long break (1.9s)
+  ✓  53 tests/e2e/p4.spec.ts:127:1 › [T18] Without service workers the game still plays online and states the limit (612ms)
+  ✓  56 tests/e2e/p4.spec.ts:224:1 › [P4] The offline status closes the page at both required sizes (470ms)
+  ✓  54 tests/e2e/p4.spec.ts:136:1 › [T19] The whole chapter works with the keyboard alone (1.0s)
+  ✓  58 tests/e2e/p4.spec.ts:277:1 › [T19] Reduced motion removes the drawing animation (816ms)
+  ✓  59 tests/e2e/p4.spec.ts:118:1 › [T18] A failed first download is admitted (571ms)
+  ✓  55 tests/e2e/p4.spec.ts:179:1 › [T19] Keyboard focus survives a slow save, a failed save and its retry (2.0s)
+  ✓  60 tests/e2e/p4.spec.ts:287:1 › [T20] The game talks only to its own origin and asks for nothing (1.6s)
+
+  ✓  63 tests/e2e/p5.spec.ts:97:1 › [T23] The production build matches its asset register (232ms)
+  ✓  61 tests/e2e/p5.spec.ts:23:1 › [T21] Preserve the whole journey (1.9s)
+  ✓  51 tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (6.6s)
+  ✓  62 tests/e2e/p5.spec.ts:53:1 › [T22] Upgrade from the previous build and roll back without losing a record (4.5s)
+  ✘  28 tests/e2e/p2.spec.ts:31:1 › [T07] Previewing changes nothing until I confirm (30.0s)
+  ✘  57 tests/e2e/p4.spec.ts:235:1 › [T19] At 360 px nothing scrolls sideways and every target is at least 44 px (30.0s)
+
+
+  1) tests/e2e/a.spec.ts:25:1 › [T00-A1] While saves are loading both slots are named and neither is called empty 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.picker .primary')
+    Expected: 1
+    Received: 2
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.picker .primary') with timeout 5000ms
+      - waiting for locator('.picker .primary')
+        14 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      44 |   await page.evaluate(() => (window as unknown as { release: () => void }).release())
+      45 |   await expect(slots.getByText('空卷')).toHaveCount(2)
+    > 46 |   await expect(primary(page)).toHaveCount(1)
+         |                               ^
+      47 |   // And one click reaches the first case without writing anything
+      48 |   await slot(page, '第一卷').getByRole('button', { name: '開始新卷' }).click()
+      49 |   await expect(caseHeading(page)).toContainText('第 01 案')
+        at <project>/tests/e2e/a.spec.ts:46:31
+
+    Error Context: test-results/a--T00-A1-While-saves-are--56cb8-and-neither-is-called-empty/error-context.md
+
+  2) tests/e2e/a.spec.ts:55:1 › [T00-A1] The opening offers one main action that fits what is on record 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('一捆木頭，兩條路。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('一捆木頭，兩條路。') with timeout 5000ms
+      - waiting for getByText('一捆木頭，兩條路。')
+
+
+      63 |   // Given nothing on record
+      64 |   await page.goto('./')
+    > 65 |   await expect(page.getByText('一捆木頭，兩條路。')).toBeVisible()
+         |                                             ^
+      66 |   await expect(page.getByText('三代人會來問你六次')).toBeVisible()
+      67 |   await main('第一卷', '開始新卷')
+      68 |   await expect(slot(page, '第二卷').getByRole('button', { name: '開始新卷' })).toBeVisible()
+        at <project>/tests/e2e/a.spec.ts:65:45
+
+    Error Context: test-results/a--T00-A1-The-opening-offe-62cda-that-fits-what-is-on-record/error-context.md
+
+  3) tests/e2e/a.spec.ts:96:1 › [T06-A2] Looking at the water stone and the old post writes nothing 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('先挑一邊看看。按下確認，才會改變河岸。')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('先挑一邊看看。按下確認，才會改變河岸。') with timeout 5000ms
+      - waiting for getByText('先挑一邊看看。按下確認，才會改變河岸。')
+
+
+       97 |   // Given the first decision
+       98 |   await start(page)
+    >  99 |   await expect(page.getByText('先挑一邊看看。按下確認，才會改變河岸。')).toBeVisible()
+          |                                                       ^
+      100 |   // When I look at both things, from the text and from the map
+      101 |   for (const place of [page.locator('.case'), map(page)]) {
+      102 |     await place.getByRole('button', { name: /水位石/ }).click()
+        at <project>/tests/e2e/a.spec.ts:99:55
+
+    Error Context: test-results/a--T06-A2-Looking-at-the-w-28e42-the-old-post-writes-nothing/error-context.md
+
+  4) tests/e2e/a.spec.ts:121:3 › [T06-A2] After AA the third case shows and explains only its own past 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01A"]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01A"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01A"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      127 |     await expect(echo(page)).toContainText(seenMine)
+      128 |     await expect(echo(page)).not.toContainText(seenTheirs)
+    > 129 |     await expect(art(page, `echo-${mine}`)).toHaveCount(1)
+          |                                             ^
+      130 |     await expect(art(page, `echo-${theirs}`)).toHaveCount(0)
+      131 |     const before = await record(page, 's1')
+      132 |     // When I go back to the source from the text or from the landmark
+        at <project>/tests/e2e/a.spec.ts:129:45
+
+    Error Context: test-results/a--T06-A2-After-AA-the-thi-5b1b2--explains-only-its-own-past/error-context.md
+
+  5) tests/e2e/a.spec.ts:121:3 › [T06-A2] After AB the third case shows and explains only its own past 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01A"]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01A"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01A"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      127 |     await expect(echo(page)).toContainText(seenMine)
+      128 |     await expect(echo(page)).not.toContainText(seenTheirs)
+    > 129 |     await expect(art(page, `echo-${mine}`)).toHaveCount(1)
+          |                                             ^
+      130 |     await expect(art(page, `echo-${theirs}`)).toHaveCount(0)
+      131 |     const before = await record(page, 's1')
+      132 |     // When I go back to the source from the text or from the landmark
+        at <project>/tests/e2e/a.spec.ts:129:45
+
+    Error Context: test-results/a--T06-A2-After-AB-the-thi-09c17--explains-only-its-own-past/error-context.md
+
+  6) tests/e2e/a.spec.ts:121:3 › [T06-A2] After BA the third case shows and explains only its own past 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01B"]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01B"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01B"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      127 |     await expect(echo(page)).toContainText(seenMine)
+      128 |     await expect(echo(page)).not.toContainText(seenTheirs)
+    > 129 |     await expect(art(page, `echo-${mine}`)).toHaveCount(1)
+          |                                             ^
+      130 |     await expect(art(page, `echo-${theirs}`)).toHaveCount(0)
+      131 |     const before = await record(page, 's1')
+      132 |     // When I go back to the source from the text or from the landmark
+        at <project>/tests/e2e/a.spec.ts:129:45
+
+    Error Context: test-results/a--T06-A2-After-BA-the-thi-bc7e9--explains-only-its-own-past/error-context.md
+
+  7) tests/e2e/a.spec.ts:121:3 › [T06-A2] After BB the third case shows and explains only its own past 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01B"]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01B"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="echo-01B"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      127 |     await expect(echo(page)).toContainText(seenMine)
+      128 |     await expect(echo(page)).not.toContainText(seenTheirs)
+    > 129 |     await expect(art(page, `echo-${mine}`)).toHaveCount(1)
+          |                                             ^
+      130 |     await expect(art(page, `echo-${theirs}`)).toHaveCount(0)
+      131 |     const before = await record(page, 's1')
+      132 |     // When I go back to the source from the text or from the landmark
+        at <project>/tests/e2e/a.spec.ts:129:45
+
+    Error Context: test-results/a--T06-A2-After-BB-the-thi-fa864--explains-only-its-own-past/error-context.md
+
+  8) tests/e2e/a.spec.ts:155:1 › [T07-A3] The tally stays folded, and nothing moves until a choice is confirmed 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: '河勢' })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('list', { name: '河勢' }) with timeout 5000ms
+      - waiting for getByRole('list', { name: '河勢' })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      156 |   await start(page)
+      157 |   // Given the tally is folded on a first visit
+    > 158 |   await expect(score(page)).toHaveCount(0)
+          |                             ^
+      159 |   await openScore(page)
+      160 |   await expect(score(page)).toHaveText(/水脈\s*0\s*通路\s*0\s*記憶\s*0/)
+      161 |   // When I preview B, Then the map sketches it and the cancel button holds the focus
+        at <project>/tests/e2e/a.spec.ts:158:29
+
+    Error Context: test-results/a--T07-A3-The-tally-stays--b0beb-until-a-choice-is-confirmed/error-context.md
+
+  9) tests/e2e/a.spec.ts:185:1 › [T07-A3] The two sketches in the fourth note can be compared without choosing 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('此處借用傳統文化意象，不作工程建議')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('此處借用傳統文化意象，不作工程建議') with timeout 5000ms
+      - waiting for getByText('此處借用傳統文化意象，不作工程建議')
+
+
+      188 |   const before = await record(page, 's1')
+      189 |   await page.getByText('觀象手札').click()
+    > 190 |   await expect(page.getByText('此處借用傳統文化意象，不作工程建議')).toBeVisible()
+          |                                                     ^
+      191 |   const figure = page.locator('.case figure')
+      192 |   for (const [name, id] of [['築埠', '04B'], ['退堤', '04A']] as const) {
+      193 |     await page.getByRole('button', { name, exact: true }).click()
+        at <project>/tests/e2e/a.spec.ts:190:53
+
+    Error Context: test-results/a--T07-A3-The-two-sketches-e77ed-e-compared-without-choosing/error-context.md
+
+  10) tests/e2e/a.spec.ts:203:3 › [T08-A4] AAAAAA hears each witness on time and never the other road 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "末青「我想在這裡立一根測樁。走近才知道，有一窩白鷺比我早到。」"
+    Received string:    "第 01 案　餘木年代與人物初渡元年，船匠阿沅當時的選擇甲　疏通舊汊留下的痕跡蘆根浸水，舊橋基仍空著後來的見證興埠四十年，末青在舊汊測到白鷺巢位關閉"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        14 × locator resolved to <dialog open="" aria-labelledby="v-3">…</dialog>
+           - unexpected value "第 01 案　餘木年代與人物初渡元年，船匠阿沅當時的選擇甲　疏通舊汊留下的痕跡蘆根浸水，舊橋基仍空著後來的見證興埠四十年，末青在舊汊測到白鷺巢位關閉"
+
+
+      222 |       await expect(caseHeading(page)).toContainText(`第 0${turn + 2} 案`)
+      223 |       await echo(page).getByRole('button', { name: new RegExp(`第 0${turn} 案`) }).click()
+    > 224 |       await expect(dialog(page)).toContainText(WITNESSES[id] ?? '?')
+          |                                  ^
+      225 |       await absent(turn)
+      226 |       await close(page)
+      227 |       await decide(page, path.slice(turn + 1, turn + 2))
+        at <project>/tests/e2e/a.spec.ts:224:34
+
+    Error Context: test-results/a--T08-A4-AAAAAA-hears-eac-867ff-me-and-never-the-other-road/error-context.md
+
+  11) tests/e2e/a.spec.ts:203:3 › [T08-A4] BBBBBB hears each witness on time and never the other road 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "末青「尺放進車轍，剛好卡住。這座橋上，最深的兩道線，沒人畫過。」"
+    Received string:    "第 01 案　餘木年代與人物初渡元年，船匠阿沅當時的選擇乙　架設木橋留下的痕跡藥車過橋，舊汊長出雜草後來的見證興埠四十年，末青量到橋板上的車轍關閉"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        14 × locator resolved to <dialog open="" aria-labelledby="v-3">…</dialog>
+           - unexpected value "第 01 案　餘木年代與人物初渡元年，船匠阿沅當時的選擇乙　架設木橋留下的痕跡藥車過橋，舊汊長出雜草後來的見證興埠四十年，末青量到橋板上的車轍關閉"
+
+
+      222 |       await expect(caseHeading(page)).toContainText(`第 0${turn + 2} 案`)
+      223 |       await echo(page).getByRole('button', { name: new RegExp(`第 0${turn} 案`) }).click()
+    > 224 |       await expect(dialog(page)).toContainText(WITNESSES[id] ?? '?')
+          |                                  ^
+      225 |       await absent(turn)
+      226 |       await close(page)
+      227 |       await decide(page, path.slice(turn + 1, turn + 2))
+        at <project>/tests/e2e/a.spec.ts:224:34
+
+    Error Context: test-results/a--T08-A4-BBBBBB-hears-eac-b7bf8-me-and-never-the-other-road/error-context.md
+
+  12) tests/e2e/a.spec.ts:203:3 › [T08-A4] ABBAAB hears each witness on time and never the other road 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "末青「我想在這裡立一根測樁。走近才知道，有一窩白鷺比我早到。」"
+    Received string:    "第 01 案　餘木年代與人物初渡元年，船匠阿沅當時的選擇甲　疏通舊汊留下的痕跡蘆根浸水，舊橋基仍空著後來的見證興埠四十年，末青在舊汊測到白鷺巢位關閉"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        14 × locator resolved to <dialog open="" aria-labelledby="v-3">…</dialog>
+           - unexpected value "第 01 案　餘木年代與人物初渡元年，船匠阿沅當時的選擇甲　疏通舊汊留下的痕跡蘆根浸水，舊橋基仍空著後來的見證興埠四十年，末青在舊汊測到白鷺巢位關閉"
+
+
+      222 |       await expect(caseHeading(page)).toContainText(`第 0${turn + 2} 案`)
+      223 |       await echo(page).getByRole('button', { name: new RegExp(`第 0${turn} 案`) }).click()
+    > 224 |       await expect(dialog(page)).toContainText(WITNESSES[id] ?? '?')
+          |                                  ^
+      225 |       await absent(turn)
+      226 |       await close(page)
+      227 |       await decide(page, path.slice(turn + 1, turn + 2))
+        at <project>/tests/e2e/a.spec.ts:224:34
+
+    Error Context: test-results/a--T08-A4-ABBAAB-hears-eac-49690-me-and-never-the-other-road/error-context.md
+
+  13) tests/e2e/a.spec.ts:232:1 › [T09-A5] The end shows the ledger of six entries, the rule and the tally 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: '為何走到這裡' }).getByRole('list', { name: '六筆去向' }).getByRole('listitem')
+    Timeout: 5000ms
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   /第 01 案.*疏通舊汊.*水脈/s,
+    -   /第 02 案.*修築魚道.*水脈/s,
+    -   /第 03 案.*保留渡亭.*記憶/s,
+    -   /第 04 案.*退堤還灘.*水脈/s,
+    -   /第 05 案.*編修河誌.*記憶/s,
+    -   /第 06 案.*設立鐘館.*記憶/s,
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: '為何走到這裡' }).getByRole('list', { name: '六筆去向' }).getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('region', { name: '為何走到這裡' }).getByRole('list', { name: '六筆去向' }).getByRole('listitem')
+        14 × locator resolved to 0 elements
+
+
+      235 |   await slot(page, '第一卷').getByRole('button', { name: '重看終章' }).click()
+      236 |   const why = page.getByRole('region', { name: '為何走到這裡' })
+    > 237 |   await expect(why.getByRole('list', { name: '六筆去向' }).getByRole('listitem')).toHaveText([
+          |                                                                               ^
+      238 |     /第 01 案.*疏通舊汊.*水脈/s, /第 02 案.*修築魚道.*水脈/s, /第 03 案.*保留渡亭.*記憶/s,
+      239 |     /第 04 案.*退堤還灘.*水脈/s, /第 05 案.*編修河誌.*記憶/s, /第 06 案.*設立鐘館.*記憶/s,
+      240 |   ])
+        at <project>/tests/e2e/a.spec.ts:237:79
+
+    Error Context: test-results/a--T09-A5-The-end-shows-th-5707a-ries-the-rule-and-the-tally/error-context.md
+
+  14) tests/e2e/a.spec.ts:247:1 › [T09-A5] A name is either carved or asked for again, never both ──
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.closing')
+    Expected substring: "鐘座上那一行字，年年有人拿細刷子清一遍。"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.closing') with timeout 5000ms
+      - waiting for locator('.closing')
+
+
+      251 |     await slot(page, '第一卷').getByRole('button', { name: '重看終章' }).click()
+      252 |     await expect(page.getByRole('heading', { level: 2, name: '渡名長存' })).toBeVisible()
+    > 253 |     await expect(page.locator('.closing')).toContainText(shown)
+          |                                            ^
+      254 |     await expect(page.getByText(hidden)).toHaveCount(0)
+      255 |     await page.getByRole('button', { name: '回到選卷' }).click()
+      256 |   }
+        at <project>/tests/e2e/a.spec.ts:253:44
+
+    Error Context: test-results/a--T09-A5-A-name-is-either-1681f--asked-for-again-never-both/error-context.md
+
+  15) tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (1/4) ────────────
+
+    Error: AAAAAA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   "擺渡、行商與記史的人輪流保管鐘槌，年年協商河岸用途。",
+    -   "等三家議定修岸的日子，第一場雨已經過了。",
+    -   "每年換一雙手敲鐘，聲音都不一樣，聽得出是誰在當值。",
+    - ]
+    + Array []
+
+      278 |       // Then title, paragraphs, bell, reviews and tally match on screen
+      279 |       await expect(page.locator('.ending h2'), path).toHaveText(title)
+    > 280 |       expect(await page.locator('.closing p').allTextContents(), path).toEqual(expected)
+          |                                                                        ^
+      281 |       for (const review of reviews) await expect(page.getByRole('list', { name: '末頁回顧' })).toContainText(review)
+      282 |       await expect(score(page), path).toHaveText(new RegExp(`水脈\\s*${W}\\s*通路\\s*${R}\\s*記憶\\s*${M}`))
+      283 |       // And the downloaded text says the same
+        at <project>/tests/e2e/a.spec.ts:280:72
+
+    Error Context: test-results/a--T09-A5-All-64-paths-imported-and-read-offline-1-4-/error-context.md
+
+  16) tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (2/4) ────────────
+
+    Error: AAAAAB
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   "鐘座上那一行字，年年有人拿細刷子清一遍。",
+    -   "孩子背得出渡工的名字。河岸邊，仍有人忙著為漲水搬家。",
+    -   "敲鐘的人會先唸一個名字，再敲一下。",
+    - ]
+    + Array []
+
+      278 |       // Then title, paragraphs, bell, reviews and tally match on screen
+      279 |       await expect(page.locator('.ending h2'), path).toHaveText(title)
+    > 280 |       expect(await page.locator('.closing p').allTextContents(), path).toEqual(expected)
+          |                                                                        ^
+      281 |       for (const review of reviews) await expect(page.getByRole('list', { name: '末頁回顧' })).toContainText(review)
+      282 |       await expect(score(page), path).toHaveText(new RegExp(`水脈\\s*${W}\\s*通路\\s*${R}\\s*記憶\\s*${M}`))
+      283 |       // And the downloaded text says the same
+        at <project>/tests/e2e/a.spec.ts:280:72
+
+    Error Context: test-results/a--T09-A5-All-64-paths-imported-and-read-offline-2-4-/error-context.md
+
+  17) tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (3/4) ────────────
+
+    Error: AAAABA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   "山路通到渡口。車夫下了車，先拿腳跟試了試岸邊的泥。",
+    -   "孩子認得每片蘆洲。商旅仍要打聽哪一段河岸能過車。",
+    -   "漲水的夜裡，鐘聲貼著水面走，比任何一條路都遠。",
+    - ]
+    + Array []
+
+      278 |       // Then title, paragraphs, bell, reviews and tally match on screen
+      279 |       await expect(page.locator('.ending h2'), path).toHaveText(title)
+    > 280 |       expect(await page.locator('.closing p').allTextContents(), path).toEqual(expected)
+          |                                                                        ^
+      281 |       for (const review of reviews) await expect(page.getByRole('list', { name: '末頁回顧' })).toContainText(review)
+      282 |       await expect(score(page), path).toHaveText(new RegExp(`水脈\\s*${W}\\s*通路\\s*${R}\\s*記憶\\s*${M}`))
+      283 |       // And the downloaded text says the same
+        at <project>/tests/e2e/a.spec.ts:280:72
+
+    Error Context: test-results/a--T09-A5-All-64-paths-imported-and-read-offline-3-4-/error-context.md
+
+  18) tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (4/4) ────────────
+
+    Error: AAAABB
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "孩子認得每片蘆洲。商旅仍要打聽哪一段河岸能過車。",
+    -   "漲水的夜裡，鐘聲貼著水面走，比任何一條路都遠。",
+    - ]
+    + Array []
+
+      278 |       // Then title, paragraphs, bell, reviews and tally match on screen
+      279 |       await expect(page.locator('.ending h2'), path).toHaveText(title)
+    > 280 |       expect(await page.locator('.closing p').allTextContents(), path).toEqual(expected)
+          |                                                                        ^
+      281 |       for (const review of reviews) await expect(page.getByRole('list', { name: '末頁回顧' })).toContainText(review)
+      282 |       await expect(score(page), path).toHaveText(new RegExp(`水脈\\s*${W}\\s*通路\\s*${R}\\s*記憶\\s*${M}`))
+      283 |       // And the downloaded text says the same
+        at <project>/tests/e2e/a.spec.ts:280:72
+
+    Error Context: test-results/a--T09-A5-All-64-paths-imported-and-read-offline-4-4-/error-context.md
+
+  19) tests/e2e/a.spec.ts:294:1 › [T14-A9] The end asks a question and never risks a chronicle to answer it 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: '另一條路' })
+    Expected substring: "要是那晚搭了橋，四十年後，末青的尺會量到什麼？"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: '另一條路' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: '另一條路' })
+
+
+      299 |   const invite = page.getByRole('region', { name: '另一條路' })
+      300 |   // Given the other slot is empty, Then I am told this one is kept
+    > 301 |   await expect(invite).toContainText('要是那晚搭了橋，四十年後，末青的尺會量到什麼？')
+          |                        ^
+      302 |   await expect(invite).toContainText('這一卷會留下。另一卷，從大水剛退的那天開始。')
+      303 |   await expect(invite).not.toContainText(/白鷺|分|水歸故道/)
+      304 |   // The invitation sits after the two reviews and before the rules
+        at <project>/tests/e2e/a.spec.ts:301:24
+
+    Error Context: test-results/a--T14-A9-The-end-asks-a-q-1c352-ks-a-chronicle-to-answer-it/error-context.md
+
+  20) tests/e2e/a.spec.ts:332:1 › [T15-A6] Two chronicles are compared by what happened, without looking ahead 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog')
+    Expected substring: "兩卷都以「三聲同渡」收尾"
+    Received string:    "比較兩卷兩卷從第 01 案開始分開。第一卷01A 甲 疏通舊汊：蘆根浸水，舊橋基仍空著第二卷01B 乙 架設木橋：藥車過橋，舊汊長出雜草關閉"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog') with timeout 5000ms
+      - waiting for getByRole('dialog')
+        14 × locator resolved to <dialog open="" aria-labelledby="v-2">…</dialog>
+           - unexpected value "比較兩卷兩卷從第 01 案開始分開。第一卷01A 甲 疏通舊汊：蘆根浸水，舊橋基仍空著第二卷01B 乙 架設木橋：藥車過橋，舊汊長出雜草關閉"
+
+
+      343 |   await compare('AAAAAA', 'BBBBBB', async () => {
+      344 |     await expect(dialog(page)).toContainText('第 01 案')
+    > 345 |     await expect(dialog(page)).toContainText('兩卷都以「三聲同渡」收尾')
+          |                                ^
+      346 |     await expect(side('第一卷')).toContainText(/阿沅把木頭運到舊汊。.*白鷺/)
+      347 |     await expect(side('第二卷')).toContainText(/阿沅架起了橋。.*車轍/)
+      348 |   })
+        at <project>/tests/e2e/a.spec.ts:345:32
+        at compare (<project>/tests/e2e/a.spec.ts:338:5)
+        at <project>/tests/e2e/a.spec.ts:343:3
+
+    Error Context: test-results/a--T15-A6-Two-chronicles-a-0a5ec-pened-without-looking-ahead/error-context.md
+
+  21) tests/e2e/a.spec.ts:367:1 › [T24-A7] The side case invites, remembers and can be ignored ─────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: '查舊案' })
+    Expected substring: "鎮志說阿沅領了十二根木頭，只交回八根。"
+    Received string:    "查舊案：少掉的四根木頭興埠鎮志寫著：阿沅領走十二根橋木，只交回八根。少掉的四根去了哪裡？渡口倉門未讀私售護棚暫不定論年表註記：尚待查證"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: '查舊案' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: '查舊案' })
+        14 × locator resolved to <section class="inquiry" aria-label="查舊案">…</section>
+           - unexpected value "查舊案：少掉的四根木頭興埠鎮志寫著：阿沅領走十二根橋木，只交回八根。少掉的四根去了哪裡？渡口倉門未讀私售護棚暫不定論年表註記：尚待查證"
+
+
+      369 |   await decide(page, 'A')
+      370 |   // Given an unread item, Then only a short hint shows, with no unread badge or progress count
+    > 371 |   await expect(inquiry(page)).toContainText('鎮志說阿沅領了十二根木頭，只交回八根。')
+          |                               ^
+      372 |   await expect(inquiry(page)).toContainText('倉門的紙角壓在門縫裡。')
+      373 |   await expect(inquiry(page)).not.toContainText('領訖')
+      374 |   await expect(page.getByText(/未讀|\d\s*\/\s*3/)).toHaveCount(0)
+        at <project>/tests/e2e/a.spec.ts:371:31
+
+    Error Context: test-results/a--T24-A7-The-side-case-invites-remembers-and-can-be-ignored/error-context.md
+
+  22) tests/e2e/a.spec.ts:417:1 › [T06-A8] The bell ring answers a saved decision once, and nothing else 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="ring-01B"]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="ring-01B"]') with timeout 5000ms
+      - waiting for getByRole('region', { name: '河圖', exact: true }).locator('[data-layer="ring-01B"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      451 |   await page.getByRole('button', { name: '重試' }).click()
+      452 |   await expect(caseHeading(page)).toContainText('第 02 案')
+    > 453 |   await expect(art(page, 'ring-01B')).toHaveCount(1)
+          |                                       ^
+      454 |   await expect(page.getByText('已記錄。下次用這個瀏覽器，就能接著讀。')).toBeVisible()
+      455 |   const times = await page.evaluate(() =>
+      456 |     document.getAnimations().map((item) => Number(item.effect?.getComputedTiming().endTime)),
+        at <project>/tests/e2e/a.spec.ts:453:39
+
+    Error Context: test-results/a--T06-A8-The-bell-ring-an-9da23-ision-once-and-nothing-else/error-context.md
+
+  23) tests/e2e/a.spec.ts:477:3 › [T19-A10] At 360 px the way in and the third case fit the first screen 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.picker .primary')
+    Expected: visible
+    Error: strict mode violation: locator('.picker .primary') resolved to 2 elements:
+        1) <button type="button" class="primary">開始新卷</button> aka getByRole('region', { name: '第一卷' }).getByRole('button', { name: '開始新卷' })
+        2) <button type="button" class="primary">開始新卷</button> aka getByRole('region', { name: '第二卷' }).getByRole('button', { name: '開始新卷' })
+
+    Call log:
+      - Expect "toBeVisible" locator('.picker .primary') with timeout 5000ms
+      - waiting for locator('.picker .primary')
+
+
+      479 |     await page.goto('./')
+      480 |     const bottom = async (item: Locator) => {
+    > 481 |       await expect(item).toBeVisible()
+          |                          ^
+      482 |       await page.evaluate(() => document.fonts.ready)
+      483 |       expect(await page.evaluate(() => scrollY)).toBe(0)
+      484 |       const box = await item.boundingBox()
+        at bottom (<project>/tests/e2e/a.spec.ts:481:26)
+        at <project>/tests/e2e/a.spec.ts:487:18
+
+    Error Context: test-results/a--T19-A10-At-360-px-the-w-17fe1-d-case-fit-the-first-screen/error-context.md
+
+  24) tests/e2e/a.spec.ts:477:3 › [T19-A10] At 390 px the way in and the third case fit the first screen 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.picker .primary')
+    Expected: visible
+    Error: strict mode violation: locator('.picker .primary') resolved to 2 elements:
+        1) <button type="button" class="primary">開始新卷</button> aka getByRole('region', { name: '第一卷' }).getByRole('button', { name: '開始新卷' })
+        2) <button type="button" class="primary">開始新卷</button> aka getByRole('region', { name: '第二卷' }).getByRole('button', { name: '開始新卷' })
+
+    Call log:
+      - Expect "toBeVisible" locator('.picker .primary') with timeout 5000ms
+      - waiting for locator('.picker .primary')
+
+
+      479 |     await page.goto('./')
+      480 |     const bottom = async (item: Locator) => {
+    > 481 |       await expect(item).toBeVisible()
+          |                          ^
+      482 |       await page.evaluate(() => document.fonts.ready)
+      483 |       expect(await page.evaluate(() => scrollY)).toBe(0)
+      484 |       const box = await item.boundingBox()
+        at bottom (<project>/tests/e2e/a.spec.ts:481:26)
+        at <project>/tests/e2e/a.spec.ts:487:18
+
+    Error Context: test-results/a--T19-A10-At-390-px-the-w-cce02-d-case-fit-the-first-screen/error-context.md
+
+  25) tests/e2e/a.spec.ts:510:1 › [A] Public wording answers the four worries next to the related action 
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected: "天機・渡川｜一口鐘記得的三代人"
+    Received: "天機・渡川"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 5000ms
+        14 × locator resolved to <html lang="zh-Hant-TW">…</html>
+           - unexpected value "天機・渡川"
+
+
+      510 | test('[A] Public wording answers the four worries next to the related action', async ({ page }) => {
+      511 |   await page.goto('./')
+    > 512 |   await expect(page).toHaveTitle('天機・渡川｜一口鐘記得的三代人')
+          |                      ^
+      513 |   await expect(page.locator('meta[name=description]')).toHaveAttribute(
+      514 |     'content',
+      515 |     '橋還沒搭好，送藥的車已經到了對岸。你是渡口的一口鐘。六次選擇，走過三代人。在另一卷裡，看看當年沒走的那條路。',
+        at <project>/tests/e2e/a.spec.ts:512:22
+
+    Error Context: test-results/a--A-Public-wording-answer-44ceb--next-to-the-related-action/error-context.md
+
+  26) tests/e2e/p2.spec.ts:31:1 › [T07] Previewing changes nothing until I confirm ─────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('查看河勢', { exact: true })
+
+
+       at helpers.ts:35
+
+      33 |
+      34 | /** The tally is folded away until the player asks for it. */
+    > 35 | export const openScore = (page: Page) => page.getByText('查看河勢', { exact: true }).click()
+         |                                                                                  ^
+      36 |
+      37 | /** Reads the raw record straight from IndexedDB, bypassing the game. */
+      38 | export const record = (page: Page, key: 's1' | 's2') =>
+        at openScore (<project>/tests/e2e/helpers.ts:35:82)
+        at <project>/tests/e2e/p2.spec.ts:35:9
+
+    Error Context: test-results/p2--T07-Previewing-changes-nothing-until-I-confirm/error-context.md
+
+  27) tests/e2e/p2.spec.ts:145:1 › [P2] narrow screens use one column, wide screens put the river on the left 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '河圖', exact: true })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '河圖', exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: '河圖', exact: true })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      152 |   await page.setViewportSize({ width: 360, height: 800 })
+      153 |   // Narrow screens read the case first, then its bearings, then the speech; the full map waits behind a button
+    > 154 |   await expect(map(page)).toHaveCount(0)
+          |                           ^
+      155 |   const boxes = await Promise.all(
+      156 |     [caseHeading(page), page.getByRole('button', { name: /展開全圖/ }), page.locator('.case blockquote')].map((item) =>
+      157 |       item.boundingBox(),
+        at <project>/tests/e2e/p2.spec.ts:154:27
+
+    Error Context: test-results/p2--P2-narrow-screens-use--eecad-s-put-the-river-on-the-left/error-context.md
+
+  28) tests/e2e/p4.spec.ts:235:1 › [T19] At 360 px nothing scrolls sideways and every target is at least 44 px 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /展開全圖/ })
+
+
+      258 |   await check('ending')
+      259 |   // Seals and clues on the opened map never cover each other's target
+    > 260 |   await page.getByRole('button', { name: /展開全圖/ }).click()
+          |                                                    ^
+      261 |   await check('full map')
+      262 |   const boxes = await map(page).getByRole('button').evaluateAll((nodes) =>
+      263 |     nodes.map((node) => {
+        at <project>/tests/e2e/p4.spec.ts:260:52
+
+    Error Context: test-results/p4--T19-At-360-px-nothing--926c5-ry-target-is-at-least-44-px/error-context.md
+
+  28 failed
+    tests/e2e/a.spec.ts:25:1 › [T00-A1] While saves are loading both slots are named and neither is called empty 
+    tests/e2e/a.spec.ts:55:1 › [T00-A1] The opening offers one main action that fits what is on record 
+    tests/e2e/a.spec.ts:96:1 › [T06-A2] Looking at the water stone and the old post writes nothing ─
+    tests/e2e/a.spec.ts:121:3 › [T06-A2] After AA the third case shows and explains only its own past 
+    tests/e2e/a.spec.ts:121:3 › [T06-A2] After AB the third case shows and explains only its own past 
+    tests/e2e/a.spec.ts:121:3 › [T06-A2] After BA the third case shows and explains only its own past 
+    tests/e2e/a.spec.ts:121:3 › [T06-A2] After BB the third case shows and explains only its own past 
+    tests/e2e/a.spec.ts:155:1 › [T07-A3] The tally stays folded, and nothing moves until a choice is confirmed 
+    tests/e2e/a.spec.ts:185:1 › [T07-A3] The two sketches in the fourth note can be compared without choosing 
+    tests/e2e/a.spec.ts:203:3 › [T08-A4] AAAAAA hears each witness on time and never the other road 
+    tests/e2e/a.spec.ts:203:3 › [T08-A4] BBBBBB hears each witness on time and never the other road 
+    tests/e2e/a.spec.ts:203:3 › [T08-A4] ABBAAB hears each witness on time and never the other road 
+    tests/e2e/a.spec.ts:232:1 › [T09-A5] The end shows the ledger of six entries, the rule and the tally 
+    tests/e2e/a.spec.ts:247:1 › [T09-A5] A name is either carved or asked for again, never both ────
+    tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (1/4) ──────────────
+    tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (2/4) ──────────────
+    tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (3/4) ──────────────
+    tests/e2e/a.spec.ts:260:3 › [T09-A5] All 64 paths imported and read offline (4/4) ──────────────
+    tests/e2e/a.spec.ts:294:1 › [T14-A9] The end asks a question and never risks a chronicle to answer it 
+    tests/e2e/a.spec.ts:332:1 › [T15-A6] Two chronicles are compared by what happened, without looking ahead 
+    tests/e2e/a.spec.ts:367:1 › [T24-A7] The side case invites, remembers and can be ignored ───────
+    tests/e2e/a.spec.ts:417:1 › [T06-A8] The bell ring answers a saved decision once, and nothing else 
+    tests/e2e/a.spec.ts:477:3 › [T19-A10] At 360 px the way in and the third case fit the first screen 
+    tests/e2e/a.spec.ts:477:3 › [T19-A10] At 390 px the way in and the third case fit the first screen 
+    tests/e2e/a.spec.ts:510:1 › [A] Public wording answers the four worries next to the related action 
+    tests/e2e/p2.spec.ts:31:1 › [T07] Previewing changes nothing until I confirm ───────────────────
+    tests/e2e/p2.spec.ts:145:1 › [P2] narrow screens use one column, wide screens put the river on the left 
+    tests/e2e/p4.spec.ts:235:1 › [T19] At 360 px nothing scrolls sideways and every target is at least 44 px 
+  35 passed (1.1m)

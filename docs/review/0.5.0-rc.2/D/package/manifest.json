@@ -1,0 +1,83 @@
+{
+  "version": "0.5.0-rc.2",
+  "build": "0.5.0-rc.2-15ef74be48f0",
+  "built_with": {
+    "node": "22.22.0",
+    "npm": "11.21.3",
+    "command": "npm ci && npm run build"
+  },
+  "source": {
+    "commit": null,
+    "note": "not committed yet; the commit below plus the working tree",
+    "base_commit": "37a86006c1dbad728d42149e0b0b966767823de9",
+    "inputs_sha256": "1c793add719a4201457774785364d2d3a080c46864cac8674eade7400cd5fcd8",
+    "inputs": {
+      "index.html": "7025a6e36e3e664fbe84e1d29cc9cd83855bc227f771c9747530ddbd3965c568",
+      "package-lock.json": "2420e7a94e1b09aca123ecc3008a769afb4a7aef3d87a64d4b59990e60b9a4d9",
+      "package.json": "f528e47916a30037ec16896eaa081d418ae95fdf73312a32339f1cdf1abc7331",
+      "src/content/chapter.ts": "743447eedc8f5d402f4519bc8233d51f25313ff1510905c6dd1737e6341c7201",
+      "src/content/epilogue.ts": "8ae5bbfe228977f22fc7c3b8bc91254f935a231bb9755dcfb8c0686092315681",
+      "src/domain/chronicle.ts": "e9f214bb706fd0f4296de9e5004c3f14ede161af3e9735f69be5bf9c9a9a836d",
+      "src/domain/inquiry.ts": "f185d6a728ae82a66e87823174e26f436bcd0705d958c1d360cb65ffc56dc197",
+      "src/env.d.ts": "0968e99cdcf0c4f5dc1afec8034b4672a18aef5d9bef2705b605b3e65fc1ff1e",
+      "src/icon.svg": "eb9874cb5152b489d24cbf47ceb020362a09b4224dbd53ffc845b296b38cdbd8",
+      "src/main.ts": "59ae923a872826b1332f0440aca25cd7662e95cc6e675b8143edce90d38a81d1",
+      "src/offline/client.ts": "df60cffb51d2cb6437513c74cd47852efbf74a200f21c4cdd73bf0c7a6f3d34e",
+      "src/offline/sw.js": "9a84da45815715010327da8af714f8753128248e402632d2fedcec90e16cc811",
+      "src/storage/backup.ts": "a6f26e0a7fc3486290ee2492e3a29e7ccc42365c196c8c5903038796e5f74268",
+      "src/storage/chronicle-text.ts": "bc3ac0b1401d613bb445c7930dd558b4582c85c3f8f0a7aa343b4a63285e03b6",
+      "src/storage/idb.ts": "b7c8f8d00f6ec734cf726aa316d096b05be9a336074c8bd642b0185e8329cbb8",
+      "src/storage/store.ts": "2c8d046632e5da213c6a26f39c8a28107bf43c7234dcb6674b5df60d6e9fc4a4",
+      "src/ui/App.vue": "fa07241489fac4913547bab5698cbe1c01d6cb82532bc00df6e0b63a107b852c",
+      "src/ui/CasePanel.vue": "b8692d45b266665da4c6c00348318dcb0463a9d5d775e2bbc6580f78a0c69e38",
+      "src/ui/CompareBox.vue": "1bd510eb8b76a953041a8642b03a75566b0437c50a98e5aeaae49de3f3252231",
+      "src/ui/EndingPanel.vue": "104d10d21bfa284f9e8abcd57b20ad71b941c6b16d2fb1abb3e4410baf99f573",
+      "src/ui/FaultNotice.vue": "4c09f3379a6c2d6eded097d4d7ce29c0276e0a580391620c02e89abd440c88f2",
+      "src/ui/InquiryPanel.vue": "3057e4803f04a25a262d72c4c7aa7f6b45691583a72f365df29baf7296eab8dd",
+      "src/ui/KeepCopy.vue": "bd4add6e98137ca76f2c3d2dd996723eb5ee78fa85c558396f7ad30c8509344b",
+      "src/ui/MapStrip.vue": "20ffb6700c1305b9bd0a8f3b8009786f9fe0faf4e22e0bdd777eb123126a6bd0",
+      "src/ui/ModalBox.vue": "a96080232eb813a4ddd29b9214294d8b7a8a9f7f082fa83fba2b44f743b6aedb",
+      "src/ui/OfflineStatus.vue": "619389446b19b588c00ca26dddeead98e6a2bc9a3c777978a95a0f88c2a44fa2",
+      "src/ui/ReplaceBox.vue": "43fecc7cbc15ab53ee684915bff97a8d13c26e0d10aa0b9561580fc37642bd2c",
+      "src/ui/RiverArt.vue": "90de5e67aff95d99be5e41e1c88994ca2377ea3b0b7a5f85af2bbc871c0e5833",
+      "src/ui/RiverMap.vue": "9d27f644810e855da06357e9a8fa1dafe353ac8f7cc5dd3c080d472784ed381e",
+      "src/ui/ScoreList.vue": "6f459ca934b45f4c41119b9462d233bf0a16d8aa018bd0edc3f15ae0a7ecef45",
+      "src/ui/SealMark.vue": "ffeb8d3790b48417220ef92e4d02213ae6dac0488336ec5086673a7d61906f79",
+      "src/ui/SlotPicker.vue": "8ff7069770ba833bdb341e603a2480f6d3aa135951b35d885f4148a38052ce28",
+      "src/ui/SourceBox.vue": "59d9effea9f7ff6fcde5f0c88cf61970720c6530b87d98e3709fb61c084dbd67",
+      "src/ui/TraceList.vue": "9f1ffaa8fa96f3fd6ea4d981e6771b9cdc7a092c43c0aafbd81f17a6a4318599",
+      "src/ui/UpdateNotice.vue": "78db7e082592e4b0e998ee82294bcd68cdb5769c88c0a2cef0218da174f4f367",
+      "src/ui/river.ts": "95e53f113bf4ff8bc6412f601a3fd3fb6730103d70b03be1b0387ddfec3401cc",
+      "src/ui/session.ts": "cf6516adcd07c5a1f46aa217cfaa91fa41746fda52f995785da77b6d9b2e4bad",
+      "src/ui/slots.ts": "a47fab5805890226a78526a50c110ae101f945e261f5529ed47fb8423fbd8c0c",
+      "src/ui/style.css": "621b6dcebc77812f54aad10d55c50dbc6d17767baad37e2a0b4c901cb5593a37",
+      "tsconfig.json": "6e2c1d5ad4eb081351734ea3a25b784f56247d6febb30a12807a378abb95540c",
+      "vite.config.ts": "be09d96fa49eddb547ce79244b786416e1be4341d1c0a8fca003e35bb4916285"
+    }
+  },
+  "lockfile_sha256": "2420e7a94e1b09aca123ecc3008a769afb4a7aef3d87a64d4b59990e60b9a4d9",
+  "dist": {
+    "assets/icon-GbH6DxvT.svg": "eb9874cb5152b489d24cbf47ceb020362a09b4224dbd53ffc845b296b38cdbd8",
+    "assets/index-BbFj8qgN.css": "23c5ba1c24ab7609d499ad80ae3b31aeeb4600619ced7d0940a0952a989443d2",
+    "assets/index-kjI7LGSL.js": "ed319a57a00c50d8d601511e9061c50012a5061d8fb1c3c6e6d64b842939e57f",
+    "index.html": "89dd3102b7462fc1bfd6db642c6b09661fe1220d8f5de926f065588a43d7fb8f",
+    "licenses.json": "a8abd454c0eb1742129dbb751b10c3e00cf2a72c74bc005a5128104550b274f9",
+    "sw.js": "8663c7d876c268f560380861d77541757964f772164c4ed24674570582c12412"
+  },
+  "archive": {
+    "file": "duchuan-0.5.0-rc.2.zip",
+    "sha256": "690b7b43c61d972e3cccf399b06c7c16c7797e1915c71994edbd900cb80f4213"
+  },
+  "previous": {
+    "version": "0.5.0-rc.1",
+    "source": "37a86006c1dbad728d42149e0b0b966767823de9",
+    "files": "tests/fixtures/release-0.5.0-rc.1",
+    "manifest": "tests/fixtures/release-0.5.0-rc.1.sha256"
+  },
+  "approvals": {
+    "engineering": "PASS",
+    "playtest": "PENDING",
+    "release": "HOLD",
+    "record": "Stated by Old Siao on 2026-12-25; the reviewer's own record is not attached"
+  }
+}

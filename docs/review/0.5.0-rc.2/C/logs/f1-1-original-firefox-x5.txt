@@ -1,0 +1,124 @@
+
+Running 5 tests using 2 workers
+
+
+  ✘  1 [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (12.6s)
+  ✘  2 [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (11.9s)
+error during build:
+  Error: Found another Vite build process for this project (PID <n>).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file://<clean-copy>/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file://<clean-copy>/node_modules/vite/dist/node/cli.js:818:4)
+      at async createCommandLock (file://<clean-copy>/node_modules/vite/dist/node/cli.js:856:2)
+      at async CAC.<anonymous> (file://<clean-copy>/node_modules/vite/dist/node/cli.js:1044:28)
+
+  ✘  4 [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (3.3s)
+  ✘  3 [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (8.9s)
+
+  ✘  5 [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player (10.5s)
+
+
+  1) [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "installed"
+    Received: "none"
+
+      81 |   await context.setOffline(false)
+      82 |   site.missing = null
+    > 83 |   expect(await checkForUpdate(page)).toBe('installed')
+         |                                      ^
+      84 |   // Then the player is asked, nothing reloads, and an open second tab blocks the switch
+      85 |   await expect(page.getByText('新版已備妥')).toBeVisible()
+      86 |   await page.getByRole('button', { name: '切換到新版' }).click()
+        at <clean-copy>/tests/e2e/p4.spec.ts:83:38
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-firefox/error-context.md
+
+  2) [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "installed"
+    Received: "none"
+
+      81 |   await context.setOffline(false)
+      82 |   site.missing = null
+    > 83 |   expect(await checkForUpdate(page)).toBe('installed')
+         |                                      ^
+      84 |   // Then the player is asked, nothing reloads, and an open second tab blocks the switch
+      85 |   await expect(page.getByText('新版已備妥')).toBeVisible()
+      86 |   await page.getByRole('button', { name: '切換到新版' }).click()
+        at <clean-copy>/tests/e2e/p4.spec.ts:83:38
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-firefox-repeat1/error-context.md
+
+  3) [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "installed"
+    Received: "none"
+
+      81 |   await context.setOffline(false)
+      82 |   site.missing = null
+    > 83 |   expect(await checkForUpdate(page)).toBe('installed')
+         |                                      ^
+      84 |   // Then the player is asked, nothing reloads, and an open second tab blocks the switch
+      85 |   await expect(page.getByText('新版已備妥')).toBeVisible()
+      86 |   await page.getByRole('button', { name: '切換到新版' }).click()
+        at <clean-copy>/tests/e2e/p4.spec.ts:83:38
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-firefox-repeat2/error-context.md
+
+  4) [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: Command failed: npx vite build --outDir <tmp>/duchuan-b-SVpyWH --logLevel error
+    error during build:
+      Error: Found another Vite build process for this project (PID <n>).
+      Pass --bypass-lock to bypass this check.
+          at scanCommandLocks (file://<clean-copy>/node_modules/vite/dist/node/cli.js:751:9)
+          at async Object.publish (file://<clean-copy>/node_modules/vite/dist/node/cli.js:818:4)
+          at async createCommandLock (file://<clean-copy>/node_modules/vite/dist/node/cli.js:856:2)
+          at async CAC.<anonymous> (file://<clean-copy>/node_modules/vite/dist/node/cli.js:1044:28)
+
+
+      45 | test('[T17] A broken update leaves the old version working and a full one waits for the player', async ({ page, context }) => {
+      46 |   const next = mkdtempSync(join(tmpdir(), 'duchuan-b-'))
+    > 47 |   execFileSync('npx', ['vite', 'build', '--outDir', next, '--logLevel', 'error'], {
+         |   ^
+      48 |     env: { ...process.env, TIANJI_VERSION: '9.9.9-b' },
+      49 |   })
+      50 |   const site = await serve('dist')
+        at scanCommandLocks (<clean-copy>/node_modules/vite/dist/node/cli.js:751:9)
+        at async Object.publish (<clean-copy>/node_modules/vite/dist/node/cli.js:818:4)
+        at async createCommandLock (<clean-copy>/node_modules/vite/dist/node/cli.js:856:2)
+        at <clean-copy>/tests/e2e/p4.spec.ts:47:3
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-firefox-repeat3/error-context.md
+
+  5) [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "installed"
+    Received: "none"
+
+      81 |   await context.setOffline(false)
+      82 |   site.missing = null
+    > 83 |   expect(await checkForUpdate(page)).toBe('installed')
+         |                                      ^
+      84 |   // Then the player is asked, nothing reloads, and an open second tab blocks the switch
+      85 |   await expect(page.getByText('新版已備妥')).toBeVisible()
+      86 |   await page.getByRole('button', { name: '切換到新版' }).click()
+        at <clean-copy>/tests/e2e/p4.spec.ts:83:38
+
+    Error Context: test-results/p4--T17-A-broken-update-le-cfc61-ll-one-waits-for-the-player-firefox-repeat4/error-context.md
+
+  5 failed
+    [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+    [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+    [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+    [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
+    [firefox] › tests/e2e/p4.spec.ts:45:1 › [T17] A broken update leaves the old version working and a full one waits for the player 
