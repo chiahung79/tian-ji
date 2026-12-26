@@ -56,6 +56,8 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[830,774],[838,320],[739,460],[374,423],[830,810],[1228,475]],
     [[830,740],[1180,604],[520,532],[1110,475],[1190,530],[760,554],[840,409],[840,826],[432,690]],
     [[835,809],[727,500],[838,407],[364,480],[1264,470],[837,850]],
+    [[782,720],[830,790],[1150,606],[383,510],[1290,513],[822,374],[830,865]],
+    [[782,720],[830,795],[389,524],[1280,537],[736,548],[838,387],[830,858]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -81,7 +83,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 7 },
+    { schema: 8 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -161,12 +163,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 6, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 7, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 6 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 7 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -175,7 +177,8 @@ test('member details and learning stamps are validated before import', () => {
   assert.ok(usable(student))
   assert.ok(usable({ ...student, face: 9 }))
   assert.ok(usable({ ...student, face: 10 }))
-  for (const patch of [{ name: '字'.repeat(13) }, { name: 3 }, { face: 11 }, { lessons: [2,2] },
+  assert.ok(usable({ ...student, face: 11 }))
+  for (const patch of [{ name: '字'.repeat(13) }, { name: 3 }, { face: 12 }, { lessons: [2,2] },
     { lessons: [3] }, { lessons: [null] }, { lessons: {} }, { revision: Number.MAX_SAFE_INTEGER }])
     assert.equal(usable({ ...student, ...patch }), false)
 })
@@ -225,7 +228,7 @@ test('schema 3 saves continue at the ferry without inventing missing data', asyn
   const { loadJourney } = await import('./rules.mjs')
   const s = { ...island(), map: 0, name: '雨', note: '船', seals: 8, companion: 'wolf' }
   const old = { ...s, schema: 3 }
-  for (const k of ['clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex','peak','feathers','starlit','skyEnding','skies','cards','tide','finale','shells','ranks','studyRing','honours','title']) Reflect.deleteProperty(old, k)
+  for (const k of ['mist','tiles','crossing','marshEnd','marshBook','recordTurns','square','awakened','teams','clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex','peak','feathers','starlit','skyEnding','skies','cards','tide','finale','shells','ranks','studyRing','honours','title']) Reflect.deleteProperty(old, k)
   assert.deepEqual(loadJourney(old), s)
   assert.equal(loadJourney({ ...old, tide: 3 }), null)
   assert.equal(loadJourney({ ...old, map: 2 }), null)
@@ -240,7 +243,7 @@ test('the first ending determines which altar opens first and the second ending 
   assert.equal(quest(s)[0], 'lotus')
   assert.equal(quest({ ...s, ending: '山' })[0], 'bell')
   for (const patch of [{ map: 3 }, { ending: '' }, { companion: 'dragon' }, { tide: 5 },
-    { finale: '燈' }, { chase: true }, { shells: 8 }, { ranks: [0,1,0,0,0] }, { ranks: [4,0,0,0,0] },
+    { finale: '燈' }, { chase: true }, { shells: 8 }, { ranks: [0,1,0,0,0,0] }, { ranks: [4,0,0,0,0,0] },
     { studyRing: 1024 }, { title: '隨意' }, { honours: ['燈','燈'] }])
     assert.equal(usable({ ...s, ...patch }), false)
   assert.ok(usable({ ...s, tide: 4, victories: 2, finale: '燈', honours: ['燈'], companion: 'dragon' }))
@@ -266,8 +269,8 @@ test('training spends finite rewards for the active spirit and changes battle', 
   assert.equal(pearls(s), 1)
   assert.ok(train(s))
   assert.equal(train(s), false)
-  assert.deepEqual(s.ranks, [1,0,0,0,0])
-  assert.equal(usable({ ...s, ranks: [2,0,0,0,0] }), false)
+  assert.deepEqual(s.ranks, [1,0,0,0,0,0])
+  assert.equal(usable({ ...s, ranks: [2,0,0,0,0,0] }), false)
   assert.ok(duel(s).guard > duel(island()).guard)
   s.shells = 7
   assert.equal(pearls(s), 3)
@@ -280,9 +283,9 @@ test('training spends finite rewards for the active spirit and changes battle', 
 const summit = () => ({ ...island(), tide:4, victories:4, finale:'燈', honours:['燈'], map:3 })
 test('volume two saves keep their progress and gain an empty fourth bond', async () => {
   const { loadJourney } = await import('./rules.mjs')
-  const current = { ...summit(), map:2, companion:'dragon', ranks:[1,0,3,0,0], note:'歸潮' }
+  const current = { ...summit(), map:2, companion:'dragon', ranks:[1,0,3,0,0,0], note:'歸潮' }
   const old = { ...current, schema:4, ranks:[1,0,3] }
-  for (const k of ['clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex','peak','feathers','starlit','skyEnding','skies']) Reflect.deleteProperty(old,k)
+  for (const k of ['mist','tiles','crossing','marshEnd','marshBook','recordTurns','square','awakened','teams','clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex','peak','feathers','starlit','skyEnding','skies']) Reflect.deleteProperty(old,k)
   assert.deepEqual(loadJourney(old), current)
   for (const patch of [{ peak:1 }, { map:3 }, { ranks:[1,0,3,0] }, { companion:'bird' }])
     assert.equal(loadJourney({ ...old, ...patch }), null)
@@ -292,7 +295,7 @@ test('snow pass follows the previous ending and gates the summit and secret endi
   assert.ok(usable(s))
   assert.equal(quest({ ...s, peak:1 })[0], 'maple')
   assert.equal(quest({ ...s, peak:1, finale:'潮' })[0], 'ice')
-  for (const patch of [{ map:4 }, { peak:5 }, { feathers:8 }, { ranks:[0,0,0,1,0] }, { companion:'bird' },
+  for (const patch of [{ map:4 }, { peak:5 }, { feathers:8 }, { ranks:[0,0,0,1,0,0] }, { companion:'bird' },
     { peak:6, starlit:true, skyEnding:'信', skies:['信'] }, { skies:['天','天'] }, { skies:['風'] }])
     assert.equal(usable({ ...s, ...patch }), false)
   assert.ok(usable({ ...s, peak:6, starlit:true, skyEnding:'信', skies:['信'], feathers:7, companion:'bird' }))
@@ -327,12 +330,12 @@ test('active arts require training, have distinct effects and recharge in three 
 })
 
 const market = () => ({ ...summit(), peak:6, starlit:true, skyEnding:'路', skies:['路'],
-  map:5, x:830,y:740, ranks:[1,0,2,1,0], companion:'dragon', reserve:'bird' })
+  map:5, x:830,y:740, ranks:[1,0,2,1,0,0], companion:'dragon', reserve:'bird' })
 test('a schema 5 journey keeps all four ranks and opens the city from the observatory',async () => {
   const { loadJourney } = await import('./rules.mjs')
   const now = { ...market(), map:4, reserve:'', note:'雲上來信' }
   const old = { ...now, schema:5, ranks:now.ranks.slice(0,4) }
-  for (const k of ['clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex']) Reflect.deleteProperty(old,k)
+  for (const k of ['mist','tiles','crossing','marshEnd','marshBook','recordTurns','square','awakened','teams','clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex']) Reflect.deleteProperty(old,k)
   assert.deepEqual(loadJourney(old),now)
   assert.equal(quest(now)[0],'dial')
   for (const patch of [{clock:0},{ranks:now.ranks},{map:5},{companion:'qilin'},{face:10}])
@@ -347,9 +350,9 @@ test('the watch crosses midnight and awards only one pearl for all twelve branch
 test('the city gates, training and remembered endings reject invalid saves',()=>{
   const s = market()
   assert.ok(usable(s))
-  for (const patch of [{reserve:'dragon'},{reserve:'wolf'},{reserve:'qilin'},{paths:[1,0,0,0,0]},
+  for (const patch of [{reserve:'dragon'},{reserve:'wolf'},{reserve:'qilin'},{paths:[1,0,0,0,0,0]},
     {hour:12},{studies:4096},{gears:1},{blueprint:true},{map:6},{clock:2},{valve:'水'},
-    {clocks:['晨','晨']},{clocks:['toString']},{coverIndex:5},{cityEnd:'晨'},{companion:'qilin'}])
+    {clocks:['晨','晨']},{clocks:['toString']},{coverIndex:6},{cityEnd:'晨'},{companion:'qilin'}])
     assert.equal(usable({...s,...patch}),false)
   const end = {...s,clock:3,gears:7,map:6,valve:'水',victories:6,best:10,clocks:['傳'],cityEnd:'傳'}
   assert.equal(usable(end),false)
@@ -370,8 +373,8 @@ test('one relay keeps the round, grants energy and swaps the active art and trai
   assert.equal(s.companion,'dragon')
   assert.equal(relay({...duel(s),chi:0}).chi,1)
   assert.equal(relay({...duel(s),hp:0}),null)
-  assert.equal(turn(duel({...s,paths:[0,0,1,0,0]}),21,'月白').damage,39)
-  assert.equal(duel({...s,paths:[0,0,2,0,0]}).guard,6)
+  assert.equal(turn(duel({...s,paths:[0,0,1,0,0,0]}),21,'月白').damage,39)
+  assert.equal(duel({...s,paths:[0,0,2,0,0,0]}).guard,6)
 })
 test('valves alter combat and the fourth bell requires a joint attack or art',()=>{
   const s = {...market(),map:6,clock:2,gears:7,victories:5}
@@ -385,6 +388,75 @@ test('valves alter combat and the fourth bell requires a joint attack or art',()
   assert.ok(turn(heavy,20,'月白').received>0)
   assert.equal(turn(heavy,8,'月白').received,0)
   assert.equal(stance({...heavy,round:5,enemy:100})[1],'逆轉')
-  const q = turn(duel({...s,companion:'qilin',ranks:[0,0,0,1,1]}),15,'月白')
+  const q = turn(duel({...s,companion:'qilin',ranks:[0,0,0,1,1,0]}),15,'月白')
   assert.equal(q.chi,1)
+})
+
+const marsh = () => ({ ...market(),clock:3,gears:7,cityEnd:'晨',clocks:['晨'],best:9,
+  valve:'火',map:7,victories:6,x:830,y:790 })
+test('old city saves keep ranks and talents and cannot smuggle new progress into a migration', async () => {
+  const {loadJourney} = await import('./rules.mjs')
+  const now = {...marsh(),map:6,paths:[0,0,2,0,0,0]}
+  const old = {...now,schema:6,paths:now.paths.slice(0,5),ranks:now.ranks.slice(0,5)}
+  for(const k of ['mist','tiles','crossing','marshEnd','marshBook','recordTurns','square','awakened','teams']) Reflect.deleteProperty(old,k)
+  assert.deepEqual(loadJourney(old),now)
+  for(const patch of [{teams:[]},{square:1},{coverIndex:5},{paths:now.paths},{map:7},{face:11}])
+    assert.equal(loadJourney({...old,...patch}),null)
+})
+test('the court requires two rubbings and the shared crossing requires the third',()=>{
+  const m = marsh()
+  assert.ok(usable(m))
+  assert.equal(quest(m)[0],'sister')
+  for(const patch of [{map:8},{tiles:1},{mist:2,tiles:3},{mist:1,tiles:4},{square:4},
+    {teams:[null,['fox','fox','月白']]},{teams:[null,['tiger','','青竹']]},{awakened:['dragon']}])
+    assert.equal(usable({...m,...patch}),false)
+  const end = {...m,map:8,mist:3,tiles:7,crossing:'舟',recordTurns:12,victories:8,marshBook:['圖'],
+    marshEnd:'圖',companion:'tiger',teams:[['tiger','dragon','金桂'],null]}
+  assert.ok(usable(end))
+  for(const patch of [{tiles:3},{recordTurns:0},{marshBook:['圖','圖']},{crossing:''},{marshEnd:''}])
+    assert.equal(usable({...end,...patch}),false)
+})
+test('all eight lines of the Luo square total fifteen, including reflections', async()=>{
+  const {aligned,luo,lines,lineSum,pearls} = await import('./rules.mjs')
+  assert.equal(lines.length,8)
+  assert.equal(aligned(luo),8)
+  assert.equal(aligned([...luo].reverse()),8)
+  assert.equal(lineSum(luo,[0,4,8]),15)
+  assert.equal(aligned([9,4,2,3,5,7,8,1,6]),5)
+  assert.equal(pearls({...fresh(),square:3}),1)
+})
+test('every formation offers exactly one answer, the mirror pairs sum to ten and moonfall needs a joint strike',async()=>{
+  const {moves} = await import('./rules.mjs')
+  const start=duel({...marsh(),map:8,crossing:'橋'})
+  for(const enemy of [start.total,240]) for(let round=0;round<24;round++){
+    const b={...start,round,enemy,chi:2}
+    const [clue,skill,weak]=stance(b)
+    const options=moves(b).map(m=>m[2])
+    assert.equal(new Set(options).size,6)
+    assert.ok(options.includes(weak))
+    if(round%5===4) assert.equal(weak,8)
+    else {
+      const nums=clue.match(/\d+/g).map(Number)
+      const total=nums.pop()
+      assert.equal(total,skill==='照鏡'?10:15)
+      assert.equal(weak-30+nums.reduce((a,n)=>a+n,0),total)
+    }
+    const wrong=options.slice(0,4).find(id=>id!==weak)
+    assert.equal(turn(b,weak,'金桂').received,0)
+    assert.equal(turn(b,wrong,'金桂').received-turn({...b,crossing:'舟'},wrong,'金桂').received,20)
+    assert.equal(turn(b,weak,'金桂').damage-turn({...b,crossing:'舟'},weak,'金桂').damage,14)
+  }
+})
+test('only the active third-rank finisher awakens, including after a relay',async()=>{
+  const {awaken,relay}=await import('./rules.mjs')
+  const s={...marsh(),reserve:'bird',ranks:[1,0,2,3,0,0]}
+  const b={...duel(s),enemy:1}
+  assert.equal(awaken(s,turn(b,15,s.bond)),false)
+  assert.equal(awaken(s,turn(relay(b),stance(b)[2],s.bond)),false)
+  const final=turn(relay(b),15,s.bond)
+  assert.equal(awaken(s,final),true)
+  assert.equal(awaken(s,final),false)
+  assert.deepEqual(s.awakened,['bird'])
+  assert.equal(turn(relay(duel(s)),15,s.bond).cooldown,2)
+  assert.ok(usable(s))
 })

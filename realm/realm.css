@@ -2391,3 +2391,111 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .eyebrow {gap:3px}
   .artbar button span {display:none}
 }
+
+/* Volume five · the submerged court */
+:root {
+  --marsh:url(art/marsh.webp);
+  --court:url(art/court.webp);
+  --tiger:url(art/tiger.webp);
+}
+#home.fifth {--isle:var(--marsh);--dragon:var(--tiger)}
+.fifth .coverDragon {width:min(50vw,88vh);filter:drop-shadow(0 20px 19px #032b40aa)}
+.eyebrow button b {font-weight:inherit}
+.marsh {background:var(--marsh) center/cover}
+.court {background:var(--court) center/cover}
+.mistChapter {background:linear-gradient(100deg,#032e35fa,#0727364f),var(--marsh) center/cover}
+.actor.a11 {background:var(--tiger) center/contain no-repeat}
+.actor.a12 {background:url(art/sister.webp) center/contain no-repeat}
+.combatScene .ally.a11 {scale:-1 1}
+#pet .a11 {width:133px}
+#world.marsh:before,#world.court:before {
+  position:absolute;inset:0;content:"";pointer-events:none;z-index:-1;
+  background:linear-gradient(#eefeffb3,#bbede999 35%,transparent 75%);
+}
+#world.marsh.mist1:before {opacity:.55}
+#world.marsh:is(.mist2,.mist3):before {opacity:0}
+#world.court:before {background:radial-gradient(ellipse at 50% 24%,#6cdbfc80,transparent 50%)}
+#world.court.ford橋:before {background:radial-gradient(ellipse at 50% 24%,#ffbe6188,transparent 52%)}
+.marsh .poi .a11,.marshDuel .monster {filter:brightness(.58) saturate(1.7) drop-shadow(0 0 10px #8ffdff)}
+.marshDuel {--scene:var(--marsh)}
+.courtDuel {--scene:var(--court)}
+#duel.marshDuel,#duel.courtDuel {background:linear-gradient(#052639c2,#1021372b 39%,#03203ec4 93%),var(--scene) center/cover}
+:is(.marshDuel,.courtDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
+:is(.marshDuel,.courtDuel) .intent b {color:#ffe2a3}
+:is(.marshDuel,.courtDuel) .spell strong {font-variant-numeric:lining-nums}
+.jadeBoard,.jadeSample {
+  display:grid;grid-template-columns:repeat(3,1fr);position:relative;
+  width:min(85%,32vh,290px);margin:16px auto;aspect-ratio:1;
+  background:#05252c;outline:1px solid #e6bc6d85;outline-offset:4px;
+}
+.jadeSample {width:155px}
+.jadeBoard button,.jadeSample b {
+  display:grid;place-items:center;margin:3px;position:relative;
+  background:radial-gradient(ellipse at 32% 17%,#365f62,#113644);
+  font:bold clamp(19px,4vh,32px) var(--serif);border:1px solid #6bb1ab99;
+  color:#fff4cc;border-radius:15%;text-shadow:0 1px 3px #031927;
+}
+.jadeSample b {font-size:21px}
+.jadeBoard svg {position:absolute;inset:0;width:100%;pointer-events:none;stroke:#94ffdc55;stroke-width:6;stroke-linecap:round;fill:none}
+.jadeBoard button:hover,.jadeBoard .suggest {border-color:#ffe0a3;box-shadow:inset 0 0 16px #efb55385}
+.jadeBoard [aria-pressed=true] {background:#ac592f;border-color:#ffda83;transform:scale(1.06);z-index:1}
+.jadeSum {text-align:center;color:#ffdc9b}
+.jadeSum small {display:block;word-spacing:.16em;margin-top:5px}
+.sheet:has(.jadeBoard) .clockBook {justify-content:center;margin-bottom:0}
+@media(max-width:1120px) {
+  .eyebrow button[aria-pressed=false] b {display:none}
+  .eyebrow button {font-size:clamp(13px,3.5vw,16px)}
+}
+@media(max-width:760px), (max-aspect-ratio:4/5) {
+  .fifth article {margin-bottom:1vh}
+  .fifth .coverDragon {top:27svh;width:min(75vw,39svh)}
+  .jadeBoard {width:min(85%,245px)}
+  :is(.courtDuel,.marshDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
+}
+@media(max-height:660px) and (orientation:portrait) {
+  .fifth .coverDragon {top:29svh;width:min(56vw,30svh)}
+}
+@media(max-height:620px) and (orientation:landscape) {
+  .fifth .coverDragon {width:75vh;top:45%}
+  .eyebrow button {font-size:11px}
+}
+@media(max-width:720px) and (orientation:landscape) {
+  header {white-space:nowrap}
+  header nav {gap:1.6vw}
+  header nav button {font-size:clamp(10px,2.1vw,13px);letter-spacing:0}
+  .brand {font-size:16px;letter-spacing:0}
+  .member {gap:2px}
+  .member [data-do=sound] {width:30px;height:32px}
+  .account {max-width:15vw;text-overflow:ellipsis}
+}
+.sealGrid {
+  position:absolute;top:42%;left:48%;translate:-50% -50%;width:min(13vw,20vh);
+  aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+  padding:7px;pointer-events:none;color:#c7f8eb85;background:#042c39dc;
+  border:1px solid #f1c177aa;box-shadow:0 0 42px #22c6d370,inset 0 0 21px #62ffdf33;
+  font:700 min(2vw,3.4vh) var(--serif);
+}
+.sealGrid:before {
+  content:"";position:absolute;inset:-6%;border:1px solid #ffe2a485;
+  outline:1px dashed #bcffff8c;outline-offset:4px;rotate:45deg;
+}
+.sealGrid b {display:grid;place-items:center;background:#0b3946;position:relative;border:1px solid #95efe53d}
+.sealGrid .lit {background:#1a6965;color:#e1fff8;border-color:#93fff0}
+.sealGrid .missing {color:#43200f;background:#ffda91;border-color:#fff4d1;box-shadow:0 0 16px #fed681aa}
+.sealGrid.eclipse {display:grid;grid-template-columns:1fr;place-items:center;color:#ffdfb0;background:#261434dd;border-radius:50%;box-shadow:inset 5px -6px #f48e64,0 0 36px #ff9656}
+@media(prefers-reduced-motion:no-preference) {
+  .sealGrid:before {animation:jadeOrbit 12s infinite linear}
+  @keyframes jadeOrbit {to {rotate:135deg}}
+}
+@media(max-width:760px) and (orientation:portrait) {
+  .sealGrid {top:31%;left:50%;width:19vw;font-size:3.6vw;gap:1px;padding:3px}
+  .sealGrid:before {display:none}
+}
+@media(max-width:760px) and (orientation:landscape) {
+  .sealGrid {left:46%;top:44%;width:19vh;font-size:3.9vh;gap:1px;padding:3px}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:800px) {
+  .sealGrid {left:44%;width:min(16vw,11vh);font-size:min(3.6vw,2.5vh)}
+  :is(.marshDuel,.courtDuel) .fighter {left:2%;width:min(33vw,24vh)}
+  :is(.marshDuel,.courtDuel) .monster {right:1%;width:min(45vw,28vh)}
+}

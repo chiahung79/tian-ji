@@ -24,14 +24,15 @@ export const lightSeal = (step, id) => trials[step]?.[0] === id ? step + 1 : ste
 export const wolfReady = (s) => !!s.ending && s.seals === trials.length
 export const elements = ['木','火','土','金','水']
 export const relation = (n) => (n + (n < 5 ? 1 : 2)) % 5
-export const pets = ['fox', 'wolf', 'dragon', 'bird', 'qilin']
-export const petNames = ['小白', '墨狼', '澄瀾', '霜翎', '晷明']
+export const pets = ['fox', 'wolf', 'dragon', 'bird', 'qilin', 'tiger']
+export const petNames = ['小白', '墨狼', '澄瀾', '霜翎', '晷明', '照影']
 export const arts = [
   ['春歸', '療傷 35，擋下本回合攻擊'],
   ['裂月', '突襲，造成高額傷害'],
   ['回瀾', '補滿靈力，準備合擊'],
   ['星火', '立即破勢，下一擊加倍'],
   ['回晝', '回復 20 氣血與一格靈力'],
+  ['裂空', '突襲，冷卻僅兩回合'],
 ]
 export const hours = [...'子丑寅卯辰巳午未申酉戌亥']
 export const hourAt = (h) => Math.floor(((h + 1) % 24) / 2)
@@ -42,9 +43,18 @@ export const cityEndings = {
   夜:['今夜留燈','你把最後一個時辰藏進魚燈。每逢燈節，阿織點燈，便能和父親再走一次長街。只有一個時辰，她從來都準時回家。'],
   傳:['百家百鐘','匠人們照著夾頁裡的圖紙，各自造了一口小鐘。從此一家報錯，百家應聲。晷明頭一回卸下銅甲，睡過了清晨。'],
 }
-export const availablePet = (s,id) => !![s.fox, wolfReady(s), s.finale, s.skyEnding, s.cityEnd][pets.indexOf(id)]
+export const marshEndings = {
+  橋:['石橋上的名字','你把最後一塊石板鋪回橋心。水慢慢退去，兩岸的人終於能走到彼此身邊。阿荇伸手摸到橋上新刻的兩個字。是她的名字，筆跡和哥哥的一樣。'],
+  舟:['兩個船夫','你把石板推入深水，橋斷了。霧散時，阿荇的哥哥站在船頭，撐篙的手還在發抖。兄妹輪流擺渡，再沒有人為了守橋留在水底。'],
+  圖:['第九個人','你把兩張石拓疊上水面。原來中宮空著，是要留給過橋的人。每個人只守一程。哥哥走出石庭，阿荇一把抱住他。輪到你了。你在圖上寫下沈硯。'],
+}
+export const luo = [4,9,2,3,5,7,8,1,6]
+export const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+export const lineSum = (board,line) => line.reduce((sum,i) => sum + board[i],0)
+export const aligned = board => lines.filter(line => lineSum(board,line) === 15).length
+export const availablePet = (s,id) => !![s.fox, wolfReady(s), s.finale, s.skyEnding, s.cityEnd, s.marshEnd][pets.indexOf(id)]
 export const rankOf = (s) => s.ranks?.[pets.indexOf(s.companion)] ?? 0
-export const pearls = (s) => s.victories + herbsCount(s.gears) + Number(s.blueprint) + Number(s.studies === 4095) + herbsCount(s.shells) + herbsCount(s.feathers) + Number(s.starlit) + Number(s.studyRing === 1023)
+export const pearls = (s) => s.victories + herbsCount(s.tiles) + Number(s.square === 3) + herbsCount(s.gears) + Number(s.blueprint) + Number(s.studies === 4095) + herbsCount(s.shells) + herbsCount(s.feathers) + Number(s.starlit) + Number(s.studyRing === 1023)
   + Number(s.garden === 2) + Number(s.lights === 3) - s.ranks.reduce((a, b) => a + b, 0)
 export function train(s) {
   if (!s.fox || rankOf(s) >= 3 || pearls(s) < 1) return false
@@ -69,7 +79,16 @@ export const badges = (s) => [
   ['開市人', s.clocks.includes('晨'), '讓明天到來'],
   ['守燈人', s.clocks.includes('夜'), '留下一盞魚燈'],
   ['百工師', s.clocks.includes('傳'), '找到子時的圖紙並傳藝'],
+  ['九宮客', s.square === 3, '修復書院三座九宮陣'],
+  ['破繭', !!s.awakened.length, '讓一隻三階靈獸覺醒'],
+  ['架橋人', s.marshBook.includes('橋'), '接起石橋'],
+  ['同舟客', s.marshBook.includes('舟'), '讓兄妹團聚'],
+  ['執圖者', s.marshBook.includes('圖'), '找到守橋的第三條路'],
 ]
+const marshDefaults = () => ({
+  mist:0, tiles:0, crossing:'', marshEnd:'', marshBook:[], recordTurns:0, square:0,
+  awakened:[], teams:[null,null],
+})
 const cityDefaults = () => ({
   clock:0, gears:0, hour:9, blueprint:false, valve:'', studies:0, cityEnd:'', clocks:[], best:0,
   reserve:'', paths:[0,0,0,0,0], coverIndex:0,
@@ -80,11 +99,12 @@ const tideDefaults = () => ({
   tide: 0, finale: '', shells: 0, ranks: [0,0,0], studyRing: 0, honours: [], title: '',
 })
 export const fresh = () => ({
-  schema: 6,
+  schema: 7,
+  ...marshDefaults(),
   ...cityDefaults(),
   ...tideDefaults(),
   ...starDefaults(),
-  ranks: [0,0,0,0,0],
+  ranks: [0,0,0,0,0,0], paths:[0,0,0,0,0,0],
   seals: 0,
   companion: 'fox',
   name: '',
@@ -144,17 +164,24 @@ export function loadJourney(value) {
       Object.keys(extras).some(k => Object.hasOwn(value,k))) return null
     value = { ...value, ...extras, schema:6, ranks:[...value.ranks,0] }
   }
+  if (value?.schema === 6) {
+    const extras = marshDefaults()
+    if (value.map > 6 || value.face === 11 || value.coverIndex > 4 || value.companion === 'tiger' ||
+      ![value.ranks,value.paths].every(a => Array.isArray(a) && a.length === 5) ||
+      Object.keys(extras).some(k => Object.hasOwn(value,k))) return null
+    value = { ...value, ...extras, schema:7, ranks:[...value.ranks,0], paths:[...value.paths,0] }
+  }
   return usable(value) ? value : null
 }
 export function usable(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 6) return false
+  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 7) return false
   const blank = fresh()
   if (
     Object.keys(s).length !== Object.keys(blank).length ||
     !Object.keys(blank).every((k) => Object.hasOwn(s, k) && typeof s[k] === typeof blank[k])
   )
     return false
-  if (s.name.length > 12 || ![0, 4, 5, 6, 7, 8, 9, 10].includes(s.face) || s.revision >= Number.MAX_SAFE_INTEGER)
+  if (s.name.length > 12 || ![0, 4, 5, 6, 7, 8, 9, 10, 11].includes(s.face) || s.revision >= Number.MAX_SAFE_INTEGER)
     return false
   if (!Array.isArray(s.cards) || s.cards.length !== 8 ||
     !s.cards.every((v) => typeof v === 'string' && v.length <= 42 && !/[\r\n]/.test(v))) return false
@@ -163,11 +190,20 @@ export function usable(s) {
   if (s.seals > trials.length || !pets.includes(s.companion) ||
     (s.companion === 'wolf' && !wolfReady(s)) || (s.companion === 'dragon' && !s.finale))
     return false
-  const ints = [s.clock, s.gears, s.hour, s.studies, s.best, s.coverIndex, s.peak, s.feathers, s.tide, s.shells, s.studyRing, s.seals, s.revision, s.herbs, s.garden, s.victories, s.map, s.lights]
+  const ints = [s.mist, s.tiles, s.recordTurns, s.square, s.clock, s.gears, s.hour, s.studies, s.best, s.coverIndex, s.peak, s.feathers, s.tide, s.shells, s.studyRing, s.seals, s.revision, s.herbs, s.garden, s.victories, s.map, s.lights]
   if (
     !ints.every((n) => Number.isSafeInteger(n) && n >= 0) ||
     s.herbs > 7 ||
-    s.map > 6 || s.clock > 3 || s.gears > 7 || s.hour > 11 || s.studies > 4095 || s.coverIndex > 4 ||
+    s.map > 8 || s.mist > 3 || s.tiles > 7 || s.square > 3 ||
+    ((s.map >= 7 || s.mist) && !s.cityEnd) || (s.tiles && !s.mist) ||
+    (s.map === 8 && s.mist < 2) || (s.mist >= 2 && ((s.tiles & 3) !== 3 || s.victories < 7)) ||
+    ((s.crossing || (s.tiles & 4)) && s.mist < 2) || !['','舟','橋'].includes(s.crossing) ||
+    (s.mist === 3 && (!s.crossing || !s.recordTurns || s.victories < 8)) ||
+    !Array.isArray(s.marshBook) || !s.marshBook.every(k => typeof k === 'string' && Object.hasOwn(marshEndings,k)) ||
+    new Set(s.marshBook).size !== s.marshBook.length ||
+    (s.marshEnd && (s.mist !== 3 || !s.marshBook.includes(s.marshEnd))) ||
+    (s.marshEnd === '圖' && s.tiles !== 7) ||
+    s.clock > 3 || s.gears > 7 || s.hour > 11 || s.studies > 4095 || s.coverIndex > 5 ||
     ((s.map >= 5 || s.clock) && !s.skyEnding) || (s.gears && !s.clock) ||
     (s.blueprint && s.gears !== 7) || (s.map === 6 && s.clock < 2) ||
     (s.clock >= 2 && (s.gears !== 7 || s.victories < 5)) ||
@@ -196,6 +232,13 @@ export function usable(s) {
     (s.ranks[0] && !s.fox) || (s.ranks[1] && !wolfReady(s)) || (s.ranks[2] && !s.finale) ||
     ((s.ranks[3] || s.companion === 'bird') && !s.skyEnding) ||
     ((s.ranks[4] || s.companion === 'qilin') && !s.cityEnd) ||
+    ((s.ranks[5] || s.companion === 'tiger') && !s.marshEnd) ||
+    !Array.isArray(s.awakened) || new Set(s.awakened).size !== s.awakened.length ||
+    !s.awakened.every(id => pets.includes(id) && s.ranks[pets.indexOf(id)] === 3) ||
+    !Array.isArray(s.teams) || s.teams.length !== 2 || !s.teams.every(t => t === null ||
+      (Array.isArray(t) && t.length === 3 && t.every(v => typeof v === 'string') && availablePet(s,t[0]) &&
+      (!t[1] || (t[1] !== t[0] && availablePet(s,t[1]) && s.ranks[pets.indexOf(t[1])])) &&
+      ['月白','金桂','青竹'].includes(t[2]))) ||
     !Array.isArray(s.paths) || s.paths.length !== pets.length ||
     !s.paths.every((n,i) => n === 0 || ((n === 1 || n === 2) && s.ranks[i] >= 2)) ||
     (s.reserve && (s.companion === s.reserve || !availablePet(s,s.reserve) || !s.ranks[pets.indexOf(s.reserve)])) ||
@@ -310,6 +353,14 @@ export const terrains = [
     [80,493],[312,416],[610,372],[1080,372],[1420,433],[1590,516],[1480,635],
     [1170,736],[1010,754],[1090,910],[607,910],[667,754],[390,704],[175,615],
   ],
+  [
+    [165,584],[374,468],[732,386],[778,310],[899,310],[949,383],[1280,423],[1490,565],
+    [1320,784],[1055,833],[969,918],[681,918],[552,838],[310,764],
+  ],
+  [
+    [190,532],[440,407],[727,380],[774,321],[905,321],[950,380],[1224,407],[1474,530],
+    [1420,685],[1140,814],[951,913],[713,913],[519,810],[258,694],
+  ],
 ]
 export function inside(map, x, y) {
   const polygon = terrains[map]
@@ -405,7 +456,20 @@ export const firstAltar = (s) => s.ending === '山' ? 'bell' : 'lotus'
 export const shifts = [['wheel','水車'],['loom','織機'],['fish','魚燈鋪']]
 export const shiftHours = [3,6,9]
 export function quest(s) {
-  if (s.cityEnd) return ['free',cityEndings[s.cityEnd][0],'再戰晷明刷新紀錄，或自由探索']
+  if (s.marshEnd) return ['free',marshEndings[s.marshEnd][0],'自由探索，或挑戰照影刷新紀錄']
+  if (s.map === 8) {
+    if (!s.crossing) return ['oar','最後一塊石板','選擇船槳護身或橋釘破陣']
+    if (s.mist < 3) return ['guardian','背負九宮的白虎','挑戰照影，或先拼合石拓']
+    return ['moonGate','第九個人','在月門前決定石橋的去留']
+  }
+  if (s.map === 7) {
+    if (!s.mist) return ['sister','失蹤的守橋人','問問東邊的阿荇']
+    if ((s.tiles & 3) !== 3) return (s.cityEnd === '夜' ? !(s.tiles & 2) : !!(s.tiles & 1))
+      ? ['eastSeal','亭中的石拓','在朱亭重排九宮圖']
+      : ['westSeal','船底的石拓','去西邊渡船修復九宮圖']
+    return ['causeway','水下的路',s.mist === 1 ? '擊退橋上的虎影' : '穿過石橋，進入沉玉庭']
+  }
+  if (s.cityEnd && s.map === 6) return ['greatBell','卷五・霧隱澤','沿百工鐘旁的水道入澤']
   if (s.skyEnding) {
     if (s.map < 5) return [
       ['ferry','重返渡口','乘船回潮音洲'],['exit','重返渡口','返回棲霞村搭船'],
@@ -490,13 +554,31 @@ export const clockSpells = [
   ...[0,3,6,9].map((h,i) => [hours[h], ['夜半','清晨','日中','黃昏'][i],20+i]),
   spells[4],spells[5],
 ]
-export const moves = (b) => b.machine ? clockSpells : b.sea ? tideSpells : spells
+// A line through the centre also gives a pair of opposite numbers summing to ten.
+export function formation(b) {
+  const step = b.round + b.offset
+  const mirror = b.deep && b.enemy * 2 <= b.total && b.round % 2 === 0
+  const line = lines[mirror ? [1,4,6,7][step % 4] : step % 8]
+  const nums = line.map(i => luo[i])
+  const hole = mirror ? (step % 3 ? 2 : 0) : (step + 1) % 3
+  const answer = nums[hole]
+  nums[hole] = '？'
+  const clue = mirror ? nums[0] + ' ＋ ' + nums[2] + ' ＝ 10' : nums.join('＋') + '＝15'
+  return { clue, answer, mirror, line }
+}
+function formationMoves(b) {
+  const {answer} = formation(b)
+  const slot = (b.round * 3 + answer + b.offset) % 4
+  const numbers = Array.from({length:4},(_,i) => 1 + (answer + 8 + (i-slot)*2) % 9)
+  return [...numbers.map(n => [n, '落子',30+n]),spells[4],spells[5]]
+}
+export const moves = (b) => b.marsh ? formationMoves(b) : b.machine ? clockSpells : b.sea ? tideSpells : spells
 const petStats = (s,id) => {
   const index = pets.indexOf(id)
   const rank = s.ranks?.[index] ?? 0
   const path = s.paths?.[index]
   return {
-    companion:id, rank,
+    companion:id, rank, awake:!!s.awakened?.includes(id),
     guard:(s.bond === '青竹' ? 4 : 0) + (id === 'fox' ? rank * 3 : 0) + (path === 2 ? 6 : 0),
     bonus:(path === 1 ? 8 : 0) + (id === 'qilin' ? 3 + rank * 2 : 0),
   }
@@ -509,25 +591,31 @@ export function relay(b) {
 export function duel(s) {
   const sea = s.map === 2
   const peak = s.map >= 3
-  const machine = s.map >= 5
+  const marsh = s.map >= 7, deep = s.map === 8
+  const machine = s.map === 5 || s.map === 6
   const core = s.map === 6
-  const total = machine ? (core ? (s.cityEnd ? 640 : 492) : 246) : peak ? (s.map === 4 ? 420 : 245) + (s.skyEnding ? 80 : 0) : sea ? (s.finale ? 268 : 210) : s.wolf ? 180 : 138
+  const total = marsh ? (deep ? (s.marshEnd ? 810 : 636) : 330) : machine ? (core ? (s.cityEnd ? 640 : 492) : 246) : peak ? (s.map === 4 ? 420 : 245) + (s.skyEnding ? 80 : 0) : sea ? (s.finale ? 268 : 210) : s.wolf ? 180 : 138
   return {
     ...petStats(s,s.companion),
     reserve:s.reserve ? petStats(s,s.reserve) : null,
-    machine, core, valve:core ? s.valve : '', sea, peak, cooldown: 0, stagger: 0,
-    enemyName: machine ? (core ? '晷明' : '銅衛') : peak ? (s.map === 4 ? '霜翎' : '霜狼') : sea ? '五行鎖' : s.wolf ? '墨狼殘影' : '墨狼',
+    marsh, deep, crossing:deep ? s.crossing : '', machine, core, valve:core ? s.valve : '', sea, peak, cooldown: 0, stagger: 0,
+    enemyName: marsh ? (deep ? '照影' : '橋上虎影') : machine ? (core ? '晷明' : '銅衛') : peak ? (s.map === 4 ? '霜翎' : '霜狼') : sea ? '五行鎖' : s.wolf ? '墨狼殘影' : '墨狼',
     hp: 100,
     enemy: total,
     total,
     round: 0,
     chi: Math.min(2, Number(s.lights === 3) + Number(s.lessons?.length === 3) +
-      Number(sea && s.studyRing === 1023) + Number(s.companion === 'dragon')),
+      Number(marsh && s.square === 3) + Number(sea && s.studyRing === 1023) + Number(s.companion === 'dragon')),
     meds: medicine(s),
-    offset: machine ? ({ 路:1,天:0,信:3 }[s.skyEnding]) : peak ? Number(s.finale === '燈') : sea ? ({ 村: 4, 山: 1, 鈴: 3 }[s.ending] ?? 0) : s.wolf ? 1 : 0,
+    offset: marsh ? ({晨:0,夜:3,傳:6}[s.cityEnd]) : machine ? ({ 路:1,天:0,信:3 }[s.skyEnding]) : peak ? Number(s.finale === '燈') : sea ? ({ 村: 4, 山: 1, 鈴: 3 }[s.ending] ?? 0) : s.wolf ? 1 : 0,
   }
 }
 export function stance(b) {
+  if (b.marsh) {
+    const {clue,answer,mirror} = formation(b)
+    if (b.deep && b.round % 5 === 4) return ['九宮盡暗','吞月',8,78]
+    return [clue,mirror ? '照鏡' : '缺陣',30+answer,mirror ? 55 : b.deep ? 44 : 32]
+  }
   if (b.machine) {
     const reverse = b.core && b.enemy * 2 <= b.total
     const i = (b.offset + b.round * (reverse ? 3 : 1)) % 4
@@ -545,6 +633,11 @@ export function stance(b) {
   return [elements[i] + '鎖', ['纏枝','燎原','山崩','刃雨','怒潮'][i], i, b.enemy * 2 > b.total ? 26 : 39]
 }
 export const tideWeak = (b) => (stance(b)[2] + 3) % 5
+export function awaken(s,b) {
+  if (b.enemy || !b.hp || b.rank !== 3 || !b.finishedWithArt || s.awakened.includes(b.companion)) return false
+  s.awakened.push(b.companion)
+  return true
+}
 export function turn(b, move, bond) {
   const art = move === 15
   if (
@@ -563,13 +656,15 @@ export function turn(b, move, bond) {
   const counter = b.companion === 'wolf' ? 37 + b.rank * 3 : 31
   const surge = b.companion === 'dragon' ? b.rank * 8 : 0
   const open = b.stagger === 2
-  const power = { fox: 12, wolf: 52, dragon: 24, bird: 24, qilin: 34 }[b.companion] + b.rank * 6
+  const power = { fox: 12, wolf: 52, dragon: 24, bird: 24, qilin: 34, tiger: 45 }[b.companion] + b.rank * 6
   const strike = b.companion === 'bird' ? 24 + b.rank * 6 : 15
   const base = art ? power : joint ? (bond === '金桂' ? 52 : 44) + surge : matched ? counter : normal ? strike : heal ? 0 : 7
-  const damage = (base + (heal ? 0 : b.bonus + (b.valve === '火' ? 12 : 0))) * (open ? 2 : 1)
+  const fang = b.companion === 'tiger' && matched && !joint ? 5 + b.rank * 3 : 0
+  const damage = (base + (heal ? 0 : b.bonus + fang + (b.valve === '火' ? 12 : 0) +
+    (b.crossing === '橋' && matched ? 14 : 0))) * (open ? 2 : 1)
   const stagger = art && b.companion === 'bird' ? 2 : open ? 0 : b.stagger + Number(b.peak && matched)
   const enemy = Math.max(0, b.enemy - damage)
-  const received = !enemy || matched || joint || art || open ? 0 : Math.max(0, force - b.guard - (b.valve === '水' ? 16 : 0) - (normal ? 9 : 0))
+  const received = !enemy || matched || joint || art || open ? 0 : Math.max(0, force - b.guard - (b.crossing === '舟' ? 20 : 0) - (b.valve === '水' ? 16 : 0) - (normal ? 9 : 0))
   const gain = art && b.companion === 'qilin' ? Math.min(100 - b.hp, 20) : art && b.companion === 'fox' ? Math.min(100 - b.hp, 35) : heal ? Math.min(100 - b.hp, 55) : joint && bond === '月白' ? Math.min(100 - b.hp, 25) : 0
   const hp = Math.max(0, b.hp + gain - received)
   const msg =
@@ -581,9 +676,9 @@ export function turn(b, move, bond) {
     ...b,
     hp,
     enemy,
-    round: b.round + 1,
+    round: b.round + 1, finishedWithArt:art && !enemy,
     stagger,
-    cooldown: art ? 3 : Math.max(0,b.cooldown - 1),
+    cooldown: art ? 3 - Number(b.companion === 'tiger') - Number(b.awake) : Math.max(0,b.cooldown - 1),
     chi: art && b.companion === 'dragon' ? 2 : joint ? 0 : Math.min(2, b.chi + Number(normal || matched || (art && b.companion === 'qilin'))),
     meds: b.meds - Number(heal),
     msg,
