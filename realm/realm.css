@@ -2299,3 +2299,95 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .feedback button {flex:none}
   .spell {gap:3px;font-size:11px;padding:5px 1px}
 }
+
+/* Volume four · artisans and the water clock */
+:root {
+  --city:url(art/city.webp);
+  --forge:url(art/forge.webp);
+  --qilin:url(art/qilin.webp);
+}
+#home.fourth {--isle:var(--city);--dragon:var(--qilin)}
+.fourth .coverDragon {filter:drop-shadow(0 10px 20px #301009aa)}
+.eyebrow {gap:.55em}
+.eyebrow i {display:none}
+#coverLinks:not(:empty) {display:flex;gap:1.5em;margin-top:2.2vh;font-size:14px;color:#ffe4ad}
+#coverLinks button {padding:7px 0;border-bottom:1px solid #dfb05e70}
+#coverLinks button:hover {border-color:currentColor}
+.city {background:var(--city) center/cover}
+.forge {background:var(--forge) center/cover}
+.cityChapter {background:linear-gradient(100deg,#2c1612fa,#321f19a1),var(--city) center/cover}
+.actor.a10 {background:var(--qilin) center/contain no-repeat}
+.combatScene .ally.a10 {scale:-1 1}
+#pet .a10 {width:122px}
+.poi[data-do="to.keeperTime"] {--size:185px}
+.city .poi[data-do="to.tower"] .a10,.cityDuel .monster {filter:sepia(.8) contrast(1.2) drop-shadow(0 6px 6px #40261077)}
+#duel.cityDuel,#duel.forgeDuel {background:linear-gradient(#151422c9, #10213733 43%, #0a1b24c7 90%),var(--scene) center/cover}
+.cityDuel {--scene:var(--city)}
+.forgeDuel {--scene:var(--forge)}
+#world.city:before,#world.forge:before {position:absolute;inset:0;content:"";pointer-events:none;z-index:-1}
+#world.city:is(.watch0,.watch1,.watch2,.watch10,.watch11):before {
+  background:radial-gradient(circle at 15% 29%,#ffae3822,#14195c9e 23%,#061644cc 65%,#00143dc9);
+  mix-blend-mode:multiply;
+}
+#world.city:is(.watch3,.watch4):before {background:linear-gradient(#6688e699,#e7fbff70);mix-blend-mode:color}
+#world.city:is(.watch5,.watch6,.watch7):before {background:linear-gradient(100deg,#fff2b84f,#b9ffff45);mix-blend-mode:screen}
+#world.forge.valve火:before {background:radial-gradient(circle at 14% 40%,#ff7a25a1,transparent 60%)}
+#world.forge.valve水:before {background:radial-gradient(circle at 85% 40%,#37deff96,transparent 60%)}
+.artbar .relay {background:#87452b}
+.hourWheel {
+  aspect-ratio:1;width:min(100%,360px);margin:18px auto;position:relative;
+  display:grid;place-items:center;isolation:isolate;
+  background:radial-gradient(circle,#05222ac9 21%,#041c2199 43%,#071c23f2 44%),var(--city) center/cover;
+  border:2px solid #ca9953;border-radius:50%;box-shadow:0 0 0 4px #c69f5b36,inset 0 0 0 6px #cb934b21;
+}
+.hourWheel:before,.hourWheel:after {
+  position:absolute;inset:19%;border:1px solid #fed69e99;content:"";border-radius:50%;
+  background:repeating-conic-gradient(#ecc881aa 0deg 1deg,transparent 1deg 15deg);
+  mask:radial-gradient(closest-side,transparent 89%,#000 90%);z-index:-1;
+}
+.hourWheel:after {inset:29%;border-radius:6px;transform:rotate(45deg);mask:none;background:#0d303bd9}
+.hourWheel strong {font-family:var(--serif);font-size:clamp(24px,7vw,38px);color:var(--gold)}
+.hourWheel button {
+  position:absolute;transform:translate(-50%,-50%);color:#ffeac4;width:16%;aspect-ratio:1;
+  font:bold clamp(16px,5vw,22px) var(--serif);border-radius:50%;
+}
+.hourWheel button:hover,.hourWheel button.lit {background:#914129;box-shadow:inset 0 0 0 1px #ffdc93}
+.hourWheel small {display:block;font:11px sans-serif;color:#fff1d7}
+#clockHint {color:var(--gold);font-size:14px;text-align:center}
+.talents,.coverPrefs,.courseList,.clockBook {display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 19px}
+.talents .line,.coverPrefs .line,.clockBook .line {font-size:14px;padding:8px 10px}
+.talents [aria-pressed=true],.coverPrefs [aria-pressed=true] {background:#713522;border-color:var(--gold)}
+.sheet:has(.courseList) .vista {height:clamp(80px,15vh,138px);aspect-ratio:auto;background-position:center 38%}
+.courseList button {flex:1;position:relative;min-width:54px;background:#113941;padding:10px 4px}
+.courseList small {display:block;margin:5px 0;color:var(--gold)}
+.courseList i {position:absolute;height:3px;background:var(--gold);bottom:0;left:0}
+@media(max-width:960px) {
+  .eyebrow button {letter-spacing:0;font-size:clamp(11px,3.25vw,14px)}
+  .eyebrow {gap:1vw}
+  .eyebrow span {display:none}
+  .eyebrow button+span+button {margin-left:.45em}
+  .artbar:has(.relay) button span {display:none}
+}
+@media(max-width:760px), (max-aspect-ratio:4/5) {
+  #coverLinks:not(:empty) {font-size:12px;gap:1.35em;margin-top:1vh}
+  .fourth article {margin-bottom:1vh}
+  .fourth .coverDragon {top:28svh;width:min(60vw,29svh)}
+  @media(max-height:660px) {
+    .fourth .coverDragon {top:30svh;width:min(52vw,25svh)}
+  }
+}
+@media(max-height:680px) {
+  #coverLinks:not(:empty) {display:none}
+}
+@media(max-width:380px) {
+  .eyebrow {gap:.55vw}
+  .eyebrow button+span+button {margin-left:.18em}
+  .artbar button span {display:none}
+  .hourWheel small {font-size:10px}
+}
+@media(max-height:620px) and (orientation:landscape) {
+  .fourth .coverDragon {width:62vh;top:46%}
+  .eyebrow button {font-size:11px}
+  .eyebrow {gap:3px}
+  .artbar button span {display:none}
+}

@@ -1,6 +1,7 @@
 import {
   gua,
-  arts, pets, petNames, rankOf, pearls, train, elements, relation, badges, tideSpells, tideWeak,
+  arts, pets, petNames, rankOf, pearls, train, elements, relation, badges, tideWeak,
+  hours, hourAt, hoursScore, shifts, shiftHours, starTitles, cityEndings, availablePet, moves, relay,
   trials,
   lightSeal,
   wolfReady,
@@ -17,7 +18,6 @@ import {
   quest,
   duel,
   stance,
-  spells,
   turn,
 } from './rules.mjs'
 const $ = (s) => document.querySelector(s)
@@ -50,9 +50,9 @@ const key = 'tianji.zhaoye.1',
   modal = $('#modal'),
   world = $('#world'),
   field = $('#field')
-const terrainsCSS = ['village', 'grove', 'isle', 'snow', 'sky']
-const places = ['棲霞村', '迴音林', '潮音洲', '星落關', '觀星臺']
-const sprites = [4,7,8,9]
+const terrainsCSS = ['village', 'grove', 'isle', 'snow', 'sky', 'city', 'forge']
+const places = ['棲霞村', '迴音林', '潮音洲', '星落關', '觀星臺', '百工城', '藏鐘室']
+const sprites = [4,7,8,9,10]
 const petId = () => sprites[pets.indexOf(s.companion)]
 const allyName = () => petNames[pets.indexOf(s.companion)]
 let official = null
@@ -238,26 +238,30 @@ function help() {
   <dt>破印</dt><dd>從下往上看三條爻。點一下，就能把實線與斷線互換。想先練習，可去觀命閣。</dd>
   <dt>渡海</dt><dd>卷一敲鐘後，前往村東南搭船。卷二的蓮池與金鈴亭用到五行，書院可以先練習。</dd>
   <dt>靈獸</dt><dd>從隊伍進入靈獸閣，用潮珠培育同行夥伴。每場戰鬥勝利可獲得一顆潮珠。</dd>
-  <dt>戰鬥</dt><dd>觀察墨狼的架勢，或用相剋招式擊破五行鎖。普攻與破招能積蓄靈力，滿兩格可合擊。按 1 至 6 出招，靈獸升至一階後可用 7 施展契技，需等三回合。雪山戰中破招兩次，下一回合免傷且傷害加倍。撤離後可以重新挑戰。</dd></dl>${actions([play ? 'close' : 'start', play ? '回到旅途' : '進入遊戲'])}`,
+  <dt>戰鬥</dt><dd>觀察墨狼的架勢，或用相剋招式擊破五行鎖。普攻與破招能積蓄靈力，滿兩格可合擊。按 1 至 6 出招，靈獸升至一階後可用 7 施展契技，需等三回合。雪山戰中破招兩次，下一回合免傷且傷害加倍。後援可用 8 切換。卷四對準時辰破招，每第四回合晷明會敲碎鐘，以合擊或契技攔下。撤離後可以重新挑戰。</dd></dl>${actions([play ? 'close' : 'start', play ? '回到旅途' : '進入遊戲'])}`,
   )
 }
-const covers = ['#village','#tide','#stars']
+const covers = ['#village','#tide','#stars','#clock']
 function cover(volume) {
-  const second = volume === 1, third = volume === 2
-  const demo = third ? !s.finale : second && !s.ending
-  $('#home').classList.toggle('second', second || third)
+  const second = volume === 1, third = volume === 2, fourth = volume === 3
+  const demo = ![true,s.ending,s.finale,s.skyEnding][volume]
+  $('#home').classList.toggle('second', volume > 0)
+  $('#home').classList.toggle('fourth', fourth)
   $('#home').classList.toggle('third', third)
   for (const [i, el] of [...document.querySelectorAll('.eyebrow button')].entries())
     el.setAttribute('aria-pressed', String(i === volume))
-  $('h1 span').textContent = ['卷一','卷二','卷三'][volume]
+  $('h1 span').textContent = ['卷一','卷二','卷三','卷四'][volume]
   $('h1').setAttribute('aria-label', '照夜行，' + $('h1 span').textContent)
-  $('article p').innerHTML = third
+  $('article p').innerHTML = fourth
+    ? '百工城的燈節，已經過了三百次。<br>轉動十二時辰，找回被困住的明天。'
+    : third
     ? '大雪封關，星光一夜之間落盡。<br>循信羽登上觀星臺，替雪鳳找回北方。'
     : second
     ? '空船逆流而上，載來一封百年前的信。<br>渡海赴潮音洲，解開青龍的五行鎖。'
     : '村裡的鐘，昨夜被一頭狼偷走了聲音。<br>帶上三爻鏡，和白狐一起追進山林。'
-  $('#start').dataset.do = demo ? (third ? 'previewStars' : 'preview') : 'start'
-  $('#start').innerHTML = (demo ? (third ? '試玩卷三' : '試玩卷二') : s.started ? '繼續旅途' : '啟程入谷') + icon('arrow')
+  $('#start').dataset.do = demo ? ['','preview','previewStars','previewCity'][volume] : 'start'
+  $('#start').innerHTML = (demo ? '試玩' + $('h1 span').textContent : s.started ? '繼續旅途' : '啟程入谷') + icon('arrow')
+  $('#coverLinks').innerHTML = fourth ? btn('hours','十二時辰　↗') + btn('atlas.5','城中導覽　↗') + btn('spirits','靈獸圖錄　↗') : ''
 }
 function previewTide() {
   show('preview', '借一段旅途', `<div class="vista isle"></div>
@@ -270,6 +274,12 @@ function previewStars() {
     <p>一封信凍在你的船槳上。青禾說，星落關的客棧昨夜住進了七個人，今早卻只剩七雙鞋。</p>
     <small>選擇卷二的結局，帶澄瀾上山。試玩不存檔，回首頁即結束。</small>
     ${actions(['borrow.燈','我點亮了渡燈'],['borrow.潮','我把信交給海潮'])}`,'照夜行　／　卷三試玩')
+}
+function previewCity() {
+  show('previewCity','百工城的第三百夜',`<div class="vista city"></div>
+    <p>你從山上帶回來的東西，決定了機關獸第一招落在哪個時辰。選一個卷三結局，和霜翎、澄瀾組隊入城。</p>
+    <small>這段試玩不會寫入正篇。回首頁或重整後，試玩進度會消失。</small>
+    ${actions(['visit.路','提著山燈'],['visit.天','循星而來'],['visit.信','帶著旅人的圖'])}`,'照夜行　／　卷四試玩')
 }
 function home() {
   clearTimeout(timer)
@@ -286,7 +296,7 @@ function home() {
     $('#guest').hidden = true
   }
   const volume = covers.indexOf(location.hash)
-  cover(volume >= 0 ? volume : s.finale ? 2 : Number(!!s.ending))
+  cover(volume >= 0 ? volume : s.coverIndex ? s.coverIndex-1 : s.skyEnding ? 3 : s.finale ? 2 : Number(!!s.ending))
   $('.account').lastChild.textContent = s.name || '會員中心'
   const audio = $('.member [data-do="sound"]')
   audio.innerHTML = icon(s.sound ? 'music' : 'muted')
@@ -312,7 +322,7 @@ function switchMap(map) {
   stop()
   s.chase = false
   const [x,y] = map === 0 && s.map === 2 ? [1100,570] : map === 3 && s.map === 4 ? [835,365]
-    : [[807,331], [807,735], [830,744], [820,766], [830,774]][map]
+    : [[807,331], [807,735], [830,744], [820,766], [830,774], [830,740], [835,809]][map]
   s.map = map
   s.x = x
   s.y = y
@@ -322,10 +332,33 @@ function switchMap(map) {
   camera()
   if (!reduced.matches) world.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 580 })
   sound('wind')
-  toast(['歸途　·　棲霞村','夜巡　·　迴音林','卷二　·　潮音洲','卷三　·　星落關','雲端　·　觀星臺'][map])
+  toast(['歸途　·　棲霞村','夜巡　·　迴音林','卷二　·　潮音洲','卷三　·　星落關','雲端　·　觀星臺','卷四　·　百工城','機關　·　藏鐘室'][map])
 }
 function locations() {
   const obj = (id, label, x, y, px, py, actor = -1, kind = '') => ({ id, label, x, y, px, py, actor, kind })
+  if (s.map === 5) {
+    const sites = [
+      obj('weaver','阿織',1306,628,1180,604,6),
+      obj('sundial','轉動日晷',840,495,760,554),
+      obj('tower',s.clock >= 2 ? '下樓・藏鐘室' : '銅衛',842,345,840,409,s.clock >= 2 ? -1 : 10),
+      obj('exit','返回觀星臺',840,886,840,826),
+    ]
+    const active = shiftHours.indexOf(s.hour)
+    if (s.clock && active >= 0) {
+      const [id,name] = shifts[active]
+      sites.push(obj(id,name,...[[1350,360,1110,475],[1498,493,1190,530],[253,390,520,532]][active],
+        -1,s.gears & (1 << active) ? 'lit' : ''))
+    }
+    if (!s.hour && s.gears === 7) sites.push(obj('chest',s.blueprint ? '舊匣・已開' : '子時木匣',250,624,432,690))
+    return sites
+  }
+  if (s.map === 6) return [
+    obj('keeperTime',s.clock === 3 ? '晷明・試劍' : '晷明',840,538,727,500,10),
+    obj('greatBell','百工鐘',838,263,838,407),
+    obj('kiln',s.valve === '火' ? '爐火・已開' : '爐火',230,370,364,480),
+    obj('sluice',s.valve === '水' ? '引水・已開' : '引水',1450,380,1264,470),
+    obj('exit','返回百工城',837,898,837,850),
+  ]
   if (s.map >= 3) {
     const sites = s.map === 3 ? [
       obj('inn','晏師父',310,461,430,486,5),
@@ -400,12 +433,14 @@ function refresh() {
     terrain +
     ((s.ending === '鈴' && s.map < 2) || (s.ending === '村' && !s.map) ? ' dawn' : '') +
     (s.ending === '山' && s.map === 1 ? ' dawn' : '') +
+    (s.map === 5 ? ' watch' + s.hour : '') +
+    (s.map === 6 ? ' valve' + s.valve : '') +
     (s.map === 4 && s.skyEnding ? ' star' + s.skyEnding : '') +
     (s.map === 2 && s.finale ? (s.finale === '燈' ? ' lanterns' : ' moonlit') : '')
   $('#pet').hidden = !s.fox
   $('#pet i').className = 'actor a' + petId()
   $('#pet').className = 'entity pet' + ['月白', '金桂', '青竹'].indexOf(s.bond)
-  $('#place').textContent = places[s.map]
+  $('#place').textContent = places[s.map] + (s.map === 5 ? '・' + hours[s.hour] : '')
   $('#task').innerHTML = `${icon('pin')}<span><b>${name}</b><small>${hint}</small></span>${icon('arrow')}`
   $('#side').hidden = !s.garden || s.garden === 2
   $('#side').textContent =
@@ -605,6 +640,7 @@ function learn(i) {
 }
 function interact(id) {
   stop()
+  if (s.map >= 5) return clockInteraction(id)
   if (s.map >= 3) return summitInteraction(id)
   if (s.map === 2) return islandInteraction(id)
   if (id === 'ferry') return talk(6, '遲了百年的信',
@@ -970,7 +1006,8 @@ function starEpilogue() {
     天:'霜翎收起翅膀。七人一同等到天亮，辨清北方才下山。許多年後，青禾在船上認出了那七點光。',
     信:'每人只記得一小段路。一人畫水聲，一人畫紅繩，最後一人把圖貼在客棧門上。天上的星沒少，地上的人也都回來了。',
   }
-  talk(9,'卷三・' + quest(s)[1],story[s.skyEnding] + '　霜翎已結契。', ['spirits','邀霜翎同行'],['journal','翻開遊記'],['close','留在臺上'])
+  talk(9,'卷三・' + starTitles[s.skyEnding],story[s.skyEnding] + '　霜翎已結契。' + {路:'燈下多了一尾紙魚。',天:'有一顆星，落在一尾紙魚上。',信:'旅人把圖摺成一尾紙魚。'}[s.skyEnding] +
+    '魚尾寫著「請把明天還給我們」。', ['enterCity','跟著魚燈去百工城'],['spirits','邀霜翎同行'],['journal','翻開遊記'],['close','留在臺上'])
 }
 
 // Schematic diagrams. The second view zooms out to show five pointer spacings.
@@ -1016,6 +1053,115 @@ function pickStar(i) {
     ${actions(atDial ? ['track','走向霜翎'] : ['academy','回書院'], ['chart','再練一次'],['close','收起星圖'])}`, '傳承書院　／　辨北人')
 }
 
+const padHour = (h) => String((h + 24) % 24).padStart(2,'0')
+const range = (i) => padHour(2*i-1) + '–' + padHour(2*i+1)
+const moments = [23,2,3,6,8,10,11,14,16,17,20,22]
+let hourQuestion = 0
+function timeWheel(inCity = false, review = false) {
+  const quiz = !inCity && !review
+  if (quiz && s.studies !== 4095)
+    hourQuestion = [6,0,9,3,11,5,1,8,10,4,7,2].find(i => !(s.studies & (1 << i)))
+  const hour = moments[hourQuestion]
+  const prompt = inCity ? '城裡現在是' + hours[s.hour] + '時。輕觸地支轉動日晷。'
+    : review ? '一日十二辰，每一辰約等於現今兩小時。點任一地支查看時段。'
+      : '漏壺記下了 ' + padHour(hour) + ':30。這是哪個時辰？'
+  const center = inCity ? hours[s.hour] + '時' : review ? '地支' : padHour(hour) + ':30'
+  const list = shifts.map(([,label],i) => (s.gears & (1 << i) ? '✓ ' : '') +
+    ['06:00','12:00','18:00'][i] + ' ' + label).join('　')
+  show(inCity ? 'sundial' : 'hours',inCity ? '百工日晷' : '十二時辰',`<p>${prompt}</p>
+    <div class="hourWheel"><strong>${center}</strong>
+    ${hours.map((name,i) => {
+      const angle = i*Math.PI/6
+      return btn((inCity ? 'wind.' : review ? 'studyTime.' : 'guessTime.') + i,
+        name + (quiz ? '' : '<small>' + range(i) + '</small>'),
+        (inCity ? s.hour === i : !review && (s.studies & (1 << i))) ? 'lit' : '',
+        'style="left:'+(50+42*Math.sin(angle))+'%;top:'+(50-42*Math.cos(angle))+'%"')
+    }).join('')}</div>
+    <p role="status" id="clockHint">${inCity ? list + (s.gears === 7 ? '　23:30 找木匣' : '') :
+      review ? '子時從前一晚 23 時起，到隔日 1 時前。時段以起點計入。' :
+        '已識 ' + hoursScore(s) + ' / 12　·　集齊十二辰可得一顆潮珠。'}</p>
+    ${actions(review ? ['hours','開始練習'] : ['timeTable','查看對照'],play && s.map === 5 && s.clock && !inCity ? ['sundial','返回日晷'] : ['close','收起'])}`,
+    inCity ? '百工城　／　回聲 ' + herbsCount(s.gears) + ' / 3' : '傳承書院　／　地支紀時')
+}
+function guessTime(i) {
+  if (panel !== 'hours') return
+  if (hourAt(moments[hourQuestion]) !== i) {
+    $('#clockHint').textContent = hours[i] + '時是 ' + range(i) + ' 時。從子時起，每兩小時往前一格。再試一次。'
+    return
+  }
+  const first = s.studies !== 4095
+  s.studies |= 1 << i
+  storeGame()
+  sound('bell')
+  hourQuestion = (i+5)%12
+  const done = s.studies === 4095
+  show('learnedTime',hours[i] + '時・' + range(i) + ' 時',`<p>${['夜半','雞鳴前的深夜','天色將明','晨光初現','早晨','近午','正午前後','午後','日漸西斜','黃昏','入夜','深夜'][i]}。${i === 0 ? '23:30 和 00:30 都是子時。' : '上一個時辰是' + hours[i-1] + '時，接下來是' + hours[(i+1)%12] + '時。'}</p>
+    <p>已識 ${hoursScore(s)} / 12　${first && done ? '知時客印記・潮珠 ＋1' : ''}</p>
+    ${actions(['hours',done ? '再練一題' : '下一題'],['timeTable','對照時盤'],['close','收起'])}`,'傳承書院　／　答對了')
+}
+const echoes = [
+  '水車撈起一枚齒輪。木頭裡傳來一個男人的笑聲。「阿織，手別伸進去。等妳長高，爹就教妳修鐘。」',
+  '梭子每來回一次，布上就多一道刻痕。第三百道下面，她織進一句話。「我比爹高了，他卻不在了。」',
+  '紙魚一開口，說的卻是阿織的聲音。「晷明，求你把這一晚留下。我還沒學會怎麼跟他道別。」',
+]
+function clockInteraction(id) {
+  if (id === 'exit') return switchMap(s.map-1)
+  if (id === 'weaver') return talk(6,'阿織・第三百夜',!s.clock ?
+    '昨晚爹說要去鐘樓修最後一根軸。今早我一開門，還是昨晚。三百次了，只有你是第一次來。這枚發條給你。先去西邊查魚燈，再到廣場轉日晷。' :
+    s.gears === 7 ? '原來是我請晷明停下來的。爹的木匣只在子時出現，藏在魚燈鋪南邊。你願意幫我打開嗎？' :
+    '清晨六點水車轉，中午十二點織布，傍晚六點掛魚燈。日晷會把你送回那一刻。',
+    !s.clock ? ['startClock','接下發條'] : ['sundial','轉動日晷'],['close','留在街上'])
+  if (!s.clock) return talk(6,'燈下有人','織坊前的姑娘一直在數日子。',['track','找她問問'])
+  if (id === 'sundial') return timeWheel(true)
+  const index = shifts.findIndex(([key]) => key === id)
+  if (index >= 0 && shiftHours[index] === s.hour) {
+    const first = !(s.gears & (1 << index))
+    if (first) {
+      s.gears |= 1 << index
+      storeGame()
+      refresh()
+      sound('bell')
+    }
+    return talk(index === 0 ? 5 : 6,hours[s.hour] + '時・' + shifts[index][1],echoes[index] +
+      (first ? '　潮珠 ＋1。' : '') + (s.gears === 7 ? '　齒輪合攏，露出一句小字「子時，鋪南開匣」。' : ''),
+      s.gears === 7 ? ['to.tower','去鐘樓'] : ['sundial','轉動日晷'],
+      ...(s.gears === 7 ? [['sundial','尋找木匣']] : []),['close','留在此時'])
+  }
+  if (id === 'chest' && !s.hour && s.gears === 7) {
+    const first = !s.blueprint
+    s.blueprint = true
+    storeGame()
+    refresh()
+    return talk(5,'子時・百家鐘譜','木匣裡有一百張小鐘的圖樣，背面寫著「阿織，爹不在時，找街坊一起修。誰也不必獨自看守整座城。」' +
+      (first ? '　潮珠 ＋1。已取得鐘譜。' : ''),['to.tower','前往鐘樓'],['close','收好圖紙'])
+  }
+  if (id === 'tower') {
+    if (s.gears !== 7) return talk(10,'不動的銅衛','還差 ' + (3-herbsCount(s.gears)) + ' 段回聲，銅衛不肯讓路。',['sundial','查看日晷'])
+    return talk(10,'鐘樓・銅衛',s.clock >= 2 ? '石階下傳來機輪咬合的聲音。' :
+      '報時正確，才能拆開這身銅甲。看清鐘面上的時間，選對子、卯、午、酉。破勢後可以合擊。',
+      ...(s.clock >= 2 ? [['descend','下到藏鐘室']] : []),['fight',s.clock >= 2 ? '再戰銅衛' : '迎戰銅衛'],['timeTable','看時辰表'],['close','先整備'])
+  }
+  if (id === 'kiln' || id === 'sluice') return talk(10,'水火機關','只能開啟一側。爐火讓每次攻擊多造成 12 點傷害，引水能讓每次受傷減少 16 點。戰前可重新選擇。' +
+    (s.valve ? '　目前已開啟' + s.valve + '。' : ''),['valve.火','添爐火'],['valve.水','引流水'],['close','稍後再說'])
+  if (id === 'keeperTime' && s.valve) return talk(10,'守鐘麒麟・晷明', (s.clock === 2 ?
+    '阿織要我留一夜。可我一生只聽過一個命令，沒有人教我，什麼時候可以停。' :
+    '再和我對一回鐘吧。最佳紀錄是 ' + s.best + ' 回合。') +
+    '　每第四回合「碎鐘」無法靠對時打斷，留好合擊或契技。' + (s.valve === '火' ? '爐火已燃。' : '水輪已轉。'),
+    ['fight','挑戰晷明'],['spirits','編排後援'],['close','先等等'])
+  if (id === 'greatBell' && s.clock === 3) {
+    if (s.cityEnd) return cityFinale(s.cityEnd)
+    return talk(6,'明日的鐘聲','「要是明天來了，我會不會忘記他的聲音？」阿織摸著鐘上的指印。晷明把最後一根發條放進她手心。' +
+      (s.blueprint ? '你把一百張圖紙攤在她面前。' : '西邊魚燈鋪南側，子時還有一只木匣。'),
+      ['cityEnd.晨','敲響明晨的鐘'],['cityEnd.夜','留一盞魚燈'],...(s.blueprint ? [['cityEnd.傳','把鐘譜交給百家']] : []),['close','再考慮'])
+  }
+  talk(10,'鐘聲未歇',quest(s)[2] + '。',['track','循聲前往'],['close','稍候'])
+}
+function cityFinale(choice, replay = false) {
+  const [name,body] = cityEndings[choice]
+  talk(10,'卷四・' + name,body + (replay ? '' : '　晷明已結契，可以邀牠同行。'),
+    ...(replay ? [['record','回紀行簿']] : [['spirits','邀晷明同行'],['journal','翻開遊記'],['close','自由探索']]))
+}
+
 function epilogue() {
   const lamp = s.finale === '燈'
   talk(8, lamp ? '卷二・長明之渡' : '卷二・潮來有信', (lamp ?
@@ -1028,10 +1174,10 @@ function atlas(i = s.map) {
   show('atlas', '山海誌', `
     <div class="atlasTabs">${places.map((name,j) => btn('atlas.' + j, name, i === j ? 'chosen' : '')).join('')}</div>
     <div class="vista ${terrainsCSS[i]}"></div>
-    <h3>${['渡鐘下的村子','林中有兩種聲音','海上來信','七雙空鞋','天上的渡口'][i]}</h3>
-    <p>${['西南的泉眼藏著鈴狐。替青禾採集三株星芒草，或沿河尋訪三代人的足跡。','從北門進林，帶小白追逐三點流螢。西邊的火光和東邊的雷聲，都是通向月門的鑰匙。','敲響渡鐘後，東南方的空船將帶你前往潮音洲。走訪映火蓮池與金鈴亭，找回守潮龍的名字。','從潮音洲的歸潮盤入山。訪客棧、探冰泉，找回兩片信羽，再闖吊橋。','對照斗口找北極星，突破雪鳳的暴雪。松樹下的最後一片信羽，藏著第三條路。'][i]}</p>
-    <small>${['採藥　' + herbsCount(s.herbs) + ' / 3', '追螢　' + s.lights + ' / 3', '潮珠　' + herbsCount(s.shells) + ' / 3', '信羽　' + herbsCount(s.feathers) + ' / 3', '卷三結局　' + s.skies.length + ' / 3'][i]}</small>
-    ${actions(i >= 3 && !s.finale && !official ? ['previewStars','試玩卷三'] : i === 2 && !s.ending ? ['preview','試玩卷二'] : ['guide','追蹤主線'], i >= 3 ? ['chart','學習辨北'] : i === 2 ? ['phases','修習五行'] : ['river','渡川手札'])}`, '天機　／　行旅指南')
+    <h3>${['渡鐘下的村子','林中有兩種聲音','海上來信','七雙空鞋','天上的渡口','一夜三百回','鐘腹之下'][i]}</h3>
+    <p>${['西南的泉眼藏著鈴狐。替青禾採集三株星芒草，或沿河尋訪三代人的足跡。','從北門進林，帶小白追逐三點流螢。西邊的火光和東邊的雷聲，都是通向月門的鑰匙。','敲響渡鐘後，東南方的空船將帶你前往潮音洲。走訪映火蓮池與金鈴亭，找回守潮龍的名字。','從潮音洲的歸潮盤入山。訪客棧、探冰泉，找回兩片信羽，再闖吊橋。','對照斗口找北極星，突破雪鳳的暴雪。松樹下的最後一片信羽，藏著第三條路。','在渾儀前接下魚燈，拜訪阿織。卯時的水車、午時的織機和酉時的魚燈鋪，各記得一天的一小段。','下到鐘樓地底。開左邊的爐火強化招式，或讓右邊的水流替你抵禦重擊。'][i]}</p>
+    <small>${['採藥　' + herbsCount(s.herbs) + ' / 3', '追螢　' + s.lights + ' / 3', '潮珠　' + herbsCount(s.shells) + ' / 3', '信羽　' + herbsCount(s.feathers) + ' / 3', '卷三結局　' + s.skies.length + ' / 3','回聲　' + herbsCount(s.gears) + ' / 3','晷明最佳　' + (s.best ? s.best + ' 回合' : '尚未挑戰')][i]}</small>
+    ${actions(i >= 5 && !s.skyEnding && !official ? ['previewCity','試玩卷四'] : i >= 3 && !s.finale && !official ? ['previewStars','試玩卷三'] : i === 2 && !s.ending ? ['preview','試玩卷二'] : ['guide','追蹤主線'], i >= 5 ? ['hours','認識時辰'] : i >= 3 ? ['chart','學習辨北'] : i === 2 ? ['phases','修習五行'] : ['river','渡川手札'])}`, '天機　／　行旅指南')
 }
 
 const ringScore = () => s.studyRing.toString(2).replaceAll('0','').length
@@ -1085,7 +1231,7 @@ function party() {
     `<div class="party">${avatar(0)}<div><h3>沈硯</h3><p>棲霞村的守鐘人弟子　·　氣血 100</p><small>${s.mirror ? '三爻鏡已裝備' : '尚未取得三爻鏡'}　／　回春散 × ${medicine(s)}</small></div></div>
     ${
       s.fox
-        ? `<div class="party">${avatar(petId())}<div><h3>${allyName()}　${rankOf(s)} 階</h3><p>${growth[pets.indexOf(s.companion)](rankOf(s))}</p><small>選一枚結繩改變戰力。追螢 ${s.lights} / 3。${s.lights === 3 ? '開戰靈力 ＋1' : ''}</small></div></div>
+        ? `<div class="party">${avatar(petId())}<div><h3>${allyName()}　${rankOf(s)} 階</h3><p>${growth[pets.indexOf(s.companion)](rankOf(s))}</p><small>${s.reserve ? '後援・' + petNames[pets.indexOf(s.reserve)] + '　' : ''}選一枚結繩改變戰力。追螢 ${s.lights} / 3。${s.lights === 3 ? '開戰靈力 ＋1' : ''}</small></div></div>
     <div class="bonds">${['月白', '金桂', '青竹'].map((b, i) => btn('bond.' + i, b + '<small>' + ['合擊回血 25', '合擊傷害 ＋8', '受傷減少 4'][i] + '</small>', s.bond === b ? 'primary' : 'line')).join('')}</div>`
         : '<p>泉眼下似乎有什麼正等著你。</p>'
     }
@@ -1184,7 +1330,15 @@ function fight() {
   $('#duel').hidden = false
   $('#duel').className = battle.peak ? terrainsCSS[s.map] + 'Duel' : battle.sea ? 'seaDuel' : ''
   $('#duel').innerHTML =
-    `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally')}${avatar(s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b></div><div id="fightHud"></div>`
+    `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally')}${avatar(battle.machine ? 10 : s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b></div><div id="fightHud"></div>`
+  fightHud()
+}
+function switchSpirit() {
+  const next = relay(battle)
+  if (!next) return
+  battle = next
+  $('.combatScene .ally').className = 'actor ally a' + sprites[pets.indexOf(next.companion)]
+  sound('wind')
   fightHud()
 }
 function fightHud() {
@@ -1192,23 +1346,33 @@ function fightHud() {
     [armor, skill, weak, power] = stance(b)
   const [art, effect] = arts[pets.indexOf(b.companion)]
   const burst = b.stagger === 2
+  const hint = burst ? '破勢！本回合傷害 ×2' : b.machine ? (weak === 8 ? '用合擊或契技' : '依時辰破招') :
+    b.sea ? '以' + elements[tideWeak(b)] + '剋' + elements[weak] : [, '以雷打斷', '以水洗去', , , '以火融化'][weak]
+  const explain = (id,i) => {
+    if (id === 8) return '消耗兩格'
+    if (id === 9) return '＋55　×' + b.meds
+    if (b.machine) return range(i*3) + ' 時'
+    if (b.sea) return '剋' + elements[relation(i+5)]
+    return ['傷害 ' + ((b.companion === 'bird' ? 24 + b.rank * 6 : 15) + b.bonus) + '・格擋','破炎甲','破霜甲','斷蓄勢'][i]
+  }
   const health = (name, n, max) =>
     `<div class="health"><b>${name}</b><small>${n} / ${max}</small><div><i style="width:${(100 * n) / max}%"></i></div></div>`
   $('#fightHud').innerHTML = `<div class="life">${health('沈硯', b.hp, 100)}
     <span>第 ${b.round + 1} 回合</span>${health(b.enemyName, b.enemy, b.total)}</div>
-    <div class="intent"><b>${armor}　·　${skill}</b>　傷害 ${burst ? 0 : power} <em>${burst ? '破勢！本回合傷害 ×2' : b.sea ? '以' + elements[tideWeak(b)] + '剋' + elements[weak] : [, '以雷打斷', '以水洗去', , , '以火融化'][weak]}</em></div>
+    <div class="intent"><b>${armor}　·　${skill}</b>　傷害 ${burst ? 0 : power} <em>${hint}</em></div>
     <div class="commands">
-    ${(b.rank || b.peak) ? `<div class="artbar">
+    ${(b.rank || b.peak || b.reserve) ? `<div class="artbar">
       ${b.peak ? '<strong>' + (burst ? '破勢 ×2' : '破勢 ' + b.stagger + '/2') + '</strong>' : ''}
-      ${b.rank ? btn('cast.15', '契技・' + art + (b.cooldown ? '　' + b.cooldown + ' 回合' : '　' + effect),
-        '', b.cooldown ? 'disabled' : '') : '破招兩次，下一回合免傷、攻擊加倍'}
+      ${b.reserve ? btn('relay','換・' + petNames[pets.indexOf(b.reserve.companion)], 'relay','title="換獸並補一格靈力，每場限一次（8）"') : ''}
+      ${b.rank ? btn('cast.15', '契技・' + art + (b.cooldown ? '　' + b.cooldown + ' 回合' : '<span>　' + effect + '</span>'),
+        '', b.cooldown ? 'disabled' : '') : b.peak && !b.reserve ? '破招兩次，下回合攻擊加倍' : ''}
     </div>` : ''}
-    <div class="feedback"><span>靈力　${'◆'.repeat(b.chi) + '◇'.repeat(2 - b.chi)}</span><span role="status">${b.msg || (b.sea ? '觀察鎖印，以相剋之術破鎖！' : '看準敵方架勢，用卦術破招！')}</span>${btn('retreat', '撤離')}</div>
-    <div class="spellbar">${(b.sea ? tideSpells : spells)
+    <div class="feedback"><span>靈力　${'◆'.repeat(b.chi) + '◇'.repeat(2 - b.chi)}</span><span role="status">${b.msg || (b.machine ? (b.core ? (b.valve === '火' ? '爐火 ＋12' : '引水減傷 16') + '・每四回合碎鐘' : '選擇鐘面時間所在的時辰') : b.sea ? '觀察鎖印，以相剋之術破鎖！' : '看準敵方架勢，用卦術破招！')}</span>${btn('retreat', '撤離')}</div>
+    <div class="spellbar">${moves(b)
       .map(([symbol, label, id], i) =>
         btn(
           'cast.' + id,
-          `${id >= 0 && id < 8 ? bars(id) : '<strong>' + (id === 8 ? ['狐','狼','龍','鳳'][pets.indexOf(b.companion)] : symbol) + '</strong>'}<span>${label}<small>${b.sea ? (id === 8 ? '消耗兩格' : '剋' + elements[relation(i+5)]) : ['傷害 ' + (b.companion === 'bird' ? 24 + b.rank * 6 : 15) + '・格擋', '破炎甲', '破霜甲', '斷蓄勢', '消耗兩格', '＋55　×' + b.meds][i]}</small></span>`,
+          `${id >= 0 && id < 8 ? bars(id) : '<strong>' + (id === 8 ? ['狐','狼','龍','鳳','麟'][pets.indexOf(b.companion)] : symbol) + '</strong>'}<span>${label}<small>${explain(id,i)}</small></span>`,
           'spell skill' + i,
           (id === 8 && b.chi < 2) || (id === 9 && (!b.meds || b.hp === 100)) ? 'disabled' : '',
         ),
@@ -1243,13 +1407,27 @@ function cast(id) {
       leaveBattle()
       if (!b.hp) {
         talk(
-          petId(),
+          sprites[pets.indexOf(b.companion)],
           '先退一步',
-          allyName() + '替你擋下最後一擊。' + (b.peak ? '暴雪時架勢會變快。破招兩次，下一回合合擊就能打出雙倍傷害。' : b.sea ? '留意鎖上的五行，每回合用相剋的招式破開它。' : '看清墨狼的架勢，破招就能讓牠停手。藥和氣血都已補滿。'),
+          petNames[pets.indexOf(b.companion)] + '替你擋下最後一擊。' + (b.machine ? '先看時間，再用對應的地支破招。晷明每四回合的碎鐘要靠合擊或契技擋下。' : b.peak ? '暴雪時架勢會變快。破招兩次，下一回合合擊就能打出雙倍傷害。' : b.sea ? '留意鎖上的五行，每回合用相剋的招式破開它。' : '看清墨狼的架勢，破招就能讓牠停手。藥和氣血都已補滿。'),
           ['fight', '再戰一次'],
           ['close', '回去整備'],
         )
         return
+      }
+      if (b.machine) {
+        s.victories++
+        const record = b.core && (!s.best || b.round < s.best)
+        if (record) s.best = b.round
+        s.clock = Math.max(s.clock,b.core ? 3 : 2)
+        storeGame()
+        refresh()
+        sound('bell')
+        if (!b.core) return talk(10,'鐘樓下的機房','銅衛放下前足，露出一道暗門。牠體內的齒輪，全都少了一齒。　潮珠 ＋1。',
+          ['descend','進入藏鐘室'],['close','暫留城裡'])
+        return talk(10,'發條落地','「我把明天藏在肚子裡，藏得太久，都忘記天亮是什麼顏色了。」　' + b.round +
+          ' 回合，潮珠 ＋1。' + (record ? '寫下最佳紀錄！' : ''),
+          s.cityEnd ? ['fight','再戰一次'] : ['track','去敲百工鐘'],['spirits','培育靈獸'],['close','再走走'])
       }
       if (b.peak) {
         const wolf = s.map === 3
@@ -1366,6 +1544,8 @@ function academy() {
       bars(image) + '<span>' + name + '<small>' + prompt + '</small></span>' +
       (s.lessons.includes(i) ? '已修習' : '入課') + icon('arrow'), 'course')).join('')}
     <p>修習 ${s.lessons.length} / 3　·　${s.lessons.length === 3 ? '已領悟「靜心」，開戰靈力 ＋1。' : '完成三課可領悟「靜心」，開戰靈力 ＋1。'}</p>
+    ${btn('hours', '十二時辰　' + hoursScore(s) + ' / 12　·　卷四對時　›', 'line wide')}
+    ${btn('timeTable', '查看地支時盤　›', 'line wide')}
     ${btn('chart', '北斗辨北　' + (s.starlit ? '已修習' : '連星尋北') + '　·　卷三觀星　›', 'line wide')}
     ${btn('phases', '五行相生相剋　' + ringScore() + ' / 10　·　卷二修習　›', 'line wide')}
     ${btn('trial', '八卦試煉　' + s.seals + ' / 8　·　點亮八印　›', 'line wide')}
@@ -1406,28 +1586,33 @@ const growth = [
   (n) => '裂甲　破招傷害 ＋' + (6 + n*3),
   (n) => '湧泉　起始靈力 ＋1' + (n ? '，合擊傷害 ＋' + n*8 : ''),
   (n) => '振羽　流雲斬傷害 ＋' + (9 + n*6),
+  (n) => '淬金　每次攻擊 ＋' + (3 + n*2),
 ]
 function spirits() {
   const active = pets.indexOf(s.companion)
   const cards = pets.map((id,i) => {
-    const available = [s.fox, wolfReady(s), s.finale, s.skyEnding][i]
+    const available = availablePet(s,id)
     const current = available && active === i
     const rank = s.ranks[i]
-    const locked = ['向晏師父借鏡，在村西南的泉眼解印。','完成卷一並點亮八印。','渡海解開五行鎖，完成卷二。','登上觀星臺，完成卷三。'][i]
+    const locked = ['向晏師父借鏡，在村西南的泉眼解印。','完成卷一並點亮八印。','渡海解開五行鎖，完成卷二。','登上觀星臺，完成卷三。','解開百工城的迴圈，完成卷四。'][i]
     const desc = ['追螢 ' + s.lights + ' / 3' + (s.lights === 3 ? '　雙音鈴・開戰靈力 ＋1' : '　到迴音林尋找流螢'),
-      '八卦試煉 ' + s.seals + ' / 8', '潮音洲的守渡龍','信羽 ' + herbsCount(s.feathers) + ' / 3'][i]
+      '八卦試煉 ' + s.seals + ' / 8', '潮音洲的守渡龍','信羽 ' + herbsCount(s.feathers) + ' / 3','百工城的守鐘麒麟'][i]
     return `<div class="companion${current ? ' following' : ''}">${avatar(sprites[i])}<div>
-      <h3>${['鈴狐・小白','墨狼','潮龍・澄瀾','雪鳳・霜翎'][i]}${current ? '<small>　同行中</small>' : ''}</h3>
+      <h3>${['鈴狐・小白','墨狼','潮龍・澄瀾','雪鳳・霜翎','時麟・晷明'][i]}${current ? '<small>　同行中</small>' : s.reserve === id ? '<small>　後援</small>' : ''}</h3>
       <p>${available ? growth[i](rank) : locked}</p>
       <small>${desc}</small>
       <small>${rank ? '契技' : '一階解鎖'}・${arts[i].join('　')}</small>
       ${available ? '<div class="rank">' + '◆'.repeat(rank) + '◇'.repeat(3-rank) + '　' + ['初契','相知','守望','共鳴'][rank] + '</div>' : ''}
       ${current && rank < 3 ? btn('train', '培育 · 潮珠 × 1', 'line', pearls(s) ? '' : 'disabled') + '<small>下階　' + growth[i](rank+1) + '</small>' : ''}
+      ${rank >= 2 ? '<div class="talents">' + [1,2].map(n => btn('talent.' + i + '.' + n,
+        n === 1 ? '銳鋒 ＋8' : '堅守 −6','line','aria-pressed="' + (s.paths[i] === n) + '"')).join('') + '</div>' : ''}
+      ${available && !current && rank ? btn('support.' + id, s.reserve === id ? '撤下後援' : '設為後援','line') : ''}
       ${available && !current ? btn(i === 1 ? 'swap' : 'invite.' + id, (s.chase ? '暫停追螢，' : '') + '邀' + petNames[i] + '同行', 'line') : ''}
     </div></div>`
   })
   show('spirits', '靈獸閣', `
-    <p>潮珠 × ${pearls(s)}　<small>每次勝戰可得一珠。完成採藥、追螢、五行十題或拾珠、辨北、收集信羽也能獲得。一珠升一階，一階可施展契技，升階提高契技傷害。</small></p>
+    <p>潮珠 × ${pearls(s)}　<small>勝戰、完成修習或尋回信羽、城中回聲都能獲得潮珠。一珠升一階，一階可施展契技，升階提高契技傷害。</small></p>
+    <small>一階可設為後援，戰鬥按 8 或點換獸，每場一次，補一格靈力並立即可用新契技。二階可自由切換銳鋒增傷或堅守減傷。</small>
     ${cards.join('')}
     ${!wolfReady(s) ? btn('trial','挑戰八卦試煉','line wide') : ''}
     ${actions(s.fox ? ['party','選擇結繩'] : ['start','尋找小白'],['phases','修習五行'])}`, '天機　／　山靈契約')
@@ -1444,11 +1629,12 @@ function about() {
     <p>《照夜行》從這個夜晚開始。你可以帶著白狐進林尋聲，或是翻開《渡川》，親自做出當年改變渡口的六次抉擇。兩篇都能獨立遊玩。</p>
     <p>卷二《潮音洲》接著那一聲鐘響。讀一封舊信，替曾經是渡船的潮龍解開五行鎖。從山海誌能查看各地圖的故事與探索進度。</p>
     <p>卷三《星落關》裡，七個人消失在雪夜。找到三片信羽，或許就能聽見他們自己的說法。</p>
-    <p>在傳承書院練習辨卦、五行與觀星，把路上見到的卦象收進圖鑑，也可以把自己的理解寫進手記。</p>
+    <p>卷四《百工城》在同一個黃昏醒來三百次。轉動日晷，拼出織匠父女的故事，再到藏鐘室問問守鐘麒麟。</p>
+    <p>在傳承書院練習辨卦、五行、觀星與十二時辰，把路上見到的卦象收進圖鑑，也可以把自己的理解寫進手記。</p>
     <small>天機是單人冒險與傳統文化學習空間。故事借用八卦意象，不預測個人命運。進度只存在此瀏覽器。</small>
     ${actions(['school', '挑選篇章'], ['academy', '進入書院'])}`, '天機　／　守鐘人的故事')
 }
-const faces = [[0, '沈硯'], [4, '小白'], [6, '青禾'], [5, '晏師父'], [7, '墨狼'], [8, '澄瀾'], [9, '霜翎']]
+const faces = [[0, '沈硯'], [4, '小白'], [6, '青禾'], [5, '晏師父'], [7, '墨狼'], [8, '澄瀾'], [9, '霜翎'], [10, '晷明']]
 let face
 function editMember() {
   face = s.face
@@ -1469,6 +1655,8 @@ function school() {
     ${s.ending ? btn('guide','接續旅程','primary') : btn('preview','獨立試玩','primary')}</div>
   <div class="chapter skyChapter">${avatar(9)}<h3>卷三・星落關</h3><p>循羽入雪，連星辨北。卷二落幕後，前往歸潮盤。</p>
     ${s.finale || official ? btn('guide','接續旅程','primary') : btn('previewStars','獨立試玩','primary')}</div>
+  <div class="chapter cityChapter">${avatar(10)}<h3>卷四・百工城</h3><p>燈節重演，回聲藏在三個時辰。卷三落幕後從渾儀出發。</p>
+    ${s.skyEnding || official ? btn('guide','接續旅程','primary') : btn('previewCity','獨立試玩','primary')}</div>
   <p><b>渡川　·　前傳</b><br>鐘聲尚在的年代。化身渡口的鐘，聽三代人的心願，六次抉擇改寫兩岸風景。獨立雙卷存檔。</p>
   ${btn('river', '尋找三代人的手札', 'line')}
   ${classic ? `<a href="${classic}" class="line asbtn">進入《渡川》　↗</a>` : '<small>單檔版僅收錄《照夜行》。完整專案保留《渡川》入口。</small>'}`,
@@ -1601,7 +1789,11 @@ function journal() {
   if (s.peak >= 4) log.push('吊橋上，七個人都害怕自己走不到家。')
   if (s.peak >= 5) log.push('天璇到天樞，沿線再走約五個星距。我在雲上看見了他們。')
   letters.forEach((line,i) => { if (s.feathers & (1 << i)) log.push('信羽　／　' + line) })
-  if (s.skyEnding) log.push(quest(s)[1] + '　／　霜翎把最後一點星火交給了我。')
+  if (s.skyEnding) log.push(starTitles[s.skyEnding] + '　／　霜翎把最後一點星火交給了我。')
+  if (s.clock) log.push('百工城　／　阿織的燈節，已經過了三百次。')
+  echoes.forEach((line,i) => { if (s.gears & (1 << i)) log.push(shifts[i][1] + '　／　' + line) })
+  if (s.blueprint) log.push('子時的木匣裡，留著一百張鐘譜。')
+  if (s.cityEnd) log.push(cityEndings[s.cityEnd].join('　／　'))
   show(
     'journal',
     '我的遊記',
@@ -1620,6 +1812,23 @@ function journal() {
     $('#saved').textContent = storeGame() ? '已儲存在此裝置。' : '暫存中，請至行囊匯出。'
   }
 }
+function record() {
+  if (official) return
+  const courses = [['academy','取象',s.lessons.length,3],['trial','八卦',s.seals,8],
+    ['phases','五行',ringScore(),10],['chart','觀星',Number(s.starlit),1],['hours','地支',hoursScore(s),12]]
+  show('record','旅人紀行簿',`<div class="vista city"></div>
+    <p>${escapeText(s.name) || '無名旅人'}　·　${s.title || '天機旅人'}<br>
+    已結契 ${pets.filter(id => availablePet(s,id)).length} / 5　·　晷明最佳 ${s.best ? s.best + ' 回合' : '尚未挑戰'}</p>
+    <h3>傳承進度</h3><div class="courseList">${courses.map(([cmd,name,n,total]) => btn(cmd,
+      name + '<small>' + n + ' / ' + total + '</small><i style="width:' + (n*100/total) + '%"></i>')).join('')}</div>
+    <h3>百工城・結局回看</h3><div class="clockBook">${Object.entries(cityEndings).map(([id,[name]],i) =>
+      btn('recap.' + id,s.clocks.includes(id) ? name : ['晨・未解鎖','夜・未解鎖','傳・尋子時木匣'][i],'line',
+        s.clocks.includes(id) ? '' : 'disabled')).join('')}</div>
+    <h3>首頁封面</h3><small>一般入口採用此設定，篇章連結會優先開啟指定封面。</small>
+    <div class="coverPrefs">${['隨進度','卷一','卷二','卷三','卷四'].map((label,i) =>
+      btn('prefer.' + i,label,'line','aria-pressed="' + (s.coverIndex === i) + '"')).join('')}</div>
+    ${actions(['profile','回會員中心'],['spirits','管理靈獸'])}`, '會員中心　／　行旅收藏')
+}
 function profile() {
   if (official) return show('profile', '獨立試玩中', '<p>這段旅途只供體驗，無法儲存或匯入。離開試玩後即可回到你的正篇進度。</p>' +
     actions(['close','繼續試玩'],['home','結束試玩']), '天機　／　臨時行囊')
@@ -1629,6 +1838,8 @@ function profile() {
     `<div class="identity">${avatar(s.face)}<div><small>${s.title || "天機旅人"}</small><h3>${escapeText(s.name) || '無名旅人'}</h3><small>書院修習 ${s.lessons.length} / 3　${s.lessons.length === 3 ? '靜心' : ''}</small></div>${btn('edit','編輯','line')}</div>
   <div class="stats"><div><b>${s.learned.length} / 8</b>卦象拓印</div><div><b>${s.victories}</b>戰鬥勝利</div><div><b>${herbsCount(s.herbs)} / 3</b>星芒草</div></div>
   ${btn('guide', s.started ? places[s.map] + '　／　' + quest(s)[1] + '　›' : '啟程入谷', 'primary wide')}
+  ${btn('record','紀行簿　·　修習、結局回看與首頁封面　›','line wide')}
+  ${btn('hours','十二時辰　' + hoursScore(s) + ' / 12　›','line wide')}
   ${btn('slots','旅途存檔　·　三個本機欄位　›','line wide')}
   ${btn('chart','北斗辨北　' + (s.starlit ? '已修習' : '進入星圖') + '　›','line wide')}
   ${btn('atlas.4','卷三結局　' + s.skies.length + ' / 3　·　信羽　' + herbsCount(s.feathers) + ' / 3　›','line wide')}
@@ -1730,6 +1941,7 @@ function command(cmd) {
   const [act, arg] = cmd.split('.')
   if (battle) {
     if (animating) return
+    if (act === 'relay') switchSpirit()
     if (act === 'cast') cast(Number(arg))
     if (act === 'retreat') {
       leaveBattle()
@@ -1743,6 +1955,19 @@ function command(cmd) {
       cover(Number(arg))
       if (location.protocol !== 'file:') history.replaceState(null, '', covers[Number(arg)])
       break
+    case 'previewCity':
+      previewCity()
+      break
+    case 'visit':
+      if (panel !== 'previewCity' || official) break
+      official = s
+      s = { ...fresh(), started:true, fox:true, mirror:true, fire:true, thunder:true, wolf:true, ending:'鈴',
+        lights:3, seals:8, victories:7, tide:4, finale:'燈', honours:['燈'], peak:6, starlit:true, feathers:7,
+        skyEnding:arg, skies:[arg], ranks:[1,1,2,2,0], companion:'bird', reserve:'dragon',
+        sound:s.sound, map:5, x:830, y:740 }
+      $('#guest').hidden = false
+      start()
+      break
     case 'previewStars':
       previewStars()
       break
@@ -1750,7 +1975,7 @@ function command(cmd) {
       if (panel !== 'previewStars' || official) break
       official = s
       s = { ...fresh(), started:true, fox:true, mirror:true, fire:true, thunder:true, wolf:true, ending:'鈴',
-        lights:3, seals:8, victories:5, tide:4, finale:arg, honours:[arg], ranks:[1,1,1,0], companion:'dragon',
+        lights:3, seals:8, victories:5, tide:4, finale:arg, honours:[arg], ranks:[1,1,1,0,0], companion:'dragon',
         sound:s.sound, map:3, x:820, y:766 }
       $('#guest').hidden = false
       start()
@@ -1772,6 +1997,64 @@ function command(cmd) {
       break
     case 'atlas':
       atlas(arg ? Number(arg) : s.map)
+      break
+    case 'startClock':
+      if (s.map !== 5 || s.clock) break
+      s.clock = 1
+      storeGame()
+      close()
+      toast('酉時・西邊的魚燈亮了')
+      break
+    case 'sundial':
+      if (s.map === 5 && s.clock) timeWheel(true)
+      break
+    case 'wind': {
+      if (panel !== 'sundial') break
+      s.hour = Number(arg)
+      storeGame()
+      close()
+      const active = shiftHours.indexOf(s.hour)
+      const spot = active >= 0 ? shifts[active] : !s.hour && s.gears === 7 ? ['chest','木匣'] : null
+      if (spot) goto(spot[0])
+      else toast(hours[s.hour] + '時・此刻街上安靜，試試清晨、正午或黃昏。')
+      break
+    }
+    case 'hours':
+      timeWheel()
+      break
+    case 'timeTable':
+      timeWheel(false,true)
+      break
+    case 'studyTime': {
+      const i = Number(arg)
+      $('.hourWheel strong').textContent = hours[i] + '時'
+      $('#clockHint').textContent = hours[i] + '時　' + range(i) + ' 時。下一個是' + hours[(i+1)%12] + '時。'
+      break
+    }
+    case 'guessTime':
+      guessTime(Number(arg))
+      break
+    case 'descend':
+      if (s.clock >= 2 && s.map === 5) switchMap(6)
+      break
+    case 'valve':
+      if (s.map !== 6) break
+      s.valve = arg
+      storeGame()
+      close()
+      toast(arg === '火' ? '爐火・攻擊 ＋12' : '引水・受傷 −16')
+      break
+    case 'cityEnd':
+      if (s.clock !== 3 || s.cityEnd || (arg === '傳' && !s.blueprint)) break
+      s.cityEnd = arg
+      s.clocks = unique(s.clocks,arg)
+      storeGame()
+      refresh()
+      sound('bell')
+      cityFinale(arg)
+      break
+    case 'enterCity':
+      if (s.skyEnding) switchMap(5)
       break
     case 'ascend':
       switchMap(3)
@@ -1853,6 +2136,7 @@ function command(cmd) {
       chase()
       break
     case 'hunt':
+      if (s.reserve === 'fox') s.reserve = ''
       s.companion = 'fox'
       s.chase = true
       storeGame()
@@ -1971,12 +2255,29 @@ function command(cmd) {
     case 'clue':
       $('#clue').textContent = gua[trials[s.seals][0]][2]
       break
+    case 'talent': {
+      const i = Number(arg)
+      const choice = Number(cmd.split('.')[2])
+      if (s.ranks[i] < 2 || ![1,2].includes(choice)) break
+      s.paths[i] = choice
+      storeGame()
+      spirits()
+      toast(petNames[i] + (choice === 1 ? '・銳鋒，攻擊 ＋8' : '・堅守，受傷 −6'))
+      break
+    }
+    case 'support':
+      if (s.companion === arg || !availablePet(s,arg) || !s.ranks[pets.indexOf(arg)]) break
+      s.reserve = s.reserve === arg ? '' : arg
+      storeGame()
+      spirits()
+      toast(s.reserve ? petNames[pets.indexOf(arg)] + '會在戰鬥中支援你。' : '後援已撤下。')
+      break
     case 'swap':
     case 'invite':
-      if (act === 'swap' && !wolfReady(s)) break
-      if ((arg === 'dragon' && !s.finale) || (arg === 'bird' && !s.skyEnding)) break
+      if (!availablePet(s,act === 'swap' ? 'wolf' : arg)) break
       s.chase = false
       s.companion = act === 'swap' ? 'wolf' : arg
+      if (s.reserve === s.companion) s.reserve = ''
       storeGame()
       party()
       break
@@ -2036,6 +2337,23 @@ function command(cmd) {
     case 'profile':
       profile()
       break
+    case 'record':
+      record()
+      break
+    case 'recap':
+      if (panel === 'record' && s.clocks.includes(arg)) cityFinale(arg,true)
+      break
+    case 'prefer':
+      if (panel !== 'record') break
+      s.coverIndex = Number(arg)
+      storeGame()
+      if (!play) {
+        if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search)
+        cover(s.coverIndex ? s.coverIndex-1 : s.skyEnding ? 3 : s.finale ? 2 : Number(!!s.ending))
+      }
+      record()
+      toast(blocked || '首頁封面已設定。')
+      break
     case 'slots':
       slots()
       break
@@ -2065,14 +2383,14 @@ function command(cmd) {
       show(
         'confirm',
         '從頭啟程？',
-        '<p>三卷故事、靈獸、升階、拓印與當前稱號將重設。卷二、三的結局印記和三個存檔欄位會保留。你的會員檔案、修習、傳承箋、手記、收藏和《渡川》存檔都會保留。</p>' +
+        '<p>四卷故事、靈獸、升階、拓印與當前稱號將重設。卷二至四的結局印記、最佳紀錄、封面設定和三個存檔欄位會保留。你的會員檔案、修習、傳承箋、手記、收藏和《渡川》存檔都會保留。</p>' +
           actions(['profile', '先不要'], ['export', '先匯出'], ['erase', '確認重玩']),
       )
       break
     case 'erase':
       if (panel === 'confirm') {
-        const { revision, name, face, lessons, seals, marks, note, sound, studyRing, honours, cards, starlit, skies } = s
-        if (!storeGame({ ...fresh(), revision, name, face, lessons, seals, marks, note, sound, studyRing, honours, cards, starlit, skies })) break
+        const { revision, name, face, lessons, seals, marks, note, sound, studyRing, honours, cards, starlit, skies, studies, best, clocks, coverIndex } = s
+        if (!storeGame({ ...fresh(), revision, name, face, lessons, seals, marks, note, sound, studyRing, honours, cards, starlit, skies, studies, best, clocks, coverIndex })) break
         home()
       }
       break
@@ -2096,8 +2414,9 @@ window.addEventListener('keydown', (e) => {
   if (e.altKey || e.metaKey || e.ctrlKey || modal.open || !play) return
   const k = e.key.toLowerCase()
   if (battle) {
+    if (!e.repeat && !animating && k === '8') switchSpirit()
     if (!e.repeat && k === '7') cast(15)
-    if (!e.repeat && /^[1-6]$/.test(k)) cast((battle.sea ? tideSpells : spells)[Number(k) - 1][2])
+    if (!e.repeat && /^[1-6]$/.test(k)) cast(moves(battle)[Number(k) - 1][2])
     return
   }
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {

@@ -71,6 +71,20 @@ try {
       assert.equal(await page.innerText('#place'), '星落關')
       await page.tap('#hud [data-do="home"]')
       assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
+      await page.tap('[data-do="cover.3"]')
+      await page.reload()
+      assert.equal(await page.innerText('h1 span'), '卷四')
+      await page.tap('#start')
+      await page.tap('[data-do="visit.路"]')
+      await page.tap('#task')
+      await page.tap('[data-do="startClock"]')
+      await page.tap('#task')
+      await page.tap('dialog [data-do="sundial"]')
+      await page.tap('[data-do="wind.3"]')
+      await page.waitForSelector('dialog #head:text("水車")')
+      await page.tap('dialog .close')
+      await page.tap('#hud [data-do="home"]')
+      assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
       await page.tap('[data-do="cover.0"]')
       await page.tap('#start')
       const pad = await page.locator('#pad').boundingBox()
@@ -123,7 +137,7 @@ try {
       console.log(
         'PASS | ' +
           (development ? 'Vite dev' : 'Vite preview') +
-          ' | profile, PNG card, isolated tide preview, academy, touch, phone portrait/landscape, failed write, classic link',
+          ' | profile, PNG card, isolated tide, snow and city previews, academy, touch, phone portrait/landscape, failed write, classic link',
       )
     } finally {
       await server.close()
