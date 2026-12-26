@@ -2399,7 +2399,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   --tiger:url(art/tiger.webp);
 }
 #home.fifth {--isle:var(--marsh);--dragon:var(--tiger)}
-.fifth .coverDragon {width:min(50vw,88vh);filter:drop-shadow(0 20px 19px #032b40aa)}
+:is(.fifth,.sixth) .coverDragon {width:min(50vw,88vh);filter:drop-shadow(0 20px 19px #032b40aa)}
 .eyebrow button b {font-weight:inherit}
 .marsh {background:var(--marsh) center/cover}
 .court {background:var(--court) center/cover}
@@ -2420,9 +2420,9 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 .marshDuel {--scene:var(--marsh)}
 .courtDuel {--scene:var(--court)}
 #duel.marshDuel,#duel.courtDuel {background:linear-gradient(#052639c2,#1021372b 39%,#03203ec4 93%),var(--scene) center/cover}
-:is(.marshDuel,.courtDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
-:is(.marshDuel,.courtDuel) .intent b {color:#ffe2a3}
-:is(.marshDuel,.courtDuel) .spell strong {font-variant-numeric:lining-nums}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel) .intent b {color:#ffe2a3}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel) .spell strong {font-variant-numeric:lining-nums}
 .jadeBoard,.jadeSample {
   display:grid;grid-template-columns:repeat(3,1fr);position:relative;
   width:min(85%,32vh,290px);margin:16px auto;aspect-ratio:1;
@@ -2442,21 +2442,21 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 .jadeSum {text-align:center;color:#ffdc9b}
 .jadeSum small {display:block;word-spacing:.16em;margin-top:5px}
 .sheet:has(.jadeBoard) .clockBook {justify-content:center;margin-bottom:0}
-@media(max-width:1120px) {
+@media(max-width:1320px) {
   .eyebrow button[aria-pressed=false] b {display:none}
   .eyebrow button {font-size:clamp(13px,3.5vw,16px)}
 }
 @media(max-width:760px), (max-aspect-ratio:4/5) {
-  .fifth article {margin-bottom:1vh}
-  .fifth .coverDragon {top:27svh;width:min(75vw,39svh)}
+  :is(.fifth,.sixth) article {margin-bottom:1vh}
+  :is(.fifth,.sixth) .coverDragon {top:27svh;width:min(75vw,39svh)}
   .jadeBoard {width:min(85%,245px)}
-  :is(.courtDuel,.marshDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
+  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
 }
 @media(max-height:660px) and (orientation:portrait) {
-  .fifth .coverDragon {top:29svh;width:min(56vw,30svh)}
+  :is(.fifth,.sixth) .coverDragon {top:29svh;width:min(56vw,30svh)}
 }
 @media(max-height:620px) and (orientation:landscape) {
-  .fifth .coverDragon {width:75vh;top:45%}
+  :is(.fifth,.sixth) .coverDragon {width:75vh;top:45%}
   .eyebrow button {font-size:11px}
 }
 @media(max-width:720px) and (orientation:landscape) {
@@ -2496,6 +2496,103 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 }
 @media(max-width:760px) and (orientation:portrait) and (max-height:800px) {
   .sealGrid {left:44%;width:min(16vw,11vh);font-size:min(3.6vw,2.5vh)}
-  :is(.marshDuel,.courtDuel) .fighter {left:2%;width:min(33vw,24vh)}
-  :is(.marshDuel,.courtDuel) .monster {right:1%;width:min(45vw,28vh)}
+  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel) .fighter {left:2%;width:min(33vw,24vh)}
+  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel) .monster {right:1%;width:min(45vw,28vh)}
 }
+
+/* Volume six · seasonal winds */
+:root {
+  --valley:url(art/valley.webp);
+  --terrace:url(art/terrace.webp);
+  --hare:url(art/hare.webp);
+}
+#home.sixth {--isle:var(--terrace);--dragon:var(--hare)}
+.sixth .coverDragon {filter:drop-shadow(0 18px 24px #501121a1)}
+.valley {background:var(--valley) center/cover}
+.terrace {background:var(--terrace) center/cover}
+.windChapter {background:linear-gradient(100deg,#35102efa,#6021384f),var(--terrace) center/cover}
+.actor.a13 {background:var(--hare) center/contain no-repeat}
+.actor.a14 {background:url(art/kiteboy.webp) center/contain no-repeat}
+.combatScene .ally.a13 {scale:-1 1}
+#pet .a13 {width:130px}
+.season0 {--petal:#ffccd8;--veil:#fdcbe82b}
+.season1 {--petal:#fffe7f;--veil:#00a69838}
+.season2 {--petal:#ffad20;--veil:#e263005c}
+.season3 {--petal:#fff;--veil:#bce6ff99}
+.valley:before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(var(--veil),transparent 70%),radial-gradient(ellipse at center,transparent,var(--veil));
+  backdrop-filter:var(--air,none)
+}
+.vista.valley {position:relative;isolation:isolate}
+.season1 {--air:saturate(1.45)}
+.season2 {--air:sepia(.52) saturate(1.45)}
+.season3 {--air:grayscale(.84) brightness(1.12)}
+#world.valley:after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse 6px 3px,var(--petal) 55%,transparent 75%) 0 0/221px 192px,
+    radial-gradient(ellipse 3px 5px,var(--petal) 56%,transparent 76%) 0 0/177px 166px;
+}
+@media(prefers-reduced-motion:no-preference) {
+  #world.valley:after {animation:leafDrift 10s linear infinite}
+  @keyframes leafDrift {to {background-position:221px 384px,177px 166px}}
+}
+.valley .dormant .glow {opacity:.38}
+.valley .inSeason .glow {box-shadow:0 0 22px 8px var(--petal)}
+.valleyDuel {--scene:var(--valley)}
+.terraceDuel {--scene:var(--terrace)}
+#duel:is(.valleyDuel,.terraceDuel) {
+  background:linear-gradient(#27122ac9,#37284221 39%,#290e2cbd 90%),var(--scene) center/cover
+}
+.valleyDuel .monster {filter:hue-rotate(175deg) drop-shadow(0 0 15px #87efff)}
+.sealGrid.windRose {
+  border-radius:50%;grid-template-columns:1fr;place-items:center;align-content:center;
+  color:#ffefa9;background:#35152deb;box-shadow:inset 0 0 18px #ffb6667a,0 0 24px #78164599;
+  container-type:inline-size
+}
+.windRose:before {border-radius:50%;outline-color:#fff3bc}
+.windRose span {font:600 14cqi var(--serif);color:#ffe3d4}
+.windRose strong {font:700 19cqi var(--serif);white-space:nowrap}
+.windTabs,.termRow {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.termRow {grid-template-columns:repeat(6,1fr)}
+:is(.windTabs,.termRow) .line {font-size:15px;padding:10px 0}
+:is(.windTabs,.termRow) [aria-pressed=true] {color:#322018;background:#ffdb9b}
+.windTabs small {display:block;color:inherit}
+.termView {
+  position:relative;display:flex;align-items:center;gap:20px;padding:16px;margin:14px 0;
+  background:linear-gradient(105deg,#061b25a1,#061b25f2 49%),var(--valley) center/cover;
+  border-block:1px solid var(--petal);line-height:1.6
+}
+.termView h3 {color:var(--petal);margin:0 0 5px}
+.sunRing {
+  position:relative;width:96px;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(#122a2e 57%,transparent 59%),repeating-conic-gradient(#fff1c7 0 1deg,transparent 1deg 15deg),#14222296;
+  border:1px solid var(--petal);color:#fff5cb;font:700 22px var(--serif)
+}
+.sunRing:after {
+  content:"";width:12%;height:12%;border-radius:50%;background:#fff3cb;box-shadow:0 0 14px 3px #ff950b;
+  position:absolute;left:94%;top:44%;transform-origin:-367% 50%;rotate:calc(-1 * var(--angle))
+}
+label:has(#observation) {display:block;margin-top:12px}
+#observation {display:block;width:100%;padding:10px;color:inherit;background:#031d27;border:1px solid #f1d1978c;margin-top:6px;font-size:16px}
+.fieldEntry {overflow-wrap:anywhere;white-space:normal}
+.tracks>div {display:grid;grid-template-columns:repeat(5,1fr);text-align:center;padding:8px 0;border-bottom:1px solid #ffffff24}
+.tracks span {opacity:.55}
+.tracks .lit {opacity:1;color:var(--gold)}
+@media(max-width:540px) {
+  .termRow {grid-template-columns:repeat(3,1fr)}
+  .termView {gap:13px;font-size:14px;padding:10px}
+  .termView h3 {font-size:16px}
+  .sunRing {width:64px;font-size:16px}
+  .windTabs .line {font-size:13px}
+}
+@media(max-width:379px) {
+  .location {gap:0;max-width:calc(100vw - 176px)}
+  .location button {flex:none}
+  .location b {padding:0 3px;font-size:13px;letter-spacing:0;text-align:center}
+  .tools button {min-width:35px}
+}
+@media(max-width:540px) and (orientation:portrait) {
+  .sealGrid.windRose {width:76px;left:43%;top:26%;padding:2px;gap:0}
+}
+.sheet .letter {padding:12px 16px;background:#f8e4b6;color:#512810;border-left:4px solid #bb4936;font-family:var(--serif)}
