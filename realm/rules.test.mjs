@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const sandKeys = ['sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
+const sandKeys = ['phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
 const windKeys = [...sandKeys,'wind','season','kites','loop','windEnd','flights','windBest','trails','calendar','observations','pins']
 
 test('trigram codes are read up from the base', () => {
@@ -90,7 +90,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 10 },
+    { schema: 11 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -170,12 +170,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 9, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 10, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 9 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 10 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -616,4 +616,71 @@ test('a pair shares its stars when swapped and at three stars relay can heal onc
   const stag=turn({...duel(s),rank:1,companion:'stag',meds:0},15,s.bond)
   assert.equal(stag.stagger,2)
   assert.equal(stag.meds,1)
+})
+
+test('schema 9 retains pending bearings, and accepts only bounded new review masks',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const current={...oasisSave(),review:129,note:'燈下'}
+  const old={...current,schema:9}
+  delete old.phaseReview
+  delete old.hourReview
+  assert.deepEqual(loadJourney(old),current)
+  assert.equal(loadJourney({...old,phaseReview:0}),null)
+  assert.ok(usable({...current,phaseReview:1023,hourReview:4095}))
+  for (const patch of [{hourReview:4096},{hourReview:-1},{phaseReview:1024},{phaseReview:0.5}])
+    assert.equal(loadJourney({...current,...patch}),null)
+})
+
+test('rollback counts compare actual changes even if totals match',async()=>{
+  const {rollbackCounts}=await import('./rules.mjs')
+  const a={...fresh(),note:'風',pins:[3],marks:[2,4],flights:['返']}
+  const b={...fresh(),note:'月',pins:[2],marks:[2,3],flights:['環']}
+  a.cards[2]=b.cards[2]='河'
+  a.observations[4]='春'
+  a.cards[4]='山'
+  assert.deepEqual(rollbackCounts(a,b),{notes:2,cards:1,collections:2,endings:1})
+  assert.deepEqual(rollbackCounts(a,a),{notes:0,cards:0,collections:0,endings:0})
+})
+
+test('wrong counters point to the same lessons even after the boss changes direction',async()=>{
+  const {missedLesson,tideWeak,relation}=await import('./rules.mjs')
+  for (let round=0;round<8;round++) {
+    const b={...duel(island()),round}
+    const phase=missedLesson(b,10+(tideWeak(b)+1)%5)
+    assert.equal(phase.field,'phaseReview')
+    assert.equal(relation(phase.index),stance(b)[2])
+    assert.equal(missedLesson(b,10+tideWeak(b)),null)
+    const clock={...duel(market()),round}
+    const expected=stance(clock)[2]-20
+    assert.deepEqual(missedLesson(clock,20+(expected+1)%4),{field:'hourReview',index:expected*3})
+  }
+  const b={...duel({...oasisSave(),map:12}),round:3}
+  assert.deepEqual(missedLesson(b,51),{field:'review',origin:1,rotation:2,target:3,index:3,chosen:1})
+  for (const id of [8,9,15,53]) assert.equal(missedLesson(b,id),null)
+  assert.equal(missedLesson({...b,round:4},52),null)
+  assert.equal(missedLesson({...duel({...market(),map:6}),round:3},20),null)
+})
+
+test('all three pair arts work in either order, once, without a turn, and can defeat the stag',async()=>{
+  const {relay,pets}=await import('./rules.mjs')
+  for (const [a,b] of [['fox','hare'],['wolf','tiger'],['dragon','qilin']]) {
+    for (const [companion,reserve] of [[a,b],[b,a]]) {
+      const s={...oasisSave(),map:12,companion,reserve,sand:2,mirrors:7,seals:8,victories:15}
+      s.ranks[pets.indexOf(reserve)]=1
+      assert.ok(usable(s))
+      let fight=relay({...duel(s),chi:0})
+      assert.equal(fight.round,0)
+      assert.equal(relay(fight),null)
+      if (a==='fox') {
+        assert.equal(fight.shield,40)
+        const hit=turn(fight,52,s.bond)
+        assert.equal(hit.shield,0)
+        assert.equal(hit.received,8-fight.guard)
+      } else if (a==='wolf') assert.equal(fight.stagger,2)
+      else assert.equal(fight.chi,2)
+      while(fight.enemy && fight.round<32) fight=turn(fight,stance(fight)[2],s.bond)
+      assert.equal(fight.enemy,0)
+      assert.equal(fight.hp,100)
+    }
+  }
 })

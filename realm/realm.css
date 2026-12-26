@@ -2687,3 +2687,92 @@ label:has(#observation) {display:block;margin-top:12px}
   .glassBoard svg polyline {stroke-dasharray:36;animation:castLight .46s ease-out}
   @keyframes castLight {from {stroke-dashoffset:36}}
 }
+
+/* Three paths from the cover */
+.member [data-do=help] {width:36px;height:38px;font-size:19px}
+.launch {gap:clamp(12px,1.7vw,32px)}
+.launch .how {gap:.45em;border-bottom:1px solid var(--edge);white-space:nowrap}
+.launch .how:hover {border-color:var(--gold)}
+@media (max-width:840px) {
+  .member [data-do=help] {width:30px}
+  .launch {gap:3vw}
+  .launch .how {letter-spacing:.02em;font-size:clamp(13px,3.6vw,16px)}
+  #start {padding-inline:1em;letter-spacing:.08em}
+}
+@media (max-width:410px) {
+  .launch {gap:4vw}
+  .launch .how span {display:none}
+  .member .account {max-width:36vw}
+}
+@media (max-height:620px) and (orientation:landscape) and (max-width:700px) {
+  .launch .how {font-size:13px}
+  .member .account {max-width:14vw}
+  .member [data-do=help] {width:25px}
+}
+
+.rollback,.giftBanner,.traceLine {
+  margin:14px 0;padding:12px 16px;background:#144148;border-left:3px solid var(--gold);
+  color:var(--cream);line-height:1.7
+}
+.rollback b,.giftBanner,.giftRow b,.pairRows .gift,.traceLine {color:var(--gold)}
+.rollback small,.giftRow small {display:block}
+.giftRow {display:flex;gap:5px;align-items:center;padding:12px 0;border-bottom:1px solid var(--edge);font-size:14px}
+.giftRow .actor {width:14%;flex:none}
+.giftRow .actor:first-child {scale:-1 1}
+.giftRow+h3 {margin-top:22px}
+.pending {display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.sheet:has(.pending) h3 {margin-top:16px;font-size:18px}
+.pending small,#correction {color:var(--sea)}
+.pending .line {padding:10px;font-size:14px}
+.reviewBattle {color:var(--sea);white-space:nowrap;border-bottom:1px solid}
+.practice,.routeRose {
+  display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px auto;
+  width:min(100%,340px);text-align:center
+}
+.practice.phaseReview {grid-template-columns:repeat(5,minmax(0,1fr))}
+.practice.hourReview {grid-template-columns:repeat(4,minmax(0,1fr))}
+.practice button,.practice span,.routeRose span,.routeRose div {
+  display:grid;place-items:center;padding:6px 0;min-height:48px;font:600 18px var(--serif)
+}
+.practice span,.routeRose span {color:var(--gold)}
+.practice .solved:disabled {opacity:1;color:var(--ink);background:var(--sea)}
+.routeRose {width:min(100%,40vh,316px);gap:4px}
+.routeRose div {background:#132343;min-height:70px;border:1px solid var(--edge);border-radius:6px}
+.routeRose small {font:12px sans-serif;min-height:14px;color:inherit}
+.routeRose strong {font-size:23px}
+.routeRose .passed {background:#144148;color:#81ffde;border-color:var(--sea)}
+.routeRose .goal {background:#ffdf97;color:var(--ink)}
+.routeRose .picked {box-shadow:inset 0 0 0 2px #ff945c}
+.routeRose .picked small:last-child {color:#ffbc94}
+.traceLine {text-align:center}
+@media(prefers-reduced-motion:no-preference) {
+  .routeRose :is(.goal,.passed) {animation:traceStep .44s ease-out calc(var(--step)*.25s) backwards}
+  @keyframes traceStep {
+    from {background:#132343;color:var(--cream)}
+    60% {box-shadow:0 0 26px var(--gold);transform:scale(1.05)}
+  }
+}
+.sparScene {height:clamp(75px,18vh,175px);display:flex;justify-content:center;overflow:hidden}
+.sparScene .actor {height:100%;width:60%;aspect-ratio:auto;filter:drop-shadow(0 0 10px #ffdf97)}
+button.giftRow {width:100%;text-align:left;padding:8px;margin:8px 0}
+button.giftRow span {flex:1}
+button.giftRow:hover {background:#144148}
+@media(max-width:365px) {
+  .member .account span {display:none}
+  .member .account {padding:0 7px;max-width:30vw}
+  .member [data-do=sound] {width:34px}
+  .brand {font-size:22px}
+  .artbar:has(.relay) {gap:3px;font-size:11px}
+  .artbar:has(.relay) button {padding:8px 4px}
+}
+@media(max-height:660px) {
+  .sheet:has(.routeRose) {padding:16px}
+  .sheet:has(.routeRose) h2 {margin-bottom:6px}
+  .sheet:has(.routeRose) p {margin:4px 0;font-size:14px}
+  .routeRose {margin:8px auto}
+  .routeRose div {padding:2px 0;min-height:60px}
+  .traceLine {padding:6px;margin:8px 0;font-size:14px}
+}
+@media(max-width:500px) {
+  .seventh #coverLinks:not(:empty) {gap:2.5vw;font-size:clamp(11px,3vw,14px)}
+}
