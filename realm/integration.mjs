@@ -112,6 +112,21 @@ try {
       await page.tap('dialog .close')
       await page.tap('#hud [data-do="home"]')
       assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
+      await page.tap('[data-do="cover.6"]')
+      await page.reload()
+      assert.equal(await page.innerText('h1 span'),'卷七')
+      await page.tap('#start')
+      await page.tap('[data-do="borrowSand.返"]')
+      await page.tap('#task')
+      await page.tap('[data-do="seekGlass"]')
+      await page.tap('#task')
+      await page.tap('[data-do="rotateGlass.0"]')
+      await page.tap('[data-do="rotateGlass.1"]')
+      await page.tap('[data-do="lightGlass"]')
+      await page.waitForSelector('dialog #head:text("舊影")')
+      await page.tap('dialog .close')
+      await page.tap('#hud [data-do="home"]')
+      assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
       await page.tap('[data-do="cover.0"]')
       await page.tap('#start')
       const pad = await page.locator('#pad').boundingBox()
@@ -164,7 +179,7 @@ try {
       console.log(
         'PASS | ' +
           (development ? 'Vite dev' : 'Vite preview') +
-          ' | profile, PNG card, isolated tide, snow, city, marsh and wind previews, academy, touch, phone portrait/landscape, failed write, classic link',
+          ' | profile, PNG card, isolated tide, snow, city, marsh, wind and sand previews, academy, touch, phone portrait/landscape, failed write, classic link',
       )
     } finally {
       await server.close()

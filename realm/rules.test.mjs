@@ -14,7 +14,8 @@ import {
   distance,
 } from './rules.mjs'
 
-const windKeys = ['wind','season','kites','loop','windEnd','flights','windBest','trails','calendar','observations','pins']
+const sandKeys = ['sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
+const windKeys = [...sandKeys,'wind','season','kites','loop','windEnd','flights','windBest','trails','calendar','observations','pins']
 
 test('trigram codes are read up from the base', () => {
   assert.deepEqual(
@@ -62,6 +63,8 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[782,720],[830,795],[389,524],[1280,537],[736,548],[838,387],[830,858]],
     [[823,740],[1125,527],[824,496],[375,440],[1240,577],[515,620],[1180,397],[829,286],[822,849]],
     [[830,773],[840,423],[448,580],[1060,608],[831,848]],
+    [[835,769],[1090,620],[394,482],[1265,512],[495,690],[834,372],[831,830],[820,526]],
+    [[838,768],[716,520],[385,518],[834,390],[820,840],[1255,530]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -87,7 +90,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 9 },
+    { schema: 10 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -167,12 +170,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 8, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 9, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 8 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 9 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -247,7 +250,7 @@ test('the first ending determines which altar opens first and the second ending 
   assert.equal(quest(s)[0], 'lotus')
   assert.equal(quest({ ...s, ending: '山' })[0], 'bell')
   for (const patch of [{ map: 3 }, { ending: '' }, { companion: 'dragon' }, { tide: 5 },
-    { finale: '燈' }, { chase: true }, { shells: 8 }, { ranks: [0,1,0,0,0,0,0] }, { ranks: [4,0,0,0,0,0,0] },
+    { finale: '燈' }, { chase: true }, { shells: 8 }, { ranks: [0,1,0,0,0,0,0,0] }, { ranks: [4,0,0,0,0,0,0,0] },
     { studyRing: 1024 }, { title: '隨意' }, { honours: ['燈','燈'] }])
     assert.equal(usable({ ...s, ...patch }), false)
   assert.ok(usable({ ...s, tide: 4, victories: 2, finale: '燈', honours: ['燈'], companion: 'dragon' }))
@@ -273,8 +276,8 @@ test('training spends finite rewards for the active spirit and changes battle', 
   assert.equal(pearls(s), 1)
   assert.ok(train(s))
   assert.equal(train(s), false)
-  assert.deepEqual(s.ranks, [1,0,0,0,0,0,0])
-  assert.equal(usable({ ...s, ranks: [2,0,0,0,0,0,0] }), false)
+  assert.deepEqual(s.ranks, [1,0,0,0,0,0,0,0])
+  assert.equal(usable({ ...s, ranks: [2,0,0,0,0,0,0,0] }), false)
   assert.ok(duel(s).guard > duel(island()).guard)
   s.shells = 7
   assert.equal(pearls(s), 3)
@@ -287,7 +290,7 @@ test('training spends finite rewards for the active spirit and changes battle', 
 const summit = () => ({ ...island(), tide:4, victories:4, finale:'燈', honours:['燈'], map:3 })
 test('volume two saves keep their progress and gain an empty fourth bond', async () => {
   const { loadJourney } = await import('./rules.mjs')
-  const current = { ...summit(), map:2, companion:'dragon', ranks:[1,0,3,0,0,0,0], note:'歸潮' }
+  const current = { ...summit(), map:2, companion:'dragon', ranks:[1,0,3,0,0,0,0,0], note:'歸潮' }
   const old = { ...current, schema:4, ranks:[1,0,3] }
   for (const k of [...windKeys,'mist','tiles','crossing','marshEnd','marshBook','recordTurns','square','awakened','teams','clock','gears','hour','blueprint','valve','studies','cityEnd','clocks','best','reserve','paths','coverIndex','peak','feathers','starlit','skyEnding','skies']) Reflect.deleteProperty(old,k)
   assert.deepEqual(loadJourney(old), current)
@@ -299,7 +302,7 @@ test('snow pass follows the previous ending and gates the summit and secret endi
   assert.ok(usable(s))
   assert.equal(quest({ ...s, peak:1 })[0], 'maple')
   assert.equal(quest({ ...s, peak:1, finale:'潮' })[0], 'ice')
-  for (const patch of [{ map:4 }, { peak:5 }, { feathers:8 }, { ranks:[0,0,0,1,0,0,0] }, { companion:'bird' },
+  for (const patch of [{ map:4 }, { peak:5 }, { feathers:8 }, { ranks:[0,0,0,1,0,0,0,0] }, { companion:'bird' },
     { peak:6, starlit:true, skyEnding:'信', skies:['信'] }, { skies:['天','天'] }, { skies:['風'] }])
     assert.equal(usable({ ...s, ...patch }), false)
   assert.ok(usable({ ...s, peak:6, starlit:true, skyEnding:'信', skies:['信'], feathers:7, companion:'bird' }))
@@ -334,7 +337,7 @@ test('active arts require training, have distinct effects and recharge in three 
 })
 
 const market = () => ({ ...summit(), peak:6, starlit:true, skyEnding:'路', skies:['路'],
-  map:5, x:830,y:740, ranks:[1,0,2,1,0,0,0], companion:'dragon', reserve:'bird' })
+  map:5, x:830,y:740, ranks:[1,0,2,1,0,0,0,0], companion:'dragon', reserve:'bird' })
 test('a schema 5 journey keeps all four ranks and opens the city from the observatory',async () => {
   const { loadJourney } = await import('./rules.mjs')
   const now = { ...market(), map:4, reserve:'', note:'雲上來信' }
@@ -354,9 +357,9 @@ test('the watch crosses midnight and awards only one pearl for all twelve branch
 test('the city gates, training and remembered endings reject invalid saves',()=>{
   const s = market()
   assert.ok(usable(s))
-  for (const patch of [{reserve:'dragon'},{reserve:'wolf'},{reserve:'qilin'},{paths:[1,0,0,0,0,0,0]},
+  for (const patch of [{reserve:'dragon'},{reserve:'wolf'},{reserve:'qilin'},{paths:[1,0,0,0,0,0,0,0]},
     {hour:12},{studies:4096},{gears:1},{blueprint:true},{map:6},{clock:2},{valve:'水'},
-    {clocks:['晨','晨']},{clocks:['toString']},{coverIndex:7},{cityEnd:'晨'},{companion:'qilin'}])
+    {clocks:['晨','晨']},{clocks:['toString']},{coverIndex:8},{cityEnd:'晨'},{companion:'qilin'}])
     assert.equal(usable({...s,...patch}),false)
   const end = {...s,clock:3,gears:7,map:6,valve:'水',victories:6,best:10,clocks:['傳'],cityEnd:'傳'}
   assert.equal(usable(end),false)
@@ -377,8 +380,8 @@ test('one relay keeps the round, grants energy and swaps the active art and trai
   assert.equal(s.companion,'dragon')
   assert.equal(relay({...duel(s),chi:0}).chi,1)
   assert.equal(relay({...duel(s),hp:0}),null)
-  assert.equal(turn(duel({...s,paths:[0,0,1,0,0,0,0]}),21,'月白').damage,39)
-  assert.equal(duel({...s,paths:[0,0,2,0,0,0,0]}).guard,6)
+  assert.equal(turn(duel({...s,paths:[0,0,1,0,0,0,0,0]}),21,'月白').damage,39)
+  assert.equal(duel({...s,paths:[0,0,2,0,0,0,0,0]}).guard,6)
 })
 test('valves alter combat and the fourth bell requires a joint attack or art',()=>{
   const s = {...market(),map:6,clock:2,gears:7,victories:5}
@@ -392,7 +395,7 @@ test('valves alter combat and the fourth bell requires a joint attack or art',()
   assert.ok(turn(heavy,20,'月白').received>0)
   assert.equal(turn(heavy,8,'月白').received,0)
   assert.equal(stance({...heavy,round:5,enemy:100})[1],'逆轉')
-  const q = turn(duel({...s,companion:'qilin',ranks:[0,0,0,1,1,0,0]}),15,'月白')
+  const q = turn(duel({...s,companion:'qilin',ranks:[0,0,0,1,1,0,0,0]}),15,'月白')
   assert.equal(q.chi,1)
 })
 
@@ -400,7 +403,7 @@ const marsh = () => ({ ...market(),clock:3,gears:7,cityEnd:'晨',clocks:['晨'],
   valve:'火',map:7,victories:6,x:830,y:790 })
 test('old city saves keep ranks and talents and cannot smuggle new progress into a migration', async () => {
   const {loadJourney} = await import('./rules.mjs')
-  const now = {...marsh(),map:6,paths:[0,0,2,0,0,0,0]}
+  const now = {...marsh(),map:6,paths:[0,0,2,0,0,0,0,0]}
   const old = {...now,schema:6,paths:now.paths.slice(0,5),ranks:now.ranks.slice(0,5)}
   for(const k of [...windKeys,'mist','tiles','crossing','marshEnd','marshBook','recordTurns','square','awakened','teams']) Reflect.deleteProperty(old,k)
   assert.deepEqual(loadJourney(old),now)
@@ -453,7 +456,7 @@ test('every formation offers exactly one answer, the mirror pairs sum to ten and
 })
 test('only the active third-rank finisher awakens, including after a relay',async()=>{
   const {awaken,relay}=await import('./rules.mjs')
-  const s={...marsh(),reserve:'bird',ranks:[1,0,2,3,0,0,0]}
+  const s={...marsh(),reserve:'bird',ranks:[1,0,2,3,0,0,0,0]}
   const b={...duel(s),enemy:1}
   assert.equal(awaken(s,turn(b,15,s.bond)),false)
   assert.equal(awaken(s,turn(relay(b),stance(b)[2],s.bond)),false)
@@ -500,7 +503,7 @@ test('only the active spirit learns its own seasons, and each season grants just
   assert.equal(duel(s).trail,2)
   assert.equal(relay(duel(s)).trail,0)
   for(const patch of [{calendar:0x1000000},{pins:[0,0]},{pins:[24]},{observations:Array(24).fill('x'.repeat(81))},
-    {trails:[0,0,0,0,0,0,15]},{trails:Array(7).fill(0)},{windEnd:'遠'},{season:4},{loop:true},{wind:2},{map:10}])
+    {trails:[0,0,0,0,0,0,15,0]},{trails:Array(7).fill(0)},{windEnd:'遠'},{season:4},{loop:true},{wind:2},{map:10}])
     assert.equal(usable({...s,...patch}),false)
 })
 test('the sun advances in 15 degree steps, a complete calendar rewards study once',async()=>{
@@ -517,7 +520,7 @@ test('the sun advances in 15 degree steps, a complete calendar rewards study onc
 })
 test('wind battle tracks the wheel, rewards familiar seasons and announces the sixth attack',async()=>{
   const {moves,forecast,seasons} = await import('./rules.mjs')
-  const s={...valley(),map:10,wind:2,kites:15,victories:9,trails:[0,0,0,0,0,15,0]}
+  const s={...valley(),map:10,wind:2,kites:15,victories:9,trails:[0,0,0,0,0,15,0,0]}
   assert.ok(usable(s))
   let b=duel(s)
   assert.equal(turn(b,41,s.bond).received,51)
@@ -539,4 +542,78 @@ test('wind battle tracks the wheel, rewards familiar seasons and announces the s
   const healed=turn({...duel({...s,companion:'hare'}),rank:1,hp:68,chi:0},15,s.bond)
   assert.equal(healed.hp,93)
   assert.equal(healed.chi,2)
+})
+
+const oasisSave = ()=>({...valley(),wind:3,kites:15,victories:10,trails:[0,0,0,0,0,15,0,0],
+  windEnd:'返',flights:['返'],windBest:14,map:11,x:835,y:769})
+test('the v8 terrace upgrades to the caravan route with its stories, notes and spirits intact',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const s={...oasisSave(),map:10,pins:[5],face:13,companion:'hare',coverIndex:6}
+  s.observations[5]='茶香'
+  const old={...s,schema:8}
+  for(const k of sandKeys) Reflect.deleteProperty(old,k)
+  for(const k of ['trails','paths','ranks']) old[k]=old[k].slice(0,7)
+  assert.deepEqual(loadJourney(old),s)
+  assert.equal(quest(s)[0],'reel')
+  for(const patch of [{face:15},{sand:1},{coverIndex:7},{companion:'stag'},{map:11},{trails:s.trails}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  for(const patch of [{mirrors:1},{sand:2},{map:12},{sandEnd:'燈'},{caravans:['路','路']},{review:256},
+    {links:[0]},{links:Array(28).fill(1)},{compass:-1},{windEnd:''},{companion:'stag'}])
+    assert.equal(usable({...s,...patch}),false)
+})
+test('every mirror array has a unique path, and the hint repairs any wrong turn',async()=>{
+  const {mirrorBoards,lightPath,mirrorHint}=await import('./rules.mjs')
+  for(const [i,board] of mirrorBoards.entries()){
+    assert.ok(!lightPath(i,board.start).solved)
+    const all=Array.from({length:1<<board.tiles.length},(_,j)=>j)
+    assert.equal(all.filter(m=>lightPath(i,m).solved).length,1)
+    for(let mask of all){
+      for(let j=0;j<board.tiles.length && !lightPath(i,mask).solved;j++) mask^=1<<mirrorHint(i,mask)
+      assert.ok(lightPath(i,mask).solved)
+      assert.deepEqual(lightPath(i,mask).points.at(-1),board.goal)
+    }
+  }
+})
+test('opposite bearings, clockwise turns and eclipses stay playable for all prior endings',async()=>{
+  const {compassGua,bearings,moves,bearingAttack}=await import('./rules.mjs')
+  assert.deepEqual(compassGua.map((n,i)=>gua[n][0]+bearings[i]),['坎北','艮東北','震東','巽東南','離南','坤西南','兌西','乾西北'])
+  for(const windEnd of ['返','遠','環']){
+    const s={...oasisSave(),windEnd,flights:[windEnd],loop:true,map:12,sand:2,mirrors:7,victories:11}
+    assert.ok(usable(s))
+    let b=duel(s)
+    assert.equal(stance({...b,round:4})[2],8)
+    assert.equal(bearingAttack({...b,enemy:3}).rotation,4)
+    assert.equal(bearingAttack({...b,round:3}).rotation,2)
+    while(b.enemy){
+      const id=stance(b)[2]
+      assert.ok(moves(b).some(a=>a[2]===id))
+      b=turn(b,id,s.bond)
+      assert.equal(b.hp,100)
+      assert.ok(b.round<30)
+    }
+  }
+})
+test('a pair shares its stars when swapped and at three stars relay can heal once',async()=>{
+  const {duos,duoIndex,deepen,relay}=await import('./rules.mjs')
+  const s={...oasisSave(),map:12,sand:2,mirrors:7,victories:13,reserve:'dragon'}
+  assert.equal(duos.length,28)
+  s.ranks[5]=1
+  const id=duoIndex(s)
+  const weak=stance(duel(s))[2]
+  const hit=()=>turn(duel(s),weak,s.bond).damage
+  const before=hit()
+  for(let i=0;i<3;i++) assert.ok(deepen(s))
+  assert.equal(deepen(s),false)
+  assert.equal(hit(),before+9)
+  const open={...duel(s),stagger:2,chi:2}
+  assert.equal(turn(open,8,s.bond).damage-turn({...open,link:0},8,s.bond).damage,2*(9+24))
+  assert.ok(usable(s))
+  const swapped={...s,companion:'dragon',reserve:'tiger'}
+  assert.equal(duoIndex(swapped),id)
+  const second=relay({...duel(swapped),hp:61})
+  assert.equal(second.hp,81)
+  assert.equal(relay(second),null)
+  const stag=turn({...duel(s),rank:1,companion:'stag',meds:0},15,s.bond)
+  assert.equal(stag.stagger,2)
+  assert.equal(stag.meds,1)
 })

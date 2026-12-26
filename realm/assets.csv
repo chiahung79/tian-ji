@@ -1,6 +1,6 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列二十張圖及自繪標題圖示,未決定,待確認,playtest-only
-realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列二十張圖及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/index.html,file,天機官網與照夜行含下列二十四張圖及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列二十四張圖及自繪標題圖示,未決定,待確認,playtest-only
 realm/art/actors.webp,file,TianJi-RPG.zip 角色圖集,未決定,待確認,playtest-only
 realm/art/lake.webp,file,TianJi-RPG.zip 月湖白狐,未決定,待確認,playtest-only
 realm/art/village.webp,file,TianJi-RPG.zip 棲霞村,未決定,待確認,playtest-only
@@ -21,3 +21,7 @@ realm/art/valley.webp,file,本專案以圖像生成工具製作棲風谷,未決�
 realm/art/terrace.webp,file,本專案以圖像生成工具製作懸歲臺,未決定,待確認,playtest-only
 realm/art/hare.webp,file,本專案以圖像生成工具製作望舒,未決定,待確認,playtest-only
 realm/art/kiteboy.webp,file,本專案以圖像生成工具製作阿衡,未決定,待確認,playtest-only
+realm/art/oasis.webp,file,本專案以圖像生成工具製作流沙驛,未決定,待確認,playtest-only
+realm/art/cavern.webp,file,本專案以圖像生成工具製作千燈窟,未決定,待確認,playtest-only
+realm/art/stag.webp,file,本專案以圖像生成工具製作星砂,未決定,待確認,playtest-only
+realm/art/guide.webp,file,本專案以圖像生成工具製作岑絮,未決定,待確認,playtest-only
