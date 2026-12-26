@@ -1,20 +1,25 @@
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-export function assemble(classic = './duchuan/') {
+export function assemble(classic = './duchuan/', prefix = '') {
   const read = (name, format = 'utf8') => readFileSync(new URL(name, import.meta.url), format)
   const css = read('realm.css').replace(
-    /art\/(\w+)\.webp/g,
-    (src) => 'data:image/webp;base64,' + read(src, 'base64'),
+    /art\/\w+\.(webp|svg)/g,
+    (src, ext) => classic ? prefix + src :
+      'data:image/' + (ext==='svg'?'svg+xml':ext) + ';base64,' + read(src, 'base64'),
   )
   const rules = read('rules.mjs').replace(/^export /gm, '')
   const game = read('game.mjs').replace(/^import\s*\{[^}]*\}\s*from\s*['"]\.\/rules\.mjs['"];?/m, '')
-  const js = `"use strict";(()=>{const classic=${JSON.stringify(classic)};\n${rules}\n${game}\n})();`.replace(
+  const scored = game.replace(/sound\/\w+\.mp3/g,
+    src => classic ? prefix + src : 'data:audio/mpeg;base64,' + read(src,'base64'))
+  const js = `"use strict";(()=>{const classic=${JSON.stringify(classic)};\n${rules}\n${scored}\n})();`.replace(
     /\r\n?/g,
     '\n',
   )
   const digest = createHash('sha256').update(js).digest('base64')
   return read('shell.html')
     .replace('SCRIPT_HASH', digest)
+    .replace('img-src data:', classic ? "img-src 'self' data:" : 'img-src data:')
+    .replace('media-src data:', classic ? "media-src 'self'" : 'media-src data:')
     .replace('/* STYLE */', () => css)
     .replace('/* GAME */', () => js)
 }

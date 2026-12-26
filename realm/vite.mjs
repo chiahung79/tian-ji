@@ -16,7 +16,7 @@ export default {
           if (path !== '/' && path !== '/index.html') return next()
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
           res.setHeader('Cache-Control', 'no-store')
-          res.end(assemble())
+          res.end(assemble('./duchuan/', '/realm/'))
         })
       },
     },

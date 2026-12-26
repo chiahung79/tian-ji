@@ -72,9 +72,9 @@ try {
   const journey={...student,started:true,mirror:true,fox:true,fire:true,thunder:true,wolf:true,
     ending:'村',victories:12,tide:4,finale:'燈',honours:['燈'],peak:6,starlit:true,skyEnding:'路',skies:['路'],
     clock:3,gears:7,valve:'火',best:10,cityEnd:'晨',clocks:['晨'],mist:3,tiles:7,crossing:'舟',
-    marshEnd:'圖',marshBook:['圖'],recordTurns:12,wind:3,kites:15,trails:[0,0,0,0,0,15,0,0],
+    marshEnd:'圖',marshBook:['圖'],recordTurns:12,wind:3,kites:15,trails:[0,0,0,0,0,15,0,0,0],
     windBest:11,windEnd:'返',flights:['返'],sand:2,mirrors:7,map:12,x:835,y:769,
-    note:'沙海',pins:[2],marks:[3],ranks:[1,0,0,0,0,0,1,0],companion:'hare'}
+    note:'沙海',pins:[2],marks:[3],ranks:[1,0,0,0,0,0,1,0,0],companion:'hare'}
   journey.cards[2]='泉'
   journey.observations[0]='微風'
   assert.ok(usable(journey))
@@ -161,7 +161,7 @@ try {
     return actor.top>=box.top-1 && actor.bottom<=box.bottom+1
   }))
   await snap('spar')
-  for (const [n,gift] of ['月下守心','雙牙裂陣','潮回星轉'].entries()) {
+  for (const [n,gift] of ['月下守心','雙牙裂陣','潮回星轉','燈照飛羽'].entries()) {
     await click('sparPair.'+n)
     assert.match(await page.innerText('.relay'),new RegExp(gift))
     await click('relay')

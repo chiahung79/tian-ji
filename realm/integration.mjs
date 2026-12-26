@@ -127,6 +127,25 @@ try {
       await page.tap('dialog .close')
       await page.tap('#hud [data-do="home"]')
       assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
+      await page.tap('[data-do="cover.7"]')
+      await page.reload()
+      assert.equal(await page.innerText('h1 span'),'卷八')
+      await page.evaluate(async()=>{
+        await Promise.all(['rain.webp','crane.webp','strings.svg'].map(file=>{
+          const img=new Image()
+          img.src=(getComputedStyle(document.documentElement).getPropertyValue('--rain')
+            .includes('/realm/art/')?'/realm/art/':'art/')+file
+          return img.decode()
+        }))
+      })
+      await page.tap('#start')
+      await page.tap('[data-do="borrowRain.燈"]')
+      await page.tap('#task')
+      await page.tap('[data-do="listen"]')
+      await page.waitForSelector('dialog #head:text("琴亭")')
+      await page.tap('dialog .close')
+      await page.tap('#hud [data-do="home"]')
+      assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), member)
       await page.tap('[data-do="cover.0"]')
       await page.tap('#start')
       const pad = await page.locator('#pad').boundingBox()
@@ -179,7 +198,7 @@ try {
       console.log(
         'PASS | ' +
           (development ? 'Vite dev' : 'Vite preview') +
-          ' | profile, PNG card, isolated tide, snow, city, marsh, wind and sand previews, academy, touch, phone portrait/landscape, failed write, classic link',
+          ' | profile, PNG card, isolated tide, snow, city, marsh, wind, sand and rain previews, academy, touch, phone portrait/landscape, failed write, classic link',
       )
     } finally {
       await server.close()

@@ -13,7 +13,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:unit": "vitest run",
     "test:rpg": "node --test realm/rules.test.mjs",
-    "test:rpg:e2e": "node realm/journey.mjs && node realm/integration.mjs && node realm/practice.mjs",
+    "test:rpg:e2e": "node realm/journey.mjs && node realm/integration.mjs && node realm/practice.mjs && node realm/rain.mjs",
     "build": "vite build && node realm/build.mjs",
     "preview": "vite preview --outDir realm/dist --host 127.0.0.1 --port 4174 --strictPort",
     "preview:classic": "vite preview --port 4173 --strictPort",
