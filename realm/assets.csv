@@ -1,6 +1,6 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列三十八張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
-realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列三十八張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/index.html,file,天機官網與照夜行含下列四十一張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列四十一張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
 realm/art/actors.webp,file,TianJi-RPG.zip 角色圖集,未決定,待確認,playtest-only
 realm/art/lake.webp,file,TianJi-RPG.zip 月湖白狐,未決定,待確認,playtest-only
 realm/art/village.webp,file,TianJi-RPG.zip 棲霞村,未決定,待確認,playtest-only
@@ -39,5 +39,8 @@ realm/art/whale.webp,file,本專案以圖像生成工具製作渡鯨無舟,未�
 realm/art/pass.webp,file,本專案以圖像生成工具製作寒鐵關,未決定,待確認,playtest-only
 realm/art/kiln.webp,file,本專案以圖像生成工具製作逆火劍爐,未決定,待確認,playtest-only
 realm/art/beast.webp,file,本專案以圖像生成工具製作赤獬吞鋒,未決定,待確認,playtest-only
+realm/art/brook.webp,file,本專案以圖像生成工具製作桃溪埠,未決定,待確認,playtest-only
+realm/art/lotus.webp,file,本專案以圖像生成工具製作沉月臺,未決定,待確認,playtest-only
+realm/art/koi.webp,file,本專案以圖像生成工具製作歲鯉流年,未決定,待確認,playtest-only
 realm/sound/inn.mp3,file,本專案使用 Sound 生成流沙驛原創配樂並調整淡入淡出,未決定,待確認,playtest-only
 realm/sound/lantern.mp3,file,本專案使用 Sound 生成千燈窟原創配樂並調整淡入淡出,未決定,待確認,playtest-only

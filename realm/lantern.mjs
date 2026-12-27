@@ -67,6 +67,8 @@ try {
   console.log('PASS | eight compass lessons, hints, pinned course and trial isolation')
 
   const old={...afterMoon(fresh()),map:18,patterns:15,silk:3,silkEnd:'織',silks:['織'],silkBest:14,victories:18,schema:13}
+  Reflect.deleteProperty(old,'termStudy')
+  Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])

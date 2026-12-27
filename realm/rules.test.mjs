@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -77,6 +77,8 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[835,780],[753,506],[1090,591],[501,635],[1250,725],[835,820]],
     [[835,780],[531,630],[835,450],[348,549],[1265,571],[1075,723],[835,824]],
     [[835,780],[865,626],[835,481],[392,606],[1233,624],[835,825]],
+    [[835,780],[580,638],[382,527],[1290,547],[1094,761],[835,450],[835,824]],
+    [[835,780],[926,641],[718,478],[1288,565],[398,592],[835,824]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -102,7 +104,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 16 },
+    { schema: 17 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -182,12 +184,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 15, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 16, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 15 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 16 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -951,10 +953,12 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
+  Reflect.deleteProperty(old,'termStudy')
+  Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:15,lamps:fresh().lamps,forge:fresh().forge})
+  assert.deepEqual(saved,{...old,schema:16,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1064,9 +1068,11 @@ function forgeSave() {
 test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
   const {loadJourney,gearOpen}=await import('./rules.mjs')
   const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
+  Reflect.deleteProperty(old,'termStudy')
+  Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   const save=loadJourney(old)
-  assert.deepEqual(save,{...old,schema:15,forge:fresh().forge})
+  assert.deepEqual(save,{...old,schema:16,termStudy:0,termReview:0,forge:fresh().forge})
   for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
     assert.equal(loadJourney({...old,...patch}),null)
   const s=forgeSave()
@@ -1185,4 +1191,150 @@ test('all three styles can clear both modes without the hard-only prize',async()
       assert.equal(f.best[Number(hard)],f.turns)
     }
   }
+})
+
+function brookSave() {
+  const s={...forgeSave(),map:22,victories:22}
+  Object.assign(s.forge,{clues:7,end:'渡',book:['渡'],floor:3,turns:27,best:[27,0]})
+  return s
+}
+test('schema 15 preserves forge builds, and rejects premature seasons, courses and new gear',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const s={...brookSave(),map:21,plan:['forgeStudy']}
+  s.forge.gear=[2,2,3]
+  s.forge.sets[1]=[1,2,2,3]
+  const old=structuredClone(s)
+  old.schema=15
+  delete old.termStudy
+  delete old.termReview
+  delete old.forge.spring
+  assert.deepEqual(loadJourney(old),s)
+  for(const patch of [{map:22},{plan:['springStudy']},{termReview:1},{termStudy:1},{forge:s.forge}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  for(const patch of [{map:23},{termStudy:0x1000000},{termReview:-1},{forge:{...s.forge,gear:[4,0,0]}}])
+    assert.equal(usable({...s,...patch}),false)
+  for(const patch of [{origin:'守'},{origin:3},{seeds:1},{book:['信']},{stage:1},{letter:true},
+    {care:[0,0,0]},{seeds:7,origin:'渡',care:[-1,-1,11]},{best:[1,19]},{end:'信'}])
+    assert.equal(usable({...s,forge:{...s.forge,spring:{...s.forge.spring,...patch}}}),false)
+})
+test('season wheel preserves the position in each season and links only missed answers to review',async()=>{
+  const {seasonRiddle,moves,missedLesson,longitude,pearls}=await import('./rules.mjs')
+  const s=brookSave()
+  s.forge.spring.origin='斷'
+  const b=duel(s), distinct=new Set()
+  for(let round=0;round<24;round++){
+    const current={...b,round}
+    const [origin,label,weak]=stance(current)
+    const source=round*5%24
+    distinct.add(origin)
+    assert.equal(weak-110,(source+({進一季:6,退一季:18,隔兩季:12})[label])%24)
+    assert.equal((longitude(weak-110)-longitude(source)+360)%360,({進一季:90,退一季:270,隔兩季:180})[label])
+    const choices=moves(current).slice(0,4).map(a=>a[2])
+    assert.equal(new Set(choices).size,4)
+    assert.ok(choices.includes(weak))
+    assert.equal(seasonRiddle(source).answer,weak-110)
+    assert.deepEqual(missedLesson(current,choices.find(i=>i!==weak)),{field:'termReview',index:source})
+    for(const id of [weak,8,9,15]) assert.equal(missedLesson(current,id),null)
+  }
+  assert.equal(distinct.size,24)
+  assert.equal(pearls({...s,termStudy:0xffffff}),pearls(s)+1)
+  assert.equal(duel({...s,termStudy:0xffffff}).chi,Math.min(2,b.chi+1))
+})
+test('each seed unlocks only its named gear, and set bonuses follow the active loadout',async()=>{
+  const {gearOpen,validBuild}=await import('./rules.mjs')
+  const s=brookSave(), f=s.forge
+  f.spring.origin='渡'
+  f.spring.seeds=1
+  assert.ok(gearOpen(f,0,4))
+  assert.equal(gearOpen(f,1,4),false)
+  assert.equal(gearOpen(f,2,5),false)
+  assert.equal(validBuild(f,[1,4,4,5]),false)
+  f.spring.seeds=7
+  assert.ok(validBuild(f,[1,4,4,5]))
+  const hit=b=>turn(b,stance(b)[2],s.bond)
+  const bare=duel(s)
+  f.gear=[4,0,0]
+  const one=duel(s)
+  f.gear=[4,4,0]
+  const two=duel(s)
+  f.gear=[4,4,5]
+  const three=duel(s)
+  assert.equal(hit(one).damage-hit(bare).damage,14)
+  assert.equal(hit(two).damage-hit(one).damage,7)
+  assert.equal(two.shield,33)
+  assert.equal(hit({...three,stagger:2}).damage-hit({...two,stagger:2}).damage,32)
+  assert.equal(turn(three,15,s.bond).damage-turn(two,15,s.bond).damage,16)
+  assert.ok(usable(s))
+})
+test('feeding binds its bonus to the current pet, while the charged koi can guard or strike only once',async()=>{
+  const {feedKoi,relay,koiArt}=await import('./rules.mjs')
+  const s=brookSave()
+  Object.assign(s.forge.spring,{origin:'渡',seeds:3})
+  assert.ok(feedKoi(s,0))
+  assert.equal(feedKoi(s,0),false)
+  assert.equal(feedKoi(s,2),false)
+  const b=duel(s)
+  assert.equal(b.affinity,1)
+  assert.equal(relay(b).affinity,0)
+  assert.equal(koiArt(b,'strike'),null)
+  const hit=x=>turn(x,stance(x)[2],s.bond)
+  const charged=hit(hit(b))
+  assert.equal(charged.ripple,2)
+  const ward=koiArt({...charged,hp:60},'guard')
+  assert.equal(ward.hp,66)
+  assert.equal(ward.shield,17)
+  assert.equal(koiArt(ward,'guard'),null)
+  const strike=koiArt(charged,'strike')
+  assert.equal(strike.round,charged.round)
+  assert.equal(hit(strike).damage-hit(charged).damage,64)
+  assert.equal(hit(strike).splash,0)
+  assert.equal(duel({...s,map:21}).koi,1)
+  assert.equal(duel({...s,map:19}).koi,0)
+  assert.ok(usable(s))
+})
+test('two seeds open the bridge, all three and a letter unlock the reunion, and drought has a deadline',async()=>{
+  const {finishSpring,koiArt,feedKoi,rollbackCounts}=await import('./rules.mjs')
+  const s=brookSave(),p=s.forge.spring
+  assert.equal(quest(s)[0],'miller')
+  p.origin='渡'
+  p.seeds=1
+  assert.equal(quest(s)[0],'seed1')
+  p.seeds=3
+  assert.equal(quest(s)[0],'redBridge')
+  const win=()=>{
+    let b=duel(s)
+    while(b.hp && b.enemy && b.round<50) {
+      if(b.ripple===2) b=koiArt(b,'strike')
+      b=turn(b,stance(b)[2],s.bond)
+    }
+    assert.ok(finishSpring(s,b))
+    assert.ok(usable(s))
+    return b
+  }
+  const shadow=win()
+  assert.equal(finishSpring(s,shadow),false)
+  s.map=23
+  assert.equal(quest(s)[0],'koi')
+  win()
+  assert.equal(quest(s)[0],'tree')
+  p.end='信'
+  p.book=['信']
+  assert.equal(usable(s),false)
+  p.letter=true
+  assert.equal(usable(s),false)
+  p.seeds=7
+  for(let i=0;i<3;i++) assert.ok(feedKoi(s,i))
+  assert.ok(usable(s))
+  s.forge.gear=[4,4,5]
+  s.forge.style=1
+  const last={...duel(s),round:17}
+  const lost=turn(last,stance(last)[2],s.bond)
+  assert.ok(lost.expired && !lost.hp)
+  assert.equal(finishSpring(s,lost),false)
+  assert.equal(p.best[1],0)
+  const victory=win()
+  assert.equal(finishSpring(s,victory),false)
+  assert.equal(p.best[1],victory.round)
+  assert.ok(p.best[1]<=18)
+  assert.equal(rollbackCounts(s,brookSave()).endings,1)
 })

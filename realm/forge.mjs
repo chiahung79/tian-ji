@@ -70,6 +70,8 @@ try {
   old.ranks[10]=3
   Object.assign(old.lamps,{won:true,best:14,found:7,choices:[1,1,2],end:'同',book:['同']})
   old.lamps.marks[0]=7
+  Reflect.deleteProperty(old,'termStudy')
+  Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])
   await page.reload()
