@@ -901,7 +901,7 @@ function interact(id) {
   if (id==='bonds') return bonds()
   if (id==='bond0' || id==='bond1') return oldBell(Number(id.at(-1)))
   if (s.map>=26) return glazeInteraction(id)
-  if (s.map>=24) return frostInteraction(id)(id)
+  if (s.map>=24) return frostInteraction(id)
   if (s.map>=22) return springInteraction(id)
   if (s.map>=20) return forgeInteraction(id)
   if (s.map===19 || s.lamps.trip) return lampInteraction(id)
