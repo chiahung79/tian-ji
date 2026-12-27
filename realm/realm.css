@@ -2399,7 +2399,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   --tiger:url(art/tiger.webp);
 }
 #home.fifth {--isle:var(--marsh);--dragon:var(--tiger)}
-:is(.fifth,.sixth,.seventh,.eighth,.ninth) .coverDragon {width:min(50vw,88vh);filter:drop-shadow(0 20px 19px #032b40aa)}
+:is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {width:min(50vw,88vh);filter:drop-shadow(0 20px 19px #032b40aa)}
 .eyebrow button b {font-weight:inherit}
 .marsh {background:var(--marsh) center/cover}
 .court {background:var(--court) center/cover}
@@ -2420,9 +2420,9 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 .marshDuel {--scene:var(--marsh)}
 .courtDuel {--scene:var(--court)}
 #duel.marshDuel,#duel.courtDuel {background:linear-gradient(#052639c2,#1021372b 39%,#03203ec4 93%),var(--scene) center/cover}
-:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
-:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) .intent b {color:#ffe2a3}
-:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) .spell strong {font-variant-numeric:lining-nums}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) .intent b {color:#ffe2a3}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) .spell strong {font-variant-numeric:lining-nums}
 .jadeBoard,.jadeSample {
   display:grid;grid-template-columns:repeat(3,1fr);position:relative;
   width:min(85%,32vh,290px);margin:16px auto;aspect-ratio:1;
@@ -2447,16 +2447,16 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .eyebrow button {font-size:clamp(13px,3.5vw,16px)}
 }
 @media(max-width:760px), (max-aspect-ratio:4/5) {
-  :is(.fifth,.sixth,.seventh,.eighth,.ninth) article {margin-bottom:1vh}
-  :is(.fifth,.sixth,.seventh,.eighth,.ninth) .coverDragon {top:27svh;width:min(75vw,39svh)}
+  :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) article {margin-bottom:1vh}
+  :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {top:27svh;width:min(75vw,39svh)}
   .jadeBoard {width:min(85%,245px)}
-  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
+  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
 }
 @media(max-height:660px) and (orientation:portrait) {
-  :is(.fifth,.sixth,.seventh,.eighth,.ninth) .coverDragon {top:29svh;width:min(56vw,30svh)}
+  :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {top:29svh;width:min(56vw,30svh)}
 }
 @media(max-height:620px) and (orientation:landscape) {
-  :is(.fifth,.sixth,.seventh,.eighth,.ninth) .coverDragon {width:75vh;top:45%}
+  :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {width:75vh;top:45%}
   .eyebrow button {font-size:11px}
 }
 @media(max-width:720px) and (orientation:landscape) {
@@ -2496,8 +2496,8 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 }
 @media(max-width:760px) and (orientation:portrait) and (max-height:800px) {
   .sealGrid {left:44%;width:min(16vw,11vh);font-size:min(3.6vw,2.5vh)}
-  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) .fighter {left:2%;width:min(33vw,24vh)}
-  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) .monster {right:1%;width:min(45vw,28vh)}
+  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) .fighter {left:2%;width:min(33vw,24vh)}
+  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) .monster {right:1%;width:min(45vw,28vh)}
 }
 
 /* Volume six · seasonal winds */
@@ -2627,7 +2627,7 @@ label:has(#observation) {display:block;margin-top:12px}
 }
 .oasisDuel {--scene:var(--oasis)}
 .cavernDuel {--scene:var(--cavern)}
-#duel:is(.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel) {background:linear-gradient(#081333ca,transparent 38%,#0d112cba 90%),var(--scene) center/cover}
+#duel:is(.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel) {background:linear-gradient(#081333ca,transparent 38%,#0d112cba 90%),var(--scene) center/cover}
 .oasisDuel .monster {filter:sepia(.9) brightness(.6) drop-shadow(0 0 12px #ffb131)}
 .cavernDuel .monster {filter:drop-shadow(0 0 9px #ffdf9da3)}
 .glassBoard {
@@ -2774,7 +2774,7 @@ button.giftRow:hover {background:#144148}
   .traceLine {padding:6px;margin:8px 0;font-size:14px}
 }
 @media(max-width:500px) {
-  :is(.seventh,.eighth,.ninth) #coverLinks:not(:empty) {gap:2.5vw;font-size:clamp(11px,3vw,14px)}
+  :is(.seventh,.eighth,.ninth,.tenth) #coverLinks:not(:empty) {gap:2.5vw;font-size:clamp(11px,3vw,14px)}
 }
 
 /* 卷八 */
@@ -2944,4 +2944,102 @@ button.giftRow:hover {background:#144148}
 }
 @media(max-height:660px) and (orientation:portrait) {
   #home.ninth .coverDragon {width:min(65vw,31svh);top:29svh}
+}
+
+/* 丹楓里與雲錦臺 */
+:root {
+  --brocade:url(art/brocade.webp);
+  --loom:url(art/loom.webp);
+  --panda:url(art/panda.webp);
+}
+#home.tenth {--isle:var(--brocade);--dragon:var(--panda)}
+#home.tenth .coverDragon {
+  width:min(44vw,70vh);left:73%;top:46%;
+  filter:drop-shadow(0 16px 20px #361423b0)
+}
+.brocade {background:var(--brocade) center/cover}
+.loom {background:var(--loom) center/cover}
+.silkChapter,.planLead {background:linear-gradient(90deg,#061729ef 16%,#3911267d),var(--loom) center/cover}
+.actor.a19 {background:var(--panda) center/contain no-repeat}
+.combatScene .ally.a19 {scale:-1 1}
+#pet .a19 {width:135px}
+.brocadeDuel {--scene:var(--brocade)}
+.loomDuel {--scene:var(--loom)}
+.brocadeDuel .monster {filter:sepia(1) brightness(.56) drop-shadow(0 0 14px #ffbe4c)}
+.loomDuel .monster {filter:drop-shadow(0 3px 14px #f8ae4c)}
+#world.loom:before,.loomDuel .combatScene:before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 17px,#ffffa77d 18px,transparent 20px);
+  mask-image:radial-gradient(ellipse 14% 24% at 50% 16%,black,transparent)
+}
+@media(prefers-reduced-motion:no-preference) {
+  #world.loom:before,.loomDuel .combatScene:before {animation:warpLight 4s ease-in-out alternate infinite}
+  @keyframes warpLight {to {opacity:.15;transform:translateX(8px)}}
+  .weaveBand .bars,.silkSeal .bars {animation:threadIn .22s ease-out}
+  @keyframes threadIn {from {opacity:.36;transform:scaleX(.4)}}
+}
+.sealGrid.silkSeal {
+  grid-template-columns:1fr;place-items:center;border-radius:12%;
+  background:radial-gradient(#602930,#1e1930);box-shadow:0 0 28px #ffbe608c
+}
+.silkSeal .bars {width:72%;height:60%}
+.silkSeal .bars i {color:#a2cbcf}
+.silkSeal .bars .turnLine {color:#ffd95e;filter:drop-shadow(0 0 5px #ff8221)}
+.feedback .repair {color:#ffe0a1;border:1px solid #ce935d;border-radius:5px;padding:3px 8px}
+.weaveBand {
+  display:flex;align-items:center;justify-content:space-evenly;padding:20px 6px;
+  gap:8px;color:#fff0c6;font-weight:bold;background:linear-gradient(#32152cc7,#0b1125c7),var(--loom) center/cover;
+  border-block:1px solid #ebc98996;margin:10px auto
+}
+.weaveBand>div {display:grid;justify-items:center;gap:10px}
+.weaveBand .bars {width:clamp(55px,16vw,82px);height:46px}
+.lessonGua button {margin:0;padding:6px 12px;font-size:15px;background:#16222cdd}
+.shuttles,.silkQuiz,.practice.silkReview {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shuttles button,.practice.silkReview button {
+  display:grid;gap:8px;place-items:center;margin:0;padding:12px 1px;
+  font-size:clamp(12px,3.5vw,16px);border:1px solid var(--edge);background:#172e3d
+}
+.shuttles .bars .split {color:#547484}
+.shuttles [aria-pressed=true],.tieRow [aria-pressed=true] {background:#864121;color:#fff3d6;border-color:#ffd47e}
+.silkQuiz,.practice.silkReview {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.silkQuiz button,.tieRow button {padding:9px 2px;margin:0;font-size:14px}
+.tieRow {display:grid;grid-template-columns:15% 1fr repeat(3,20%);align-items:center;gap:4px;border-bottom:1px solid var(--edge);padding:6px 0}
+.tieRow .actor {width:100%}
+.tieRow b {font-size:14px}
+.silkGallery {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.silkGallery button {
+  min-width:0;position:relative;isolation:isolate;overflow:hidden;text-align:left;
+  padding:14px 8px;border:1px solid #e1b67380;border-radius:3px;min-height:84px
+}
+.silkGallery button:before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07172df2,#10223090 55%,transparent);z-index:-1}
+.silkGallery button:is(:hover,:focus-visible) {border-color:var(--gold)}
+.silkGallery .actor {position:absolute;right:0;top:6%;height:90%;width:44%;z-index:-1;transition:transform .25s}
+.silkGallery button:hover .actor {transform:scale(1.1)}
+.silkGallery small {font-size:12px;color:#ffe1a8;display:block;text-shadow:1px 2px 2px black}
+.silkGallery b {font:700 clamp(15px,4vw,21px) var(--serif);color:ivory;text-shadow:1px 2px 3px black}
+.planLead {padding:16px;margin-bottom:8px}
+.planLead h3 {margin:10px 0}
+.courseQueue>div {display:grid;grid-template-columns:1fr 25%;gap:8px}
+.courseQueue button:first-child {text-align:left}
+.courseQueue button {margin:4px 0;padding:10px;font-size:15px}
+@media(max-width:1450px){.eyebrow button[aria-pressed=false] b{display:none}}
+@media(orientation:portrait) {
+  #home.tenth .coverDragon {width:min(70vw,33svh);left:51%;top:28svh}
+  .eyebrow button {font-size:clamp(11px,3.3vw,15px);letter-spacing:0}
+  .eyebrow button+span+button {margin-left:.1em}
+  .eyebrow {gap:1vw}
+}
+@media(max-height:660px) and (orientation:portrait) {
+  #home.tenth .coverDragon {width:min(64vw,29svh);top:29svh}
+}
+@media(max-height:620px) and (orientation:landscape) {
+  #home.tenth .coverDragon {width:min(42vw,63vh);left:75%;top:47%}
+  .eyebrow button {font-size:clamp(10px,1.85vw,12px)}
+  .eyebrow {gap:.8vw}
+}
+@media(max-width:660px){
+  :is(.brocadeDuel,.loomDuel) .intent {font-size:11px}
+  :is(.brocadeDuel,.loomDuel) .feedback {font-size:11px;gap:4px}
+  :is(.brocadeDuel,.loomDuel) .feedback button {font-size:11px;padding:6px 3px}
+  :is(.brocadeDuel,.loomDuel) .spell {gap:4px}
 }

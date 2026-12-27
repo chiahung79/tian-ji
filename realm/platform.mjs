@@ -101,12 +101,12 @@ try {
   console.log('PASS | encrypted offline transfer, tamper rejection and private writing excluded')
 
   await click(b,'close')
-  await click(b,'cover.8')
+  await click(b,'cover.9')
   for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[768,1024],[1366,768]]) {
     await b.setViewportSize({width,height})
     await b.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
     const tabs=b.locator('.eyebrow button')
-    assert.equal(await tabs.count(),9)
+    assert.equal(await tabs.count(),10)
     assert.deepEqual(await b.locator('#home button:visible').evaluateAll(controls=>controls.filter(button=>{
       const r=button.getBoundingClientRect()
       return r.left<0 || r.top<0 || r.right>innerWidth+1 || r.bottom>innerHeight+1 ||
@@ -115,8 +115,8 @@ try {
   }
   await click(b,'school')
   assert.deepEqual(await b.locator('.chapter h3').evaluateAll(headings=>headings.map(h=>h.textContent.match(/卷./)[0])),
-    [...'一二三四五六七八九'].map(n=>'卷'+n))
-  console.log('PASS | nine chapter tabs and reachable home controls in six viewports')
+    [...'一二三四五六七八九十'].map(n=>'卷'+n))
+  console.log('PASS | ten chapter tabs and reachable home controls in six viewports')
   await a.goto(origin+'/#pilot')
   await a.reload()
   await click(a,'pilotStart')
