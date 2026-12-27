@@ -2420,9 +2420,9 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 .marshDuel {--scene:var(--marsh)}
 .courtDuel {--scene:var(--court)}
 #duel.marshDuel,#duel.courtDuel {background:linear-gradient(#052639c2,#1021372b 39%,#03203ec4 93%),var(--scene) center/cover}
-:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
-:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) .intent b {color:#ffe2a3}
-:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) .spell strong {font-variant-numeric:lining-nums}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .intent {background:#092c38f5;border-color:#ffdf94ad}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .intent b {color:#ffe2a3}
+:is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .spell strong {font-variant-numeric:lining-nums}
 .jadeBoard,.jadeSample {
   display:grid;grid-template-columns:repeat(3,1fr);position:relative;
   width:min(85%,32vh,290px);margin:16px auto;aspect-ratio:1;
@@ -2450,7 +2450,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) article {margin-bottom:1vh}
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {top:27svh;width:min(75vw,39svh)}
   .jadeBoard {width:min(85%,245px)}
-  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
+  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
 }
 @media(max-height:660px) and (orientation:portrait) {
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {top:29svh;width:min(56vw,30svh)}
@@ -2496,8 +2496,8 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 }
 @media(max-width:760px) and (orientation:portrait) and (max-height:800px) {
   .sealGrid {left:44%;width:min(16vw,11vh);font-size:min(3.6vw,2.5vh)}
-  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) .fighter {left:2%;width:min(33vw,24vh)}
-  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) .monster {right:1%;width:min(45vw,28vh)}
+  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .fighter {left:2%;width:min(33vw,24vh)}
+  :is(.marshDuel,.courtDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .monster {right:1%;width:min(45vw,28vh)}
 }
 
 /* Volume six · seasonal winds */
@@ -2627,7 +2627,7 @@ label:has(#observation) {display:block;margin-top:12px}
 }
 .oasisDuel {--scene:var(--oasis)}
 .cavernDuel {--scene:var(--cavern)}
-#duel:is(.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel) {background:linear-gradient(#081333ca,transparent 38%,#0d112cba 90%),var(--scene) center/cover}
+#duel:is(.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) {background:linear-gradient(#081333ca,transparent 38%,#0d112cba 90%),var(--scene) center/cover}
 .oasisDuel .monster {filter:sepia(.9) brightness(.6) drop-shadow(0 0 12px #ffb131)}
 .cavernDuel .monster {filter:drop-shadow(0 0 9px #ffdf9da3)}
 .glassBoard {
@@ -3038,10 +3038,10 @@ button.giftRow:hover {background:#144148}
   .eyebrow {gap:.8vw}
 }
 @media(max-width:660px){
-  :is(.brocadeDuel,.loomDuel,.quayDuel) .intent {font-size:11px}
-  :is(.brocadeDuel,.loomDuel,.quayDuel) .feedback {font-size:11px;gap:4px}
-  :is(.brocadeDuel,.loomDuel,.quayDuel) .feedback button {font-size:11px;padding:6px 3px}
-  :is(.brocadeDuel,.loomDuel,.quayDuel) .spell {gap:4px}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .intent {font-size:11px}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .feedback {font-size:11px;gap:4px}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .feedback button {font-size:11px;padding:6px 3px}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel) .spell {gap:4px}
 }
 
 :root {
@@ -3105,10 +3105,88 @@ button.giftRow:hover {background:#144148}
   .litDial {width:225px}
 }
 @media(max-width:480px) and (orientation:portrait) {
-  .quayDuel .intent {top:max(15%,calc(4% + 80px))}
-  .quayDuel .health {padding:6px}
+  :is(.quayDuel,.kilnDuel) .intent {top:max(15%,calc(4% + 80px))}
+  :is(.quayDuel,.kilnDuel) .health {padding:6px}
 }
 @media(max-height:660px),(max-width:480px) {
   #duel .feedback:has([data-do=guardLamp]) {font-size:10px;gap:3px;flex-wrap:wrap}
   #duel .feedback:has([data-do=guardLamp]) button {font-size:11px;padding:5px 2px}
+}
+
+:root {
+  --pass:url(art/pass.webp);
+  --kiln:url(art/kiln.webp);
+  --beast:url(art/beast.webp);
+}
+#home.forgeCover {--isle:var(--pass);--dragon:var(--beast)}
+#home.forgeCover .coverDragon {width:min(48vw,80vh);top:48%}
+.pass {background:var(--pass) center/cover}
+.kiln {background:var(--kiln) center/cover}
+.actor.a21 {background:var(--beast) center/contain no-repeat}
+#world.kiln .poi .a21 {width:249px;height:191px}
+.kilnDuel {--scene:var(--kiln)}
+.kilnDuel .element0 {color:#a7e49a}
+.kilnDuel .element1 {color:#ffab85}
+.kilnDuel .element2 {color:#f0cb82}
+.kilnDuel .element3 {color:#eef1ed}
+.kilnDuel .element4 {color:#91dfff}
+.kilnDuel .monster {filter:drop-shadow(0 0 13px #ffb75d99)}
+.kilnDuel .eclipse {background:#49170ee6;box-shadow:inset 3px -4px #ff9656,0 0 36px #ff9656}
+.forgeLink {
+  margin:8px 0;padding:15px;border:1px solid #d29458aa;border-radius:5px;font-size:16px;
+  background:linear-gradient(90deg,#121822ed,#2519179c 55%,#25242035),var(--kiln) center 45%/cover;
+  text-shadow:0 1px 4px #170c0a;
+}
+.steelHero,.steelPet {display:flex;align-items:center;justify-content:center;gap:15px;border:1px solid var(--edge);overflow:hidden}
+.steelHero {background:linear-gradient(90deg,#52261344,#081d26eb 36%),var(--kiln) center/cover;padding:6px 14px}
+.steelHero .actor {flex:none;width:84px;height:106px}
+.steelHero b,.steelSet b,.steelItem b {color:#ffe1a8}
+.steelHero small,.steelItem small {display:block;margin-top:5px;line-height:1.45}
+.steelSlots,.steelItems,.forgeGrid,.steelCycle {display:grid;gap:8px;margin:16px 0;grid-template-columns:repeat(4,1fr)}
+.steelSlots button,.steelItem {border:1px solid #7eaeac66;border-radius:5px;padding:10px 4px;background:#051b24a8}
+.steelSlots button {display:grid;justify-items:center;align-content:center;gap:4px;font-size:15px}
+.steelSlots svg {width:33px;fill:none;stroke:#f5c981;stroke-width:2;stroke-linejoin:round}
+.steelSlots [aria-pressed=true],.steelItems [aria-pressed=true] {
+  border-color:#ffca7d;background:linear-gradient(145deg,#82412690,#4d270e66);box-shadow:inset 0 0 18px #ffab4120
+}
+.steelItems {grid-template-columns:repeat(2,1fr)}
+.steelItem {text-align:left;padding:12px}
+.steelItem[aria-pressed=true] b:after {content:"　✓"}
+.steelItem:disabled {opacity:.66}
+.steelSet {border-bottom:1px solid var(--edge);padding:18px 0}
+.steelPet {height:clamp(142px,27vh,250px);box-shadow:inset 0 -70px 55px #1027309e}
+.steelPet .actor {height:85%;width:210px}
+.actor.form1 {filter:drop-shadow(0 0 3px #fff4ac) drop-shadow(0 0 13px #ff5312) saturate(1.5)}
+.actor.form2 {filter:drop-shadow(0 0 4px #fcffff) drop-shadow(0 0 15px #29e8ff) hue-rotate(32deg)}
+.forgeGrid,.steelCycle {grid-template-columns:repeat(5,1fr)}
+.forgeGrid button {padding:12px 0}
+.steelCycle span,.steelRiddle {padding:14px 0;text-align:center;font-size:24px;color:#ffe0a0;background:#06202a;border-block:1px solid var(--edge)}
+.steelCycle span small {display:block;font-size:14px;line-height:1.8;margin-top:6px}
+.steelRiddle {background:linear-gradient(#160e1e9e,#240b09dc),var(--kiln) center 40%/cover;font-size:32px;padding:30px 0}
+@media(max-width:760px) and (orientation:portrait) {
+  #home.forgeCover .coverDragon {width:min(81vw,40svh);top:28svh}
+  .kilnDuel .combatScene .ally {left:0;width:min(25vw,14vh);bottom:-3%}
+  .kilnDuel .combatScene .fighter {left:10%;width:min(34vw,22vh)}
+}
+@media(max-width:480px) {
+  .steelHero {gap:8px;padding:6px}
+  .steelHero .actor {width:66px;height:92px}
+  .steelSlots,.steelItems,.forgeGrid,.steelCycle {gap:5px;margin:10px 0}
+  .steelSlots button {font-size:13px;padding:8px 1px}
+  .steelItem {padding:9px;font-size:14px}
+  .steelItem small {font-size:12px}
+  .kilnDuel .life>span {font-size:11px;white-space:nowrap}
+}
+@media(max-height:680px) {
+  #home:not(.second) #coverLinks:not(:empty) {
+    display:block;position:fixed;top:98px;left:5%;margin:0;font-size:13px;
+  }
+  #home:not(.second) #coverLinks button:not([data-do=forgeCover]) {display:none}
+  #home:not(.second) #coverLinks [data-do=forgeCover] {
+    padding:10px 14px;background:linear-gradient(#491f0dbb,#28190ef2),var(--kiln) center/cover;
+    border:1px solid #d9a867;border-radius:4px;box-shadow:0 2px 10px #02172355
+  }
+}
+@media(max-height:680px) and (orientation:landscape) {
+  #home:not(.second) #coverLinks:not(:empty) {top:max(52px,16vh);left:auto;right:5%}
 }

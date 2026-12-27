@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -75,6 +75,8 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[835,780],[626,629],[831,433],[348,541],[674,514],[1298,540],[1114,705],[835,824]],
     [[835,780],[777,596],[832,412],[383,513],[1282,537],[835,821]],
     [[835,780],[753,506],[1090,591],[501,635],[1250,725],[835,820]],
+    [[835,780],[531,630],[835,450],[348,549],[1265,571],[1075,723],[835,824]],
+    [[835,780],[865,626],[835,481],[392,606],[1233,624],[835,825]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -100,7 +102,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 15 },
+    { schema: 16 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -180,12 +182,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 14, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 15, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 14 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 15 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -949,9 +951,10 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
+  Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:14,lamps:fresh().lamps})
+  assert.deepEqual(saved,{...old,schema:15,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1047,5 +1050,139 @@ test('direction puzzles and whale counters agree on the changed lines, including
     }
     assert.equal(b.enemy,0)
     assert.equal(b.hp,100)
+  }
+})
+
+function forgeSave() {
+  const s={...quaySave(),map:21,victories:19,companion:'panda',reserve:'fox',bond:'金桂'}
+  Object.assign(s.lamps,{won:true,best:14,found:7,choices:[1,1,2],end:'同',book:['同']})
+  s.lamps.marks[0]=7
+  s.ranks[0]=s.ranks[10]=3
+  s.forge.met=true
+  return s
+}
+test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
+  const {loadJourney,gearOpen}=await import('./rules.mjs')
+  const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
+  Reflect.deleteProperty(old,'forge')
+  const save=loadJourney(old)
+  assert.deepEqual(save,{...old,schema:15,forge:fresh().forge})
+  for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  const s=forgeSave()
+  assert.ok(usable(s))
+  for(const patch of [{clues:8},{style:4},{gear:[2,0,0]},{gear:[0,4,1]},{hard:true},{floor:1},
+    {best:[0,30]},{forms:[1]},{sets:[[1,1,1,4],null,null]},{master:true},{study:1024}])
+    assert.equal(usable({...s,forge:{...s.forge,...patch}}),false)
+  assert.equal(gearOpen(s.forge,2,4),false)
+  assert.equal(gearOpen(s.forge,1,3),false)
+  assert.equal(gearOpen(s.forge,0,1),true)
+})
+test('relics enable reversible forms for trained companions, including the reserve',async()=>{
+  const {evolve,relay,badges}=await import('./rules.mjs')
+  const s=forgeSave()
+  assert.equal(evolve(s,10,1),false)
+  s.forge.clues=1
+  assert.equal(evolve(s,9,1),false)
+  assert.equal(evolve(s,10,3),false)
+  const b=duel(s)
+  assert.ok(evolve(s,10,1) && evolve(s,0,2))
+  const fire=duel(s)
+  assert.equal(turn(fire,100,s.bond).damage-turn(b,100,s.bond).damage,6)
+  assert.equal(turn(fire,15,s.bond).damage-turn(b,15,s.bond).damage,22)
+  const frost=relay(fire)
+  assert.equal(frost.form,2)
+  assert.equal(frost.shield,25)
+  assert.ok(badges(s).some(([name,earned])=>name==='雙相同行' && earned))
+  s.title='雙相同行'
+  assert.ok(evolve(s,10,0))
+  assert.equal(s.title,'')
+  assert.equal(s.ranks[10],3)
+  assert.ok(usable(s))
+})
+test('gear and styles change damage, shield, energy, cooldown and the third counter',()=>{
+  const s=forgeSave()
+  const basic=duel(s)
+  Object.assign(s.forge,{gear:[1,1,1],style:1})
+  const b=duel(s)
+  assert.equal(b.chi,Math.min(2,basic.chi+1))
+  const strike=x=>turn(x,stance(x)[2],s.bond)
+  assert.equal(strike(b).damage-strike(basic).damage,6)
+  const chain=strike(strike(b))
+  assert.equal(strike(chain).damage-strike({...chain,style:0}).damage,96)
+  assert.equal(strike(chain).combo,0)
+  assert.equal(turn(chain,15,s.bond).combo,0)
+  const wall={...b,style:2}
+  assert.equal(strike(wall).shield,9)
+  assert.equal(turn(basic,102,s.bond).received-turn(wall,102,s.bond).received,12)
+  const spirit=turn({...basic,style:3,blade:3},15,s.bond)
+  assert.equal(spirit.cooldown,2)
+  assert.equal(spirit.damage-turn(basic,15,s.bond).damage,50)
+  assert.equal(turn({...basic,chi:2,coat:3},8,s.bond).shield,20)
+  assert.equal(turn({...basic,hp:50,blade:1,charm:4},9,s.bond).damage,0)
+})
+test('reverse cycles include repeated steps and an available answer, and mistakes reach review',async()=>{
+  const {moves,elements,missedLesson,furnacePlan}=await import('./rules.mjs')
+  const chains=new Set()
+  for(const hard of [false,true]) for(let level=0;level<3;level++) for(let round=0;round<12;round++) {
+    const b={...duel(forgeSave()),round,level,hard,enemy:round<6?520:230}
+    const [,skill,weak]=stance(b)
+    const choices=moves(b).map(m=>m[2])
+    assert.ok(choices.includes(weak))
+    if(round%4===3) {
+      assert.equal(weak,8)
+      assert.equal(missedLesson(b,choices[0]),null)
+      continue
+    }
+    const {chain,answer}=furnacePlan(b)
+    chains.add(chain)
+    const index=[...chain].reduce((n,step)=>(n+(step==='生'?1:2))%5,answer)
+    assert.equal(skill,chain+' → '+elements[index])
+    assert.equal(weak,100+answer)
+    assert.equal(missedLesson(b,weak),null)
+    assert.deepEqual(missedLesson(b,choices.find(n=>n!==weak)),
+      {field:'phaseReview',index:answer+(chain[0]==='剋'?5:0)})
+  }
+  assert.deepEqual(chains,new Set(['生','剋','生剋','剋生','生生','剋剋']))
+})
+test('timeout cannot pay out, but a killing blow on the last turn counts exactly once',async()=>{
+  const {finishFloor}=await import('./rules.mjs')
+  const s=forgeSave()
+  const b={...duel(s),round:15,chi:2}
+  const lost=turn(b,8,s.bond)
+  assert.ok(lost.expired && !lost.hp)
+  assert.equal(finishFloor(s,lost),false)
+  assert.equal(s.victories,19)
+  const win=turn({...b,enemy:1},8,s.bond)
+  assert.ok(!win.expired && finishFloor(s,win))
+  assert.equal(finishFloor(s,win),false)
+  assert.equal(s.victories,20)
+  assert.equal(s.forge.turns,16)
+  assert.ok(usable(s))
+})
+test('all three styles can clear both modes without the hard-only prize',async()=>{
+  const {finishFloor,gearOpen,evolve}=await import('./rules.mjs')
+  for(const style of [1,2,3]){
+    const s=forgeSave(), f=s.forge
+    Object.assign(f,{style,gear:[2,2,2],clues:7})
+    s.paths[10]=1
+    evolve(s,10,1)
+    for(const hard of [false,true]){
+      if(hard) Object.assign(f,{floor:0,turns:0,end:'渡',book:['渡'],hard,gear:[style===3?3:2,2,3]})
+      for(let floor=0;floor<3;floor++){
+        assert.ok(usable(s))
+        let b=duel(s)
+        while(b.hp && b.enemy) {
+          const id=style===3 && b.stagger===2 && !b.cooldown?15:stance(b)[2]
+          b=turn(b,id,s.bond)
+          if(hard && b.round===1) assert.equal(b.shield,style===2?27:18)
+        }
+        assert.ok(finishFloor(s,b),'style '+style+' floor '+floor+' hard '+hard)
+        assert.ok(gearOpen(f,floor,3))
+        assert.ok(usable(s))
+      }
+      assert.equal(gearOpen(f,2,4),hard)
+      assert.equal(f.best[Number(hard)],f.turns)
+    }
   }
 })
