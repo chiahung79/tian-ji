@@ -70,6 +70,8 @@ try {
   old.ranks[10]=3
   Object.assign(old.lamps,{won:true,best:14,found:7,choices:[1,1,2],end:'同',book:['同']})
   old.lamps.marks[0]=7
+  Reflect.deleteProperty(old,'reflectionStudy')
+  Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
   Reflect.deleteProperty(old,'watchReview')
   Reflect.deleteProperty(old,'termStudy')

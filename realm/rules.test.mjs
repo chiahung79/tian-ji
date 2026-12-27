@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -81,6 +81,8 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[835,780],[926,641],[718,478],[1288,565],[398,592],[835,824]],
     [[704,606],[562,463],[481,659],[1237,486],[1082,622],[911,381],[580,802]],
     [[773,709],[850,633],[385,512],[1300,491],[835,810]],
+    [[790,655],[478,424],[553,609],[1276,436],[1124,593],[836,391],[835,820]],
+    [[756,734],[876,585],[382,543],[835,444],[1354,541],[835,820]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -106,7 +108,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 18 },
+    { schema: 19 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -186,12 +188,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 17, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 18, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 17 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 18 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -955,6 +957,8 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
+  Reflect.deleteProperty(old,'reflectionStudy')
+  Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
   Reflect.deleteProperty(old,'watchReview')
   Reflect.deleteProperty(old,'termStudy')
@@ -962,7 +966,7 @@ test('schema 13 preserves plans and chapter history without importing new lamps 
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:17,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
+  assert.deepEqual(saved,{...old,schema:18,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1072,13 +1076,15 @@ function forgeSave() {
 test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
   const {loadJourney,gearOpen}=await import('./rules.mjs')
   const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
+  Reflect.deleteProperty(old,'reflectionStudy')
+  Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
   Reflect.deleteProperty(old,'watchReview')
   Reflect.deleteProperty(old,'termStudy')
   Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   const save=loadJourney(old)
-  assert.deepEqual(save,{...old,schema:17,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
+  assert.deepEqual(save,{...old,schema:18,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
   for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
     assert.equal(loadJourney({...old,...patch}),null)
   const s=forgeSave()
@@ -1211,6 +1217,9 @@ test('schema 15 preserves forge builds, and rejects premature seasons, courses a
   s.forge.sets[1]=[1,2,2,3]
   const old=structuredClone(s)
   old.schema=15
+  delete old.reflectionStudy
+  delete old.reflectionReview
+  delete old.forge.glaze
   delete old.watchStudy
   delete old.watchReview
   delete old.forge.frost
@@ -1359,6 +1368,9 @@ test('schema 16 keeps the spring collection and builds without granting snow gea
   s.forge.sets[0]=[2,4,4,5]
   const old=structuredClone(s)
   old.schema=16
+  delete old.reflectionStudy
+  delete old.reflectionReview
+  delete old.forge.glaze
   delete old.watchStudy
   delete old.watchReview
   delete old.forge.frost
@@ -1442,4 +1454,122 @@ test('last hit at the whiteout deadline wins once and only the finishing spirit 
   assert.equal(s.forge.frost.tracks[10],0)
   assert.deepEqual(s.forge.frost.best,[13,16])
   assert.ok(usable(s))
+})
+
+function potterySave() {
+  const s={...postSave(),map:26,victories:26}
+  Object.assign(s.forge.frost,{origin:'歸',saved:7,stage:2,end:'驛',book:['驛'],best:[14,0]})
+  s.forge.frost.tracks[10]=2
+  return s
+}
+test('schema 17 keeps snow builds but cannot import a palace, ceramic gear or pre-solved mirror cards',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const s={...potterySave(),map:25,plan:['watchLesson']}
+  s.forge.sets[0]=[1,5,5,6]
+  const old=structuredClone(s)
+  old.schema=17
+  delete old.reflectionStudy
+  delete old.reflectionReview
+  delete old.forge.glaze
+  assert.deepEqual(loadJourney(old),s)
+  for(const patch of [{map:26},{plan:['reflectionLesson']},{reflectionStudy:0},{reflectionReview:1},{forge:s.forge}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  for(const patch of [{map:27},{reflectionStudy:65536},{reflectionReview:-1},{forge:{...s.forge,gear:[6,0,0]}}])
+    assert.equal(usable({...s,...patch}),false)
+  for(const patch of [{origin:'家'},{stage:1},{hot:true},{song:true},{best:[10,0,19,0]},
+    {tiles:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]},{tiles:[[],null,[]]},{mastery:[3]},{dyes:[1]},{end:'和'},{book:['默']}])
+    assert.equal(usable({...s,forge:{...s.forge,glaze:{...s.forge.glaze,...patch}}}),false)
+})
+test('a partial plate survives reload, a restored plate locks and unlocks only its own gear and dye',async()=>{
+  const {gearOpen,loadJourney,rotateShard,paintSpirit,restored}=await import('./rules.mjs')
+  let s=potterySave()
+  assert.equal(rotateShard(s,0,1),false)
+  s.forge.glaze.origin='驛'
+  for(const args of [[-1,0],[3,0],[1,4],[.5,2],[1,NaN]]) assert.equal(rotateShard(s,...args),false)
+  assert.ok(rotateShard(s,0,0))
+  s=loadJourney(JSON.parse(JSON.stringify(s)))
+  assert.deepEqual(s.forge.glaze.tiles[0],[2,3,2,1])
+  assert.ok(!gearOpen(s.forge,0,6) && !paintSpirit(s,1))
+  for(const j of [0,0,1,2,2,3,3,3]) assert.ok(rotateShard(s,0,j))
+  assert.equal(restored(s.forge.glaze),1)
+  assert.ok(gearOpen(s.forge,0,6) && !gearOpen(s.forge,1,6))
+  assert.ok(!rotateShard(s,0,1) && paintSpirit(s,1) && !paintSpirit(s,2))
+  assert.ok(usable(s))
+})
+test('all eight trigrams can flip or reverse, including symmetric reversals and combat corrections',async()=>{
+  const {reflection,moves,missedLesson,pearls}=await import('./rules.mjs')
+  const s=potterySave()
+  s.forge.glaze.origin='驛'
+  const b=duel(s)
+  for(const [i,answer] of [7,6,5,4,3,2,1,0,0,4,2,6,1,5,3,7].entries()){
+    assert.equal(reflection(i).answer,answer)
+    const state={...b,offset:i%8,hot:i>=8}
+    assert.equal(stance(state)[2],160+answer)
+    const choices=moves(state).slice(0,4).map(row=>row[2])
+    assert.equal(new Set(choices).size,4)
+    assert.ok(choices.includes(160+answer))
+    assert.deepEqual(missedLesson(state,choices.find(n=>n!==160+answer)),{field:'reflectionReview',index:i})
+    for(const n of [8,9,15,160+answer]) assert.equal(missedLesson(state,n),null)
+  }
+  const graduate={...s,reflectionStudy:65535}
+  assert.equal(pearls(graduate)-pearls(s),1)
+  assert.equal(duel(graduate).shield-b.shield,18)
+})
+function repairedSave() {
+  const s=potterySave()
+  Object.assign(s.forge.glaze,{origin:'驛',tiles:Array.from({length:3},()=>[0,0,0,0])})
+  return s
+}
+test('only a matching single strips armor, then exactly two moves benefit from exposed porcelain',()=>{
+  const s=repairedSave()
+  const hit=b=>turn(b,stance(b)[2],s.bond)
+  const b=duel(s)
+  assert.equal(b.shell,3)
+  assert.equal(turn({...b,chi:2},8,s.bond).shell,3)
+  assert.equal(turn(b,15,s.bond).shell,3)
+  const crack=hit(hit(hit(b)))
+  assert.deepEqual([crack.shell,crack.exposed],[0,2])
+  const first=turn(crack,8,s.bond)
+  assert.deepEqual([first.shell,first.exposed],[0,1])
+  const second=hit(first)
+  assert.deepEqual([second.shell,second.exposed],[3,0])
+  assert.ok(first.damage>2*turn({...crack,shell:2,exposed:0},8,s.bond).damage)
+})
+test('hot kiln exchanges a layer for damage, the robe reduces burn and the chosen dye follows a relay',async()=>{
+  const {paintSpirit,relay}=await import('./rules.mjs')
+  const s=repairedSave()
+  s.forge.glaze.hot=true
+  assert.ok(paintSpirit(s,1))
+  const b=duel(s)
+  const hit=b=>turn(b,stance(b)[2],s.bond)
+  assert.equal(b.shell,2)
+  assert.equal(hit(b).received,9)
+  assert.equal(hit({...b,coat:6}).received,4)
+  assert.equal(hit({...b,enemy:1}).received,0)
+  assert.equal(hit(hit(b)).shield,24)
+  assert.equal(hit(hit({...b,mastery:1})).shield,42)
+  assert.equal(relay(b).dye,0)
+  assert.ok(hit({...b,shell:1,dye:3,mastery:4}).damage>hit({...b,shell:1,dye:3}).damage)
+  const open={...b,shell:0,exposed:1,dye:2,chi:2}
+  assert.ok(turn({...open,mastery:2},8,s.bond).damage>turn(open,8,s.bond).damage)
+})
+test('refiring honors the final turn, credits one finishing pet and keeps heat records separate',async()=>{
+  const {finishGlaze,paintSpirit,rollbackCounts}=await import('./rules.mjs')
+  const s={...repairedSave(),map:27,victories:28}
+  const p=s.forge.glaze
+  Object.assign(p,{stage:2,end:'默',book:['默'],best:[12,0,0,0]})
+  for(const hot of [true,false]){
+    p.hot=hot
+    assert.ok(paintSpirit(s,hot?3:2))
+    const b={...duel(s),round:17}
+    const lose=turn(b,stance(b)[2],s.bond)
+    assert.ok(lose.expired && !finishGlaze(s,lose))
+    const win=turn({...b,enemy:1},15,s.bond)
+    assert.ok(finishGlaze(s,win))
+    assert.ok(!finishGlaze(s,win))
+    assert.ok(usable(s))
+  }
+  assert.equal(p.mastery[10],6)
+  assert.deepEqual(p.best,[12,0,18,18])
+  assert.equal(rollbackCounts(s,potterySave()).endings,1)
 })
