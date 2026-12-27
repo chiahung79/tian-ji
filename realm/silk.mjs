@@ -1,5 +1,6 @@
 // Isolated browser contexts and synthetic saves only.
 import { chromium, firefox, webkit } from '@playwright/test'
+import { afterMoon } from './fixture.mjs'
 import assert from 'node:assert/strict'
 import { usable, stance, duel, turn, mend } from './rules.mjs'
 
@@ -101,23 +102,14 @@ try {
   await click('home')
   assert.deepEqual(await get(),trained)
   console.log('PASS | ten-volume gallery, plan limits and persistence, changing lines and isolated route')
-  const journey={...student,started:true,mirror:true,fox:true,fire:true,thunder:true,wolf:true,
-    ending:'村',victories:12,tide:4,finale:'燈',honours:['燈'],peak:6,starlit:true,skyEnding:'路',skies:['路'],
-    clock:3,gears:7,valve:'火',best:10,cityEnd:'晨',clocks:['晨'],mist:3,tiles:7,crossing:'舟',
-    marshEnd:'圖',marshBook:['圖'],recordTurns:12,wind:3,kites:15,trails:[0,0,0,0,0,15,0,0,0,0,0],
-    windBest:11,windEnd:'返',flights:['返'],sand:3,mirrors:15,map:12,x:835,y:769,
-    sandBest:11,sandEnd:'名',caravans:['名'],ranks:[1,0,0,0,0,0,0,1,0,0,0],companion:'stag',reserve:'fox'}
-
-  Object.assign(journey,{map:14,rain:3,rainEnd:'還',rains:['還'],drops:7,rainBest:12,victories:14})
-
-  Object.assign(journey,{map:16,moon:3,moonEnd:'浮',moons:['浮'],beacons:7,moonBest:13,victories:16})
+  const journey=afterMoon(student)
   const old={...journey,schema:12,links:journey.links.slice(0,45)}
   for (const k of ['ranks','paths','trails']) old[k]=journey[k].slice(0,10)
-  for (const k of ['silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']) Reflect.deleteProperty(old,k)
+  for (const k of ['lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']) Reflect.deleteProperty(old,k)
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])
   await page.reload()
   await click('start')
-  assert.equal((await get()).schema,13)
+  assert.equal((await get()).schema,14)
   assert.deepEqual(await get('.pre13'),old)
   await click('track')
   await click('enterSilk')

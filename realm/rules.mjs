@@ -69,7 +69,7 @@ export const lineSum = (board,line) => line.reduce((sum,i) => sum + board[i],0)
 export const aligned = board => lines.filter(line => lineSum(board,line) === 15).length
 export const availablePet = (s,id) => !![s.fox, wolfReady(s), s.finale, s.skyEnding, s.cityEnd, s.marshEnd, s.windEnd, s.sandEnd, s.rainEnd, s.moonEnd, s.silkEnd][pets.indexOf(id)]
 export const rankOf = (s) => s.ranks?.[pets.indexOf(s.companion)] ?? 0
-export const pearls = (s) => s.victories + countBits(s.patterns) + Number(s.silkStudy===255) + countBits(s.beacons) + Number(s.moonStudy===255) + countBits(s.drops) + countBits(s.ties) + countBits(s.mirrors) + Number(s.compass===255) + countBits(s.kites) + Number(s.calendar === 0xffffff) + herbsCount(s.tiles) + Number(s.square === 3) + herbsCount(s.gears) + Number(s.blueprint) + Number(s.studies === 4095) + herbsCount(s.shells) + herbsCount(s.feathers) + Number(s.starlit) + Number(s.studyRing === 1023)
+export const pearls = (s) => s.victories + lampCount(s.lamps) + Number(s.lamps.course===255) + countBits(s.patterns) + Number(s.silkStudy===255) + countBits(s.beacons) + Number(s.moonStudy===255) + countBits(s.drops) + countBits(s.ties) + countBits(s.mirrors) + Number(s.compass===255) + countBits(s.kites) + Number(s.calendar === 0xffffff) + herbsCount(s.tiles) + Number(s.square === 3) + herbsCount(s.gears) + Number(s.blueprint) + Number(s.studies === 4095) + herbsCount(s.shells) + herbsCount(s.feathers) + Number(s.starlit) + Number(s.studyRing === 1023)
   + Number(s.garden === 2) + Number(s.lights === 3) - s.ranks.reduce((a, b) => a + b, 0)
 export function train(s) {
   if (!s.fox || rankOf(s) >= 3 || pearls(s) < 1) return false
@@ -113,6 +113,9 @@ export const badges = (s) => [
   ['聽雨人',s.rains.includes('還'),'把雨還給竹林'],
   ['留聲人',s.rains.includes('藏'),'讓舊聲音留在琴上'],
   ['接弦人',s.rains.includes('續'),'與弦歌接好第五根弦'],
+  ['照夜人',s.lamps.course===255,'答完八道引燈題'],
+  ['三渡同行',s.lamps.marks.includes(7),'帶同一隻靈獸點亮三地'],
+  ...Object.entries(lampEnds).map(([key,[name]])=>[name,s.lamps.book.includes(key),'歸燈夜・'+key]),
   ['解織人',s.silkStudy===255,'完成八道變爻題'],
   ['百衲衣',s.wefts.filter(Boolean).length>=3,'為三隻靈獸繫上錦帶'],
   ...['剪','留','織'].map(id=>[silkEndings[id][0],s.silks.includes(id),'丹楓里・'+id]),
@@ -139,7 +142,7 @@ export function tieWeft(s,i,n) {
   if (s.title==='百衲衣' && s.wefts.filter(Boolean).length<3) s.title=''
   return true
 }
-export const courseIds=['academy','trial','phases','chart','hours','square','terms','directions','moonStudy','silkStudy']
+export const courseIds=['academy','trial','phases','chart','hours','square','terms','directions','moonStudy','silkStudy','lampLesson']
 export const moonNames=['朔','眉月','上弦','盈凸月','望','虧凸月','下弦','殘月']
 export const moonEndings={
   浮:['曬信日','澗墨第一次卸下背上的城。屋瓦露出水面，青禾把信鋪滿長街。阿禾的字跡一見陽光便消散，只留下紙上凹凸的筆畫。孩子們用炭筆拓下了整條街。'],
@@ -192,7 +195,7 @@ export function rollbackCounts(current, next) {
     notes:changed([current.note,...current.observations],[next.note,...next.observations]),
     cards:changed(current.cards,next.cards),
     collections:lost(current.marks,next.marks)+lost(current.pins,next.pins),
-    endings:['honours','skies','clocks','marshBook','flights','caravans','rains','moons','silks']
+    endings:lost(current.lamps.book,next.lamps.book)+['honours','skies','clocks','marshBook','flights','caravans','rains','moons','silks']
       .reduce((n,k)=>n+lost(current[k],next[k]),0),
   }
 }
@@ -225,9 +228,67 @@ const tideDefaults = () => ({
 })
 const rainDefaults = () => ({rain:0,drops:0,ties:0,rainBest:0,rainEnd:'',rains:[]})
 const moonDefaults=()=>({moon:0,beacons:0,moonEnd:'',moons:[],moonBest:0,moonStudy:0,moonReview:0})
+export const lampMaps=[0,5,15]
+export const lampNames=['渡鐘','魚燈','郵船']
+export const lampEnds={
+  岸:['今夜有人等','沈硯把鈴掛在亭角。往後每艘夜船靠岸，岸上都會先響一聲。有人說，那是晏師父替沒人來接的孩子應門。'],
+  海:['最後一班船','你解下鯨尾的紅繩。牠向海上游去，滿城的人第一次看清，天上那些星點，原來是許多年以前出門的船。'],
+  同:['渡川有名','三盞燈同時照亮船底。沈硯念出第一位船夫的名字，青禾接著念第二個。小滿在燈上畫了一張長凳。「換你坐船了。」靈鯨縮成一條小魚，跳進她捧著的茶盞。'],
+}
+const lampDefaults=()=>({trip:0,won:false,found:0,choices:[0,0,0],marks:pets.map(()=>0),course:0,best:0,end:'',book:[]})
+export const lampCount=l=>l.choices.filter(Boolean).length
+function validLamps(s) {
+  const l=s.lamps
+  if(!l || Array.isArray(l) || Object.keys(l).length!==Object.keys(lampDefaults()).length ||
+    ![l.trip,l.found,l.best,l.course].every(n=>Number.isSafeInteger(n) && n>=0) ||
+    l.trip>3 || l.found>7 || l.course>255 || (l.trip && s.map!==lampMaps[l.trip-1]) ||
+    !Array.isArray(l.choices) || l.choices.length!==3 ||
+    !l.choices.every((v,i)=>v===0 || ((v===1 || v===2) && (l.found & (1<<i)))) ||
+    !Array.isArray(l.marks) || l.marks.length!==pets.length ||
+    !l.marks.every((v,i)=>Number.isInteger(v) && v>=0 && v<=7 && (!v || availablePet(s,pets[i]))) ||
+    !Array.isArray(l.book) || new Set(l.book).size!==l.book.length ||
+    !l.book.every(e=>typeof e==='string' && Object.hasOwn(lampEnds,e)) || typeof l.end!=='string') return false
+  const lit=l.choices.reduce((mask,v,i)=>v?mask | (1<<i):mask,0)
+  return l.marks.reduce((mask,n)=>mask|n,0)===lit &&
+    (!(s.map===19 || l.trip || l.found) || !!s.silkEnd) &&
+    typeof l.won==='boolean' && (!l.won || (l.best>0 && s.victories>=19 && lampCount(l)>=2)) &&
+    (!l.end || (l.won && l.book.includes(l.end) && (l.end!=='同' || lit===7)))
+}
+export function tendLamp(s,choice) {
+  const l=s.lamps, i=l.trip-1, j=pets.indexOf(s.companion)
+  if(!l.trip || s.map!==lampMaps[i] || !s.silkEnd || !(l.found & (1<<i)) ||
+    ![1,2].includes(choice) || (l.choices[i] && l.choices[i]!==choice) || l.marks[j] & (1<<i)) return false
+  l.choices[i]=choice
+  l.marks[j]|=1<<i
+  return true
+}
+export function lampPuzzle(target,deep=false) {
+  const change=(deep?[3,6,5,7]:[1,2,4,1])[target%4]
+  const origin=compassGua.indexOf(compassGua[target]^change)
+  return {origin,change,target}
+}
+export function whaleWave(b) {
+  const deep=b.enemy*2<=b.total
+  const target=(b.offset+b.round*3+(deep?1:0))%8
+  return lampPuzzle(target,deep)
+}
+function whaleMoves(b) {
+  const {target}=whaleWave(b)
+  return [...[0,2,4,6].map(n=>{
+    const i=(target%2+n)%8
+    return [bearings[i],gua[compassGua[i]][0]+'燈',90+i]
+  }),spells[4],spells[5]]
+}
+export function guardLamp(b) {
+  if(!b.light || b.guarded || !b.hp || !b.enemy) return null
+  const ward=12*b.light
+  return {...b,guarded:true,shield:b.shield+ward,chi:Math.min(2,b.chi+1),msg:'守燈・盾 ＋'+ward+'，靈力 ＋1'}
+}
+
 const silkDefaults=()=>({silk:0,patterns:0,silkBest:0,silkEnd:'',silks:[],silkStudy:0,silkReview:0,wefts:pets.map(()=>0),plan:[]})
 export const fresh = () => ({
-  schema: 13,
+  schema: 14,
+  lamps:lampDefaults(),
   ...silkDefaults(),
   ...moonDefaults(),
   ...rainDefaults(),
@@ -351,10 +412,14 @@ export function loadJourney(value) {
     value={...value,...extras,schema:13,ranks:[...value.ranks,0],paths:[...value.paths,0],
       trails:[...value.trails,0],links:[...value.links,...Array(10).fill(0)]}
   }
+  if(value?.schema===13) {
+    if(value.map>18 || Object.hasOwn(value,'lamps') || (Array.isArray(value.plan) && value.plan.includes('lampLesson'))) return null
+    value={...value,schema:14,lamps:lampDefaults()}
+  }
   return usable(value) ? value : null
 }
 export function usable(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 13) return false
+  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 14) return false
   const blank = fresh()
   if (
     Object.keys(s).length !== Object.keys(blank).length ||
@@ -378,7 +443,7 @@ export function usable(s) {
   if (
     !ints.every((n) => Number.isSafeInteger(n) && n >= 0) ||
     s.herbs > 7 || s.phaseReview > 1023 || s.hourReview > 4095 ||
-    s.map>18 || s.silk>3 || s.patterns>15 || s.silkStudy>255 || s.silkReview>255 ||
+    s.map>19 || !validLamps(s) || s.silk>3 || s.patterns>15 || s.silkStudy>255 || s.silkReview>255 ||
     ((s.silk || s.map>=17) && !s.moonEnd) || (s.patterns && !s.silk) ||
     ((s.map===18 || (s.patterns & 8)) && s.silk<2) ||
     (s.silk>=2 && ((s.patterns & 7)!==7 || s.victories<17)) ||
@@ -627,6 +692,7 @@ export const terrains = [
   [[112,551],[414,464],[727,450],[790,377],[889,377],[962,450],[1327,468],[1560,547],[1482,825],[1121,900],[440,900],[173,778]],
   [[132,539],[333,470],[710,462],[786,368],[897,368],[975,460],[1368,470],[1550,550],[1490,806],[1220,896],[375,896],[150,777]],
   [[100,496],[326,416],[720,390],[792,332],[890,332],[952,390],[1370,419],[1559,518],[1498,775],[1211,895],[401,895],[135,754]],
+  [[132,530],[420,454],[1230,454],[1514,537],[1490,804],[1180,899],[360,899],[140,760]],
 ]
 export function inside(map, x, y) {
   const polygon = terrains[map]
@@ -722,7 +788,19 @@ export const firstAltar = (s) => s.ending === '山' ? 'bell' : 'lotus'
 export const shifts = [['wheel','水車'],['loom','織機'],['fish','魚燈鋪']]
 export const shiftHours = [3,6,9]
 export function quest(s) {
-  if (s.map===18) return s.silkEnd ? ['free',silkEndings[s.silkEnd][0],'與緋梭再戰或回坊繫錦帶'] :
+  const l=s.lamps
+  if(l?.trip) {
+    const i=l.trip-1
+    if(!(l.found & (1<<i))) return ['lampClue',lampNames[i]+'的記憶',['去泉邊聽一聽','查看舊日晷','翻看帆船底下'][i]]
+    if(!(l.marks[pets.indexOf(s.companion)] & (1<<i))) return ['lampKeeper','燈下故人','和'+['晏師父','阿織','青禾'][i]+'說話']
+    return ['exit','捎燈回渡','回歸燈渡，或換夥伴重訪']
+  }
+  if(s.map===19) {
+    if(l.end) return ['whale',lampEnds[l.end][0],'再戰靈鯨或回看燈簿']
+    if(lampCount(l)>=2) return ['whale','鯨背上的鈴','挑戰靈鯨，集齊三燈可另選結局']
+    return ['boat','不載客的船','乘船尋訪故人　'+lampCount(l)+' / 2']
+  }
+  if (s.map===18) return s.silkEnd ? ['skyLoom','織錦上的船','從織機啟程去歸燈渡'] :
     s.silk===3 ? ['skyLoom','一匹兩面','向織機交出剪刀，或先找西邊的反面繡'] : ['shuttle','織夢客','與緋梭過招，探查雲上織機']
   if (s.map===17) {
     if (!s.silk) return ['weaver','鞋上的紅線','找阿織問問這隻小鞋']
@@ -985,12 +1063,13 @@ export function mend(b) {
   if (!b.silk || b.spools!==2 || !b.hp || !b.enemy) return null
   return {...b,spools:0,hp:Math.min(100,b.hp+18),shield:Math.max(b.shield,25),msg:'補衣・氣血最多 ＋18，護盾至少 25'}
 }
-export const moves = (b) => b.silk ? silkMoves(b) : b.lunar ? moonMoves(b) : b.rain ? rainMoves(b) : b.sand ? sandMoves(b) : b.wind ? windMoves(b) : b.marsh ? formationMoves(b) : b.machine ? clockSpells : b.sea ? tideSpells : spells
+export const moves = (b) => b.quay ? whaleMoves(b) : b.silk ? silkMoves(b) : b.lunar ? moonMoves(b) : b.rain ? rainMoves(b) : b.sand ? sandMoves(b) : b.wind ? windMoves(b) : b.marsh ? formationMoves(b) : b.machine ? clockSpells : b.sea ? tideSpells : spells
 const petStats = (s,id) => {
   const index = pets.indexOf(id)
   const rank = s.ranks?.[index] ?? 0
   const path = s.paths?.[index]
   return {
+    light:countBits(s.lamps?.marks[index] ?? 0), guarded:false,
     weft:s.wefts?.[index] ?? 0, trail:s.trails?.[index] ?? 0, companion:id, rank, awake:!!s.awakened?.includes(id),
     guard:(s.bond === '青竹' ? 4 : 0) + (id === 'fox' ? rank * 3 : 0) + (path === 2 ? 6 : 0),
     bonus:((s.map===13 || s.map===14) && (s.ties & 2)?6:0) + (path === 1 ? 8 : 0) + (id === 'qilin' ? 3 + rank * 2 : 0),
@@ -1009,33 +1088,39 @@ export function relay(b) {
 export function duel(s) {
   const sea = s.map === 2
   const peak = s.map >= 3
-  const silk=s.map>=17, highLoom=s.map===18
+  const quay=s.map===19, silk=s.map===17 || s.map===18, highLoom=s.map===18
   const lunar=s.map===15 || s.map===16, abyss=s.map===16
   const rain=s.map===13 || s.map===14, stage=s.map===14
   const sand = s.map===11 || s.map===12, cave = s.map === 12
-  const link = silk || lunar || sand || rain ? s.links[duoIndex(s)] ?? 0 : 0
+  const link = quay || silk || lunar || sand || rain ? s.links[duoIndex(s)] ?? 0 : 0
   const wind = s.map === 9 || s.map === 10, high = s.map === 10
   const marsh = s.map === 7 || s.map === 8, deep = s.map === 8
   const machine = s.map === 5 || s.map === 6
   const core = s.map === 6
-  const total = silk ? (highLoom?(s.silkEnd?1320:1050):496) : lunar ? (abyss?(s.moonEnd?1190:945):448) : rain ? (stage ? (s.rainEnd?1120:900) : 402) : sand ? (cave ? (s.sandEnd ? 1040 : 810) : 372) : wind ? (high ? (s.windEnd ? 920 : 746) : 340) : marsh ? (deep ? (s.marshEnd ? 810 : 636) : 330) : machine ? (core ? (s.cityEnd ? 640 : 492) : 246) : peak ? (s.map === 4 ? 420 : 245) + (s.skyEnding ? 80 : 0) : sea ? (s.finale ? 268 : 210) : s.wolf ? 180 : 138
+  const total = quay ? (s.lamps.end?1440:1100) : silk ? (highLoom?(s.silkEnd?1320:1050):496) : lunar ? (abyss?(s.moonEnd?1190:945):448) : rain ? (stage ? (s.rainEnd?1120:900) : 402) : sand ? (cave ? (s.sandEnd ? 1040 : 810) : 372) : wind ? (high ? (s.windEnd ? 920 : 746) : 340) : marsh ? (deep ? (s.marshEnd ? 810 : 636) : 330) : machine ? (core ? (s.cityEnd ? 640 : 492) : 246) : peak ? (s.map === 4 ? 420 : 245) + (s.skyEnding ? 80 : 0) : sea ? (s.finale ? 268 : 210) : s.wolf ? 180 : 138
   return {
     ...petStats(s,s.companion),
     reserve:s.reserve ? petStats(s,s.reserve) : null,
+    quay, glow:quay?4*s.lamps.choices.filter(v=>v===1).length:0,
     silk,highLoom,warp:silk?({浮:1,沉:2,渡:4}[s.moonEnd]):0,spools:0,
     lunar,abyss,swell:0,rain,stage,sand, cave, link, wind, high, dial:s.season, marsh, deep, crossing:deep ? s.crossing : '', machine, core, valve:core ? s.valve : '', sea, peak, cooldown: 0, stagger: 0,
-    enemyName: silk ? (highLoom?'緋梭':'斷線偶') : lunar ? (abyss?'澗墨':'潮影') : rain ? (stage?'弦歌':'雨傀') : sand ? (cave?'星砂':'沙影') : wind ? (high ? '望舒' : '紙鳶靈') : marsh ? (deep ? '照影' : '橋上虎影') : machine ? (core ? '晷明' : '銅衛') : peak ? (s.map === 4 ? '霜翎' : '霜狼') : sea ? '五行鎖' : s.wolf ? '墨狼殘影' : '墨狼',
-    hp: 100, shield:rain && (s.ties & 1)?20:s.wefts?.[pets.indexOf(s.companion)]===2?18:0,
+    enemyName: quay?'渡鯨・無舟':silk ? (highLoom?'緋梭':'斷線偶') : lunar ? (abyss?'澗墨':'潮影') : rain ? (stage?'弦歌':'雨傀') : sand ? (cave?'星砂':'沙影') : wind ? (high ? '望舒' : '紙鳶靈') : marsh ? (deep ? '照影' : '橋上虎影') : machine ? (core ? '晷明' : '銅衛') : peak ? (s.map === 4 ? '霜翎' : '霜狼') : sea ? '五行鎖' : s.wolf ? '墨狼殘影' : '墨狼',
+    hp: 100, shield:(quay?10*s.lamps.choices.filter(v=>v===2).length:0)+(rain && (s.ties & 1)?20:s.wefts?.[pets.indexOf(s.companion)]===2?18:0),
     enemy: total,
     total,
     round: 0,
     chi: Math.min(2, Number(s.lights === 3) + Number(s.lessons?.length === 3) +
-      Number(silk && s.silkStudy===255) + Number(lunar && s.moonStudy===255) + Number(rain && s.studyRing===1023) + Number(sand && s.compass===255) + Number(wind && s.calendar === 0xffffff) + Number(marsh && s.square === 3) + Number(sea && s.studyRing === 1023) + Number(s.companion === 'dragon')),
+      Number(quay && s.lamps.course===255) + Number(silk && s.silkStudy===255) + Number(lunar && s.moonStudy===255) + Number(rain && s.studyRing===1023) + Number(sand && s.compass===255) + Number(wind && s.calendar === 0xffffff) + Number(marsh && s.square === 3) + Number(sea && s.studyRing === 1023) + Number(s.companion === 'dragon')),
     meds: medicine(s),
-    offset: silk ? silkOrder(s.moonEnd)[0] : lunar ? ({還:0,藏:3,續:6}[s.rainEnd]) : rain ? ({名:0,燈:2,路:4}[s.sandEnd]) : sand ? ({返:0,遠:3,環:5}[s.windEnd]) : wind ? ({橋:0,舟:1,圖:2}[s.marshEnd]) : marsh ? ({晨:0,夜:3,傳:6}[s.cityEnd]) : machine ? ({ 路:1,天:0,信:3 }[s.skyEnding]) : peak ? Number(s.finale === '燈') : sea ? ({ 村: 4, 山: 1, 鈴: 3 }[s.ending] ?? 0) : s.wolf ? 1 : 0,
+    offset: quay ? ({剪:0,留:3,織:6}[s.silkEnd]) : silk ? silkOrder(s.moonEnd)[0] : lunar ? ({還:0,藏:3,續:6}[s.rainEnd]) : rain ? ({名:0,燈:2,路:4}[s.sandEnd]) : sand ? ({返:0,遠:3,環:5}[s.windEnd]) : wind ? ({橋:0,舟:1,圖:2}[s.marshEnd]) : marsh ? ({晨:0,夜:3,傳:6}[s.cityEnd]) : machine ? ({ 路:1,天:0,信:3 }[s.skyEnding]) : peak ? Number(s.finale === '燈') : sea ? ({ 村: 4, 山: 1, 鈴: 3 }[s.ending] ?? 0) : s.wolf ? 1 : 0,
   }
 }
 export function stance(b) {
+  if(b.quay) {
+    if(b.round%5===4) return ['潮落','吞燈',8,102]
+    const {origin,change,target}=whaleWave(b)
+    return [bearings[origin]+'・'+gua[compassGua[origin]][0],'變'+lineName(change),90+target,55]
+  }
   if (b.silk) {
     if (b.highLoom && b.round%5===4) return ['斷錦','千絲斬',8,96]
     const {target,change}=silkAttack(b)
@@ -1088,6 +1173,7 @@ export const tideWeak = (b) => (stance(b)[2] + 3) % 5
 export function missedLesson(b, move) {
   const weak = stance(b)[2]
   if (weak===8) return null
+  if (b.quay && move>=90 && move<98 && move!==weak) return {field:'silkReview',index:compassGua[weak-90]}
   if (b.silk && move>=80 && move<88 && move!==weak) return {field:'silkReview',index:weak-80}
   if (b.lunar && move>=70 && move<78 && move!==weak) return {field:'moonReview',index:weak-70}
   if (b.rain && move>=60 && move<65 && move!==weak) {
@@ -1135,7 +1221,7 @@ export function turn(b, move, bond) {
   const assist=joint && open ? b.link*8 : 0
   const tideStrike=b.lunar && joint && b.swell===3
   const cut=b.silk && joint && b.spools===2
-  const damage = (base + (cut?46:0) + (matched && !joint && b.weft===1?8:0) + (tideStrike?40:0) + (heal ? 0 : b.bonus + assist + 3*b.link + echo + fang + (b.valve === '火' ? 12 : 0) +
+  const damage = (base + (matched && !joint && b.quay?b.glow:0) + (cut?46:0) + (matched && !joint && b.weft===1?8:0) + (tideStrike?40:0) + (heal ? 0 : b.bonus + assist + 3*b.link + echo + fang + (b.valve === '火' ? 12 : 0) +
     (b.crossing === '橋' && matched ? 14 : 0))) * (open ? 2 : 1)
   const stagger = art && ['bird','stag','turtle'].includes(b.companion) ? 2 : open ? 0 : b.stagger + Number(b.peak && matched)
   const enemy = Math.max(0, b.enemy - damage)

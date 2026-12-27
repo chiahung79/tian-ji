@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -74,6 +74,7 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[835,780],[894,645],[835,442],[389,533],[1260,531],[835,817]],
     [[835,780],[626,629],[831,433],[348,541],[674,514],[1298,540],[1114,705],[835,824]],
     [[835,780],[777,596],[832,412],[383,513],[1282,537],[835,821]],
+    [[835,780],[753,506],[1090,591],[501,635],[1250,725],[835,820]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -99,7 +100,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 14 },
+    { schema: 15 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -179,12 +180,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 13, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 14, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 13 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 14 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -941,5 +942,110 @@ test('ribbons apply to trained companions, unequipping preserves a valid save, a
       assert.equal(art.hp,78)
       assert.equal(art.chi,2)
     }
+  }
+})
+
+const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd:'織',silks:['織'],victories:18})
+test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
+  Reflect.deleteProperty(old,'lamps')
+  const saved=loadJourney(old)
+  assert.deepEqual(saved,{...old,schema:14,lamps:fresh().lamps})
+  for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
+    {won:true},{end:'海',book:['海']},{book:['同','同']},{book:['岸','幻']},{marks:[1]},{hidden:true}])
+    assert.equal(loadJourney({...saved,lamps:invalid && {...saved.lamps,...invalid}}),null)
+  assert.equal(usable({...silkSave(),map:19}),false)
+})
+test('return visits train each companion independently and never repay or change a settled choice',async()=>{
+  const {lampMaps,tendLamp,pearls,pets,guardLamp,relay}=await import('./rules.mjs')
+  const s={...quaySave(),seals:8,companion:'panda',reserve:'fox'}
+  s.ranks[0]=1
+  const l=s.lamps, balance=pearls(s)
+  for(const [i,map] of lampMaps.entries()){
+    s.map=map
+    l.trip=i+1
+    assert.equal(quest(s)[0],'lampClue')
+    assert.equal(tendLamp(s,1),false)
+    l.found|=1<<i
+    assert.equal(quest(s)[0],'lampKeeper')
+    for(const id of pets){
+      s.companion=id
+      s.reserve=''
+      assert.equal(tendLamp(s,2),true)
+      assert.equal(tendLamp(s,1),false)
+      assert.equal(tendLamp(s,2),false)
+      assert.equal(quest(s)[0],'exit')
+      assert.ok(usable(s))
+    }
+    assert.equal(pearls(s),balance+i+1)
+  }
+  l.trip=0
+  Object.assign(s,{map:19,companion:'panda',reserve:'fox'})
+  const b=duel(s)
+  assert.equal(b.shield,30)
+  const first=guardLamp(b)
+  assert.equal(first.shield,66)
+  assert.equal(first.round,0)
+  assert.equal(guardLamp(first),null)
+  assert.equal(guardLamp(relay(first)).shield,102)
+  assert.equal(guardLamp({...b,hp:0}),null)
+  assert.equal(guardLamp({...b,enemy:0}),null)
+  assert.equal(guardLamp(duel(quaySave())),null)
+})
+test('two lamps unlock the whale while the shared crossing requires all three and a victory',async()=>{
+  const {rollbackCounts}=await import('./rules.mjs')
+  const s=quaySave()
+  assert.equal(quest(s)[0],'boat')
+  const l=s.lamps
+  Object.assign(l,{choices:[1,1,0],found:3})
+  l.marks[0]=3
+  assert.equal(quest(s)[0],'whale')
+  l.end='岸'
+  l.book=['岸']
+  assert.equal(usable(s),false)
+  l.won=true
+  l.best=11
+  s.victories++
+  assert.ok(usable(s))
+  assert.equal(rollbackCounts(s,quaySave()).endings,1)
+  l.end='同'
+  l.book=['同']
+  assert.equal(usable(s),false)
+  l.choices[2]=2
+  l.found=l.marks[0]=7
+  assert.ok(usable(s))
+})
+test('direction puzzles and whale counters agree on the changed lines, including the second phase',async()=>{
+  const {compassGua,lampPuzzle,whaleWave,missedLesson,moves,countBits}=await import('./rules.mjs')
+  for(let i=0;i<8;i++) {
+    const {origin,change}=lampPuzzle(i,i>=4)
+    assert.equal(compassGua[origin]^change,compassGua[i])
+  }
+  for(const silkEnd of ['剪','留','織']){
+    const s={...quaySave(),silkEnd,silks:[silkEnd]}
+    Object.assign(s.lamps,{found:3,choices:[1,1,0],course:255})
+    s.lamps.marks[0]=3
+    let b=duel(s)
+    const weak=stance(b)[2]
+    assert.equal(turn(b,weak,s.bond).damage-turn({...b,glow:0},weak,s.bond).damage,8)
+    while(b.enemy && b.round<40) {
+      const id=stance(b)[2]
+      assert.ok(moves(b).some(m=>m[2]===id))
+      assert.equal(id===8,b.round%5===4)
+      if(id!==8) {
+        const {origin,change}=whaleWave(b)
+        assert.equal(countBits(change)>1,b.enemy*2<=b.total)
+        assert.equal(compassGua[origin]^change,compassGua[id-90])
+        const wrong=moves(b).find(m=>m[2]!==id)[2]
+        assert.deepEqual(missedLesson(b,wrong),{field:'silkReview',index:compassGua[id-90]})
+      }
+      assert.equal(missedLesson(b,id),null)
+      b=turn(b,id,s.bond)
+    }
+    assert.equal(b.enemy,0)
+    assert.equal(b.hp,100)
   }
 })
