@@ -105,11 +105,11 @@ try {
   const journey=afterMoon(student)
   const old={...journey,schema:12,links:journey.links.slice(0,45)}
   for (const k of ['ranks','paths','trails']) old[k]=journey[k].slice(0,10)
-  for (const k of ['termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']) Reflect.deleteProperty(old,k)
+  for (const k of ['watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']) Reflect.deleteProperty(old,k)
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])
   await page.reload()
   await click('start')
-  assert.equal((await get()).schema,16)
+  assert.equal((await get()).schema,17)
   assert.deepEqual(await get('.pre13'),old)
   await click('track')
   await click('enterSilk')

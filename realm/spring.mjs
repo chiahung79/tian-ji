@@ -125,7 +125,8 @@ try {
   Object.assign(old.forge,{met:true,style:1,gear:[2,2,3],clues:7,end:'渡',book:['渡'],floor:3,turns:27,best:[27,0]})
   old.forge.forms[10]=1
   old.forge.sets[1]=[1,2,2,3]
-  for(const k of ['termStudy','termReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['watchStudy','watchReview','termStudy','termReview']) Reflect.deleteProperty(old,k)
+  Reflect.deleteProperty(old.forge,'frost')
   Reflect.deleteProperty(old.forge,'spring')
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])
   await page.reload()
