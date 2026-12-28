@@ -39,7 +39,9 @@ try {
   const endpoint=origin+'/api/vault'
   assert.equal((await fetch(endpoint)).status,401)
   assert.equal((await fetch(endpoint,{method:'POST',headers:{origin:'https://example.invalid'}})).status,403)
-  const alice={...fresh(),name:'甲旅人',note:'合成手記',moonStudy:1}
+  const bridge={...fresh().bridge,gear:1,found:1}
+  const lesson={bridge,mirror:true,fox:true,started:true,bellStudy:1,bellReview:2,plan:['bellLesson']}
+  const alice={...fresh(),...lesson,name:'甲旅人',note:'合成手記',moonStudy:1}
   alice.observations[1]='測試節氣'
   alice.cards[0]='測試傳承箋'
   const bob={...fresh(),name:'乙旅人',note:'留在本機',moonStudy:4}
@@ -56,7 +58,7 @@ try {
   // Verify the payload before the receiving UI can merge its own local fields.
   const cipher=await crypto.subtle.importKey('raw',Buffer.from(code.slice(32),'hex'),'AES-GCM',false,['decrypt'])
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(packet.iv,'base64')},cipher,Buffer.from(packet.box,'base64'))
-  assert.deepEqual(JSON.parse(new TextDecoder().decode(plain)),{...fresh(),moonStudy:1})
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(plain)),{...fresh(),...lesson,moonStudy:1})
   const b=await open(bob)
   await b.fill('#accessCode',code)
   await click(b,'vaultLogin')
@@ -79,7 +81,7 @@ try {
   await expectText(b,'同步這段旅途')
   await click(b,'apply')
   assert.deepEqual(await get(b,'.before'),bob)
-  assert.deepEqual(await get(b),{...bob,moonStudy:1,revision:1})
+  assert.deepEqual(await get(b),{...bob,...lesson,moonStudy:1,revision:1})
   await click(b,'profile')
   await click(b,'vault')
   await click(b,'vaultExit')
@@ -97,7 +99,7 @@ try {
   await upload(packet)
   await expectText(offline,'同步這段旅途')
   await click(offline,'apply')
-  assert.deepEqual(await get(offline),{...fresh(),moonStudy:1,revision:1})
+  assert.deepEqual(await get(offline),{...fresh(),...lesson,moonStudy:1,revision:1})
   console.log('PASS | encrypted offline transfer, tamper rejection and private writing excluded')
 
   await click(b,'close')

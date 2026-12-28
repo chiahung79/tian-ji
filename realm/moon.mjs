@@ -76,11 +76,11 @@ try {
   Object.assign(journey,{map:14,rain:3,rainEnd:'還',rains:['還'],drops:7,rainBest:12,victories:14})
   const old={...journey,schema:11,links:journey.links.slice(0,36)}
   for (const k of ['ranks','paths','trails']) old[k]=journey[k].slice(0,9)
-  for (const k of ['reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan','moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']) Reflect.deleteProperty(old,k)
+  for (const k of ['bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan','moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']) Reflect.deleteProperty(old,k)
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])
   await page.reload()
   await click('start')
-  assert.equal((await get()).schema,18)
+  assert.equal((await get()).schema,19)
   assert.deepEqual(await get('.pre12'),old)
   await click('track')
   await click('enterMoon')

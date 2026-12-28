@@ -1,6 +1,6 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列四十七張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
-realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列四十七張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/index.html,file,天機官網與照夜行含下列四十九張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列四十九張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
 realm/art/actors.webp,file,TianJi-RPG.zip 角色圖集,未決定,待確認,playtest-only
 realm/art/lake.webp,file,TianJi-RPG.zip 月湖白狐,未決定,待確認,playtest-only
 realm/art/village.webp,file,TianJi-RPG.zip 棲霞村,未決定,待確認,playtest-only
@@ -48,5 +48,7 @@ realm/art/lynx.webp,file,本專案以圖像生成工具製作雪豹銜鈴,未決
 realm/art/pottery.webp,file,本專案以圖像生成工具製作柿雨窯,未決定,待確認,playtest-only
 realm/art/palace.webp,file,本專案以圖像生成工具製作回音殿,未決定,待確認,playtest-only
 realm/art/ceramic.webp,file,本專案以圖像生成工具製作瓷龍迴青,未決定,待確認,playtest-only
+realm/art/bridge.webp,file,本專案以圖像生成工具製作螢橋溪,未決定,待確認,playtest-only
+realm/art/egret.webp,file,本專案以圖像生成工具製作白鷺照溪,未決定,待確認,playtest-only
 realm/sound/inn.mp3,file,本專案使用 Sound 生成流沙驛原創配樂並調整淡入淡出,未決定,待確認,playtest-only
 realm/sound/lantern.mp3,file,本專案使用 Sound 生成千燈窟原創配樂並調整淡入淡出,未決定,待確認,playtest-only

@@ -3434,3 +3434,118 @@ button.giftRow:hover {background:#144148}
   #home:not(.second) #coverLinks:not(:empty) {font-size:11px;right:3%}
   #home:not(.second) #coverLinks button[data-do] {padding:9px 5px}
 }
+
+/* 螢橋溪 */
+:root {--creek:url(art/bridge.webp);--egret:url(art/egret.webp)}
+#home.bridgeCover {--isle:var(--creek);--dragon:var(--egret)}
+#home.bridgeCover .coverDragon {width:min(46vw,65vh);top:46%;left:73%;filter:drop-shadow(0 17px 17px #051923ab)}
+#coverLinks :is([data-do=bridgeCover],[data-do=firstRoad]) {color:#adffe7;border-color:#a2e5ce}
+#home:not(.second) #coverLinks:not(:empty) {gap:clamp(8px,1.25vw,22px)}
+#home:not(.second) #coverLinks button {white-space:nowrap}
+.actor.a25 {background:var(--egret) center/contain no-repeat}
+.bridgeLink {text-align:left;border-radius:6px;color:#fff2c8;padding:15px;border:1px solid #a3ccba;background:linear-gradient(95deg,#072635f2,#1d554569),var(--creek) center 38%/cover}
+.bridgeVista {height:clamp(110px,22svh,185px);background:var(--creek) center 39%/cover;border-radius:6px;margin:14px 0;overflow:hidden}
+.bridgeVista .actor {height:100%;width:54%;margin-left:41%;filter:drop-shadow(0 5px 6px #181923b3)}
+.trailSteps {display:flex;justify-content:space-between;gap:4px;margin:18px auto 22px;color:#e9d2aa;font-size:clamp(11px,3vw,15px)}
+.trailSteps span {flex:1;border-top:3px solid #94aeac44;padding-top:6px;text-align:center}
+.trailSteps .done {color:var(--sea);border-color:currentColor}
+dialog.bridgePanel {width:min(860px,96vw)}
+.bridgePanel .sheet {padding:20px clamp(15px,4vw,30px)}
+.creek {position:relative;isolation:isolate;border-radius:6px;aspect-ratio:1.85;background:var(--creek) center 39%/cover;margin-top:13px;overflow:hidden}
+.creek .actor {position:absolute;filter:drop-shadow(0 5px 4px #06111ab8)}
+.creek .traveler {width:17%;left:31%;bottom:48%}
+.creek .partner {width:13%;bottom:45%;left:23%}
+.creek .spot,.birdSpot b {position:absolute;translate:-50% -50%;color:#ffeec2;background:#102e32eb;border:1px solid #f8dc8c;padding:9px 14px;border-radius:4px;box-shadow:0 0 15px #14202188;white-space:nowrap}
+.creek .spot:hover,.birdSpot:hover b {background:#ffe7ab;color:#153339}
+.spot0 {left:48%;top:15%}
+.spot1 {left:14%;top:68%}
+.spot2 {left:87%;top:28%}
+.birdSpot {position:absolute;left:51%;top:7%;width:28%;height:66%}
+.creek .birdSpot .actor {top:0;left:0;width:100%}
+.birdSpot b {top:89%;left:50%;font-weight:500}
+.bellOptions {display:grid;gap:9px;margin:15px 0}
+.bellOptions button,.bellFind,.bellPuzzle button {
+  display:flex;gap:16px;align-items:center;border-radius:7px;padding:11px 16px;
+  text-align:left;border:1px solid #87cdb677;background:#06232ab5;color:#ffedc4
+}
+.bellOptions button[aria-pressed=true] {border-color:var(--gold);background:#235453;box-shadow:inset 4px 0 #ffce77}
+.bellOptions b {font-size:13px;color:var(--sea);margin-left:auto}
+.bellOptions small {display:block}
+.bellOptions .bars,.bellFind .bars {width:40px;flex:none}
+.bellPuzzle {display:grid;gap:7px;max-width:325px;margin:18px auto}
+.bellPuzzle button {justify-content:space-between;min-height:50px}
+.bellPuzzle button i {width:55%;height:10px;background:linear-gradient(to right,var(--sea) 44%,transparent 44% 56%,var(--sea) 56%)}
+.bellPuzzle [aria-pressed=true] i {background:var(--gold)}
+.bellPuzzle button b {color:var(--sea)}
+.bellPuzzle button[aria-pressed=true] b {color:var(--gold)}
+.practice.bellReview .bars {display:flex;flex-direction:column;width:35px;min-height:0}
+.practice.bellReview button {display:flex;flex-direction:column;gap:6px;padding:14px 0}
+#duel.bridgeDuel {background:linear-gradient(#081a33a6,transparent 42%,#0a2036b3 94%),var(--creek) center/cover}
+.bridgeDuel .monster {width:min(32vw,46vh);bottom:13%}
+.bellSeal {grid-template-columns:1fr;place-items:center;border-radius:50%}
+.bellSeal .bars {width:68%;color:#ffe3a6}
+@media(prefers-reduced-motion:no-preference) {
+  .birdSpot .actor,.bridgeVista .actor,.bridgeDuel .combatScene:not(.fx) .monster {animation:egretFlight 3s ease-in-out infinite alternate}
+  @keyframes egretFlight {to {translate:0 -4%;rotate:3deg}}
+}
+@media(max-width:760px) and (orientation:portrait) {
+  #home.bridgeCover .coverDragon {width:min(71vw,35svh);top:28svh;left:54%}
+  #home:not(.second) #coverLinks:not(:empty) {gap:1.5vw;font-size:clamp(11px,2.7vw,14px)}
+  #home:not(.second) #coverLinks :is([data-do=nightCover],[data-do=scrollGallery]) {display:none}
+  .creek {aspect-ratio:1.3;background-size:100% 100%}
+  .creek .spot,.birdSpot b {font-size:13px;padding:10px}
+  .creek .traveler {width:23%;left:26%;bottom:53%}
+  .creek .partner {width:19%;left:14%;bottom:48%}
+  .creek .birdSpot .actor {top:17%}
+  .bellOptions button {gap:10px;padding:11px}
+}
+@media(max-height:680px) {
+  #home:not(.second) #coverLinks button:is([data-do=bridgeCover],[data-do=firstRoad]) {display:inline-block;padding:9px 6px;background:#0a2929e8;border:1px solid #a6eacd;border-radius:4px;margin-right:4px}
+  #home:not(.second) #coverLinks button[data-do] {padding-inline:5px}
+  .bridgePanel .sheet {padding:14px}
+  .creek {max-height:55svh;margin-inline:auto}
+}
+@media(max-width:370px) {
+  #home:not(.second) #coverLinks button[data-do] {padding-inline:3px}
+}
+@media(max-height:680px) and (orientation:landscape) {
+  #home:not(.second) #coverLinks:not(:empty) {
+    display:grid;grid-template-columns:repeat(3,1fr);gap:4px;right:3%
+  }
+  #home:not(.second) #coverLinks button[data-do] {margin:0;padding:6px}
+}
+.bridgeDuel .artbar:not(:has(button)) {padding:4px 8px}
+.bridgeDuel .artbar:not(:has(button)) strong {border:0;padding:1px 4px}
+@media(max-height:620px) and (orientation:landscape) {
+  .bridgeDuel .artbar {bottom:calc(100% + 3px)}
+  .bridgeDuel .combatScene {bottom:max(36%,137px)}
+  .bridgeDuel .combatScene .monster {width:29svh;right:6%;bottom:1%}
+  .bridgeDuel .combatScene .fighter {width:27svh}
+  .bridgeDuel .combatScene .ally {width:21svh}
+  .bellSeal {top:35%;left:45%;width:17svh}
+  .bellSeal .bars {height:8svh}
+  .bridgeDuel .intent {top:21%;padding:4px;font-size:11px}
+}
+@media(max-width:760px) and (orientation:portrait) {
+  .bridgeDuel .intent,#duel:not([class*="Duel"]) .intent {top:max(16%,calc(4% + 77px))}
+  .bridgeDuel .combatScene .monster {width:min(40vw,22vh);right:4%;bottom:4%}
+  .bridgeDuel .combatScene .ally {left:1%;width:min(23vw,14vh)}
+  .bridgeDuel .combatScene .fighter {width:min(32vw,19vh);left:12%}
+  .bellSeal {top:32%;left:45%}
+  .bellSeal .bars {height:10vw}
+}
+.gearTest {
+  display:grid;grid-template-columns:1.5fr repeat(3,1fr);width:100%;padding:10px 6px;
+  border-bottom:1px solid var(--edge);font-size:14px;text-align:center;color:var(--sea)
+}
+.gearTest b {text-align:left;color:#ffdb95}
+.gearTest small {grid-column:1/-1;text-align:left;margin-top:5px}
+.gearTest[aria-pressed=true] {background:#266358;box-shadow:inset 3px 0 #ffdb85}
+.gearTest[aria-pressed=true] b:after {content:" ✓"}
+@media(max-width:360px) {
+  .bridgeDuel .life>span {font-size:11px;text-align:center;white-space:nowrap}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:760px) {
+  .bridgeDuel .combatScene {bottom:49%}
+  .bridgeDuel .bellSeal {top:25%}
+}

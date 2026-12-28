@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -108,7 +108,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 19 },
+    { schema: 20 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -188,12 +188,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 18, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 19, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 18 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 19 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -957,6 +957,7 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
+  for(const k of ['bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -966,7 +967,7 @@ test('schema 13 preserves plans and chapter history without importing new lamps 
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:18,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
+  assert.deepEqual(saved,{...old,schema:19,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1076,6 +1077,7 @@ function forgeSave() {
 test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
   const {loadJourney,gearOpen}=await import('./rules.mjs')
   const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
+  for(const k of ['bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -1084,7 +1086,7 @@ test('schema 14 keeps the lantern ending but cannot import later gear, forms or 
   Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   const save=loadJourney(old)
-  assert.deepEqual(save,{...old,schema:18,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
+  assert.deepEqual(save,{...old,schema:19,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
   for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
     assert.equal(loadJourney({...old,...patch}),null)
   const s=forgeSave()
@@ -1217,6 +1219,9 @@ test('schema 15 preserves forge builds, and rejects premature seasons, courses a
   s.forge.sets[1]=[1,2,2,3]
   const old=structuredClone(s)
   old.schema=15
+  delete old.bridge
+  delete old.bellStudy
+  delete old.bellReview
   delete old.reflectionStudy
   delete old.reflectionReview
   delete old.forge.glaze
@@ -1368,6 +1373,9 @@ test('schema 16 keeps the spring collection and builds without granting snow gea
   s.forge.sets[0]=[2,4,4,5]
   const old=structuredClone(s)
   old.schema=16
+  delete old.bridge
+  delete old.bellStudy
+  delete old.bellReview
   delete old.reflectionStudy
   delete old.reflectionReview
   delete old.forge.glaze
@@ -1468,6 +1476,9 @@ test('schema 17 keeps snow builds but cannot import a palace, ceramic gear or pr
   s.forge.sets[0]=[1,5,5,6]
   const old=structuredClone(s)
   old.schema=17
+  delete old.bridge
+  delete old.bellStudy
+  delete old.bellReview
   delete old.reflectionStudy
   delete old.reflectionReview
   delete old.forge.glaze
@@ -1572,4 +1583,120 @@ test('refiring honors the final turn, credits one finishing pet and keeps heat r
   assert.equal(p.mastery[10],6)
   assert.deepEqual(p.best,[12,0,18,18])
   assert.equal(rollbackCounts(s,potterySave()).endings,1)
+})
+
+const firstBridge=()=>({...fresh(),started:true,mirror:true,fox:true})
+test('schema 18 opens at the same position, with no invented bridge progress or lessons',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const current={...island(),note:'橋',plan:['reflectionLesson']}
+  const old={...current,schema:18}
+  delete old.bridge
+  delete old.bellStudy
+  delete old.bellReview
+  assert.deepEqual(loadJourney(old),current)
+  for(const patch of [{bridge:current.bridge},{bellStudy:0},{bellReview:1},{plan:['bellLesson']}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  for(const patch of [{bellStudy:8},{bellReview:-1},{bridge:null}])
+    assert.equal(loadJourney({...current,...patch}),null)
+  for(const patch of [{gear:2},{book:['岸']},{book:['渡','渡'],best:[3,0]},{wins:1},
+    {best:[6,11],book:['岸']},{marks:[1]},{end:'橋'},{found:1,gear:1},{other:1}])
+    assert.equal(loadJourney({...current,bridge:{...current.bridge,...patch}}),null)
+})
+
+test('water, fire and thunder rings each need their own diagram and can be found in any order',async()=>{
+  const {ringBell,bridgeDuel}=await import('./rules.mjs')
+  assert.equal(ringBell(fresh(),0,2),false)
+  for(const [i,answer] of [2,5,1].entries())for(let pattern=0;pattern<8;pattern++){
+    const s=firstBridge()
+    assert.equal(bridgeDuel(s),null)
+    assert.equal(ringBell(s,i,pattern),answer===pattern)
+    if(answer!==pattern) {
+      assert.equal(s.bellReview,1<<i)
+      assert.equal(s.bridge.found,0)
+      assert.ok(ringBell(s,i,answer))
+    }
+    assert.equal(s.bellReview,0)
+    assert.equal(s.bellStudy,1<<i)
+    assert.equal(s.bridge.gear,i+1)
+    assert.equal(ringBell(s,i,0),false)
+    assert.equal(s.bellReview,0)
+    assert.equal(stance(bridgeDuel(s))[2],answer)
+    assert.ok(usable(s))
+  }
+})
+
+test('wolf mistakes reach the correct lesson, while a slash, healing and team attacks are not guesses',async()=>{
+  const {missedLesson}=await import('./rules.mjs')
+  const b=duel({...firstBridge(),map:1})
+  for(let round=0;round<3;round++){
+    const turnState={...b,round,offset:0}
+    const right=[2,5,1][round]
+    for(const move of [-1,8,9,15,right])assert.equal(missedLesson(turnState,move),null)
+    assert.deepEqual(missedLesson(turnState,right===1?5:1),{field:'bellReview',index:round})
+  }
+})
+
+test('bell effects apply only to the wolf and bridge, including resonance on a matching bell',async()=>{
+  const {ringBell}=await import('./rules.mjs')
+  const s=island()
+  const outside=duel(s), base=duel({...s,map:1})
+  for(const [i,n] of [2,5,1].entries())assert.ok(ringBell(s,i,n))
+  for(const gear of [1,2,3]){
+    s.bridge.gear=gear
+    const b=duel({...s,map:1})
+    assert.equal(b.shield-base.shield,gear===1?30:0)
+    const hit=(b,id)=>turn({...b,chi:2},id,s.bond).damage
+    assert.equal(hit(b,stance(b)[2])-hit(base,stance(base)[2]),gear===2?9:0)
+    assert.equal(hit(b,8)-hit(base,8),gear===3?32:0)
+    assert.deepEqual(duel(s),outside)
+    const resonating={...b,chimes:1<<(gear-1)}
+    assert.equal(hit(resonating,8)-hit(b,8),8)
+    assert.equal(hit(resonating,-1),hit(b,-1))
+  }
+})
+
+test('bridge victory trains the active finisher once, with no change to the party, chapter or pearl balance',async()=>{
+  const {bridgeDuel,bridgeWin,ringBell,relay,pearls}=await import('./rules.mjs')
+  const s={...island(),seals:8,reserve:'wolf'}
+  s.ranks[1]=1
+  assert.ok(usable(s))
+  const balance=pearls(s)
+  ringBell(s,1,5)
+  let b=bridgeDuel(s)
+  assert.equal(bridgeWin(s,b),false)
+  b=relay(b)
+  while(b.enemy)b=turn(b,stance(b)[2],s.bond)
+  assert.ok(bridgeWin(s,b))
+  assert.equal(bridgeWin(s,b),false)
+  assert.equal(s.bridge.wins,1)
+  assert.equal(s.bridge.marks[0],0)
+  assert.equal(s.bridge.marks[1],2)
+  assert.equal(s.companion,'fox')
+  assert.equal(s.map,2)
+  assert.equal(pearls(s),balance)
+  assert.ok(usable(s))
+})
+
+test('storm forecast uses the chosen bond, never writes, and the tenth turn can still win',async()=>{
+  const {bridgeDuel,bridgeWin,bridgePreview,ringBell,rollbackCounts}=await import('./rules.mjs')
+  const s=firstBridge()
+  for(const [i,n] of [2,5,1].entries())ringBell(s,i,n)
+  assert.equal(bridgeDuel(s,true),null)
+  let b=bridgeDuel(s)
+  while(b.enemy)b=turn(b,stance(b)[2],s.bond)
+  assert.ok(bridgeWin(s,b))
+  Object.assign(s.bridge,{end:'橋',book:['橋']})
+  const snapshot=structuredClone(s)
+  assert.deepEqual(bridgePreview(s,3,true),{shield:0,turns:10,remaining:7})
+  assert.deepEqual(bridgePreview({...s,bond:'金桂'},3,true),{shield:0,turns:9,remaining:0})
+  assert.deepEqual(s,snapshot)
+  const last={...bridgeDuel(s,true),round:9}
+  const timeout=turn(last,stance(last)[2],s.bond)
+  assert.ok(timeout.expired)
+  assert.equal(bridgeWin(s,timeout),false)
+  const win=turn({...last,enemy:1},stance({...last,enemy:1})[2],s.bond)
+  assert.ok(!win.expired && bridgeWin(s,win))
+  assert.equal(s.bridge.best[1],10)
+  assert.equal(rollbackCounts(s,fresh()).endings,1)
+  assert.ok(usable(s))
 })

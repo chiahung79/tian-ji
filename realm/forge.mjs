@@ -70,6 +70,7 @@ try {
   old.ranks[10]=3
   Object.assign(old.lamps,{won:true,best:14,found:7,choices:[1,1,2],end:'同',book:['同']})
   old.lamps.marks[0]=7
+  for(const k of ['bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -98,6 +99,16 @@ try {
     await click('steelAnswer.'+n)
     await heading('出土')
     await click('armory.'+i)
+    const before=await get()
+    await click('compareGear.'+i)
+    await heading('試裝')
+    assert.deepEqual(await get(),before)
+    assert.equal(await page.locator('.gearTest[aria-pressed=true]').count(),1)
+    if(i===0) {
+      const hit=n=>page.locator('[data-do="equip.0.'+n+'"] span').nth(1).innerText()
+      assert.equal(Number(await hit(2))-Number(await hit(0)),18)
+      await snap('compare')
+    }
     await click('equip.'+i+'.2')
     if(i<2) await click('close')
   }
