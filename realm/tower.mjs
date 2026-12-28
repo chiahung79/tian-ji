@@ -42,6 +42,7 @@ async function win(){
 try{
   await page.goto(new URL('./dist/TianJi-RPG.html',import.meta.url).href)
   const old={...fresh(),schema:19,note:'試走',started:true,mirror:true,fox:true}
+  delete old.flight
   delete old.tower
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])
   await page.reload()

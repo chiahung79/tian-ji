@@ -17,6 +17,7 @@ export function assemble(classic = './duchuan/', prefix = '') {
   )
   const digest = createHash('sha256').update(js).digest('base64')
   return read('shell.html')
+    .replace('TRIAL_BUILD',createHash('sha256').update(js).update(css).update(read('shell.html')).digest('hex').slice(0,16))
     .replace('SCRIPT_HASH', digest)
     .replace("base-uri 'none'", classic ? "connect-src 'self'; base-uri 'none'" : "base-uri 'none'")
     .replace('img-src data:', classic ? "img-src 'self' data:" : 'img-src data:')

@@ -217,7 +217,7 @@ export function rollbackCounts(current, next) {
     notes:changed([current.note,...current.observations],[next.note,...next.observations]),
     cards:changed(current.cards,next.cards),
     collections:countBits(current.tower.pins & ~next.tower.pins)+lost(current.marks,next.marks)+lost(current.pins,next.pins),
-    endings:lost(current.tower.book,next.tower.book)+lost(current.bridge.book,next.bridge.book)+lost(current.forge.glaze.book,next.forge.glaze.book)+lost(current.forge.frost.book,next.forge.frost.book)+lost(current.forge.spring.book,next.forge.spring.book)+lost(current.forge.book,next.forge.book)+lost(current.lamps.book,next.lamps.book)+['honours','skies','clocks','marshBook','flights','caravans','rains','moons','silks']
+    endings:lost(current.flight.book,next.flight.book)+lost(current.tower.book,next.tower.book)+lost(current.bridge.book,next.bridge.book)+lost(current.forge.glaze.book,next.forge.glaze.book)+lost(current.forge.frost.book,next.forge.frost.book)+lost(current.forge.spring.book,next.forge.spring.book)+lost(current.forge.book,next.forge.book)+lost(current.lamps.book,next.lamps.book)+['honours','skies','clocks','marshBook','flights','caravans','rains','moons','silks']
       .reduce((n,k)=>n+lost(current[k],next[k]),0),
   }
 }
@@ -670,18 +670,81 @@ export const towerEnds={
   名:['最後一個字','你把三頁疊在月下。「尋」字旁浮出一個「家」。無舟翻身托起書樓，整座樓沿著那條航線，去接所有還在等船的人。'],
 }
 export const towerDefaults=()=>({found:0,gear:0,levels:pets.map(()=>0),wins:0,best:[0,0],end:'',book:[],pins:0,study:0,review:0})
-function validTower(s) {
-  const p=s.tower
-  if(!p || Array.isArray(p) || Object.keys(p).length!==Object.keys(towerDefaults()).length)return false
-  return [p.pins,p.study,p.review].every(n=>Number.isInteger(n) && n>=0 && n<=255) && !(p.study & p.review) &&
+export const tails=[
+  [0,'柳梢','竹骨','開場護盾 ＋42','老篾匠在竹節刻下女兒的身高。最後一道，竟比她離家那年高了一寸。'],
+  [4,'雲哨','絲弦','單招破招 ＋14','風裡有人吹了兩短一長。那是小滿喊爹收線的暗號。她還活著！'],
+  [19,'渡口','燕羽','合擊 ＋36','一船人被困在對岸。纏住紙鳶的紅線，遠看像一座細得不能再細的橋。'],
+]
+export const kiteEnds={
+  家:['逆風歸人','你猛一收線，風翎馱著小滿落在竹棚前。老人用指頭量了量她的個子。「沒長高嘛。」「爹，你該把腰挺直些了。」'],
+  舟:['十里風帆','你剪斷鳶線，把燕尾縫成船帆。最後一趟渡船攏岸，小滿送爹一枚銅哨。從此每晚隔水一聲，各報平安。'],
+  橋:['天上人間','你以竹為梁、以絲為索，讓風翎銜羽穿過雲霧。橋合攏時，父女各走了一半。後來每年春分，橋上總有人替遠行人放鳶。'],
+}
+export const gusts={3:8,11:12,17:12}
+export const cliffs=[6,13]
+export const flightDefaults=()=>({pos:15,found:0,gear:0,levels:pets.map(()=>0),wins:0,best:[0,0],end:'',book:[],lesson:0})
+function validQuest(s,p,defaults,ends,rareEnd) {
+  return !!p && !Array.isArray(p) && Object.keys(p).length===Object.keys(defaults).length &&
     Number.isInteger(p.found) && p.found>=0 && p.found<=7 && (!p.found || s.fox) &&
     Number.isInteger(p.gear) && p.gear>=0 && p.gear<=3 && (p.gear?p.found & (1<<(p.gear-1)):!p.found) &&
     Array.isArray(p.levels) && p.levels.length===pets.length && p.levels.every((n,i)=>Number.isInteger(n) && n>=0 && n<=3 && (!n || availablePet(s,pets[i]))) &&
     Number.isSafeInteger(p.wins) && p.wins>=p.levels.reduce((a,b)=>a+b,0) && (!p.wins || (p.gear && p.levels.some(Boolean))) &&
     Array.isArray(p.best) && p.best.length===2 && p.best.every(n=>Number.isSafeInteger(n) && n>=0) && p.best[1]<=10 &&
-    Array.isArray(p.book) && new Set(p.book).size===p.book.length && p.book.every(k=>typeof k==='string' && Object.hasOwn(towerEnds,k)) &&
+    Array.isArray(p.book) && new Set(p.book).size===p.book.length && p.book.every(k=>typeof k==='string' && Object.hasOwn(ends,k)) &&
     (!p.best[1] || p.book.length>0) && (!p.best[0] ? !p.wins && !p.book.length : p.wins>0 || p.book.length>0) &&
-    typeof p.end==='string' && (!p.end || (p.wins>0 && p.book.includes(p.end) && (p.end!=='名' || p.found===7)))
+    typeof p.end==='string' && (!p.end || (p.wins>0 && p.book.includes(p.end) && (p.end!==rareEnd || p.found===7)))
+}
+function validTower(s) {
+  const p=s.tower
+  return validQuest(s,p,towerDefaults(),towerEnds,'名') &&
+    [p.pins,p.study,p.review].every(n=>Number.isInteger(n) && n>=0 && n<=255) && !(p.study & p.review)
+}
+function validFlight(s) {
+  const p=s.flight
+  return validQuest(s,p,flightDefaults(),kiteEnds,'橋') &&
+    Number.isInteger(p.lesson) && p.lesson>=0 && p.lesson<=255 &&
+    Number.isInteger(p.pos) && p.pos>=0 && p.pos<20 && (s.fox || p.pos===15) &&
+    !cliffs.includes(p.pos) && !Object.hasOwn(gusts,p.pos) &&
+    tails.every(([at],i)=>at!==p.pos || (p.found & (1<<i)))
+}
+export function canFly(pos,to) {
+  return Number.isInteger(to) && to>=0 && to<20 && !cliffs.includes(to) &&
+    Math.abs(to%5-pos%5)+Math.abs(Math.floor(to/5)-Math.floor(pos/5))===1
+}
+export function flyKite(s,to) {
+  const p=s.flight
+  if(!s.fox || !canFly(p.pos,to))return null
+  p.pos=gusts[to] ?? to
+  const i=tails.findIndex(([at])=>at===p.pos)
+  if(i<0 || (p.found & (1<<i)))return i<0?'':tails[i][4]
+  p.found|=1<<i
+  if(!p.gear)p.gear=i+1
+  return '拾得'+tails[i][2]+'。'+tails[i][4]
+}
+export function windLesson(i) {
+  const rotation=i%2?4:2
+  return {origin:i,rotation,target:(i+rotation)%8}
+}
+export function flightDuel(s,gale=false) {
+  const p=s.flight
+  if(!s.fox || !p.gear || (gale && (!p.end || p.found!==7)))return null
+  const b=duel({...s,map:0}),total=gale?810:300
+  return {...b,flight:true,peak:true,sand:true,gale,before:p.wins,kite:p.gear,offset:p.gear-1,limit:10,
+    draft:0,enemy:total,total,enemyName:gale?'逆風・風翎':'斷線・風翎',shield:b.shield+(p.gear===1?42:0)+(p.lesson===255?16:0)}
+}
+export function reel(b) {
+  if(!b?.flight || b.draft!==2 || !b.hp || !b.enemy)return null
+  return {...b,draft:0,shield:b.shield+35,msg:'收線・將兩道風勢化為 35 護盾。'}
+}
+export function flightWin(s,b) {
+  const p=s.flight,i=pets.indexOf(b.companion)
+  if(!b.flight || b.hp<=0 || b.enemy!==0 || !p.gear || p.gear!==b.kite || b.before!==p.wins ||
+    !availablePet(s,b.companion) || (b.gale && (b.round>10 || !p.end || p.found!==7)))return false
+  const j=Number(b.gale)
+  p.best[j]=Math.min(p.best[j] || b.round,b.round)
+  p.levels[i]=Math.min(3,p.levels[i]+1)
+  p.wins++
+  return true
 }
 export function bindPage(s,i,phase) {
   if(!s.fox || !Number.isInteger(i) || !towerSites[i] || s.tower.found & (1<<i) || !Number.isInteger(phase) || phase<0 || phase>7)return false
@@ -789,7 +852,7 @@ export function bridgeWin(s,b) {
 }
 
 export const fresh = () => ({
-  schema: 20, tower:towerDefaults(), bridge:bridgeDefaults(), bellStudy:0, bellReview:0, reflectionStudy:0, reflectionReview:0, watchStudy:0, watchReview:0,
+  schema: 21, flight:flightDefaults(), tower:towerDefaults(), bridge:bridgeDefaults(), bellStudy:0, bellReview:0, reflectionStudy:0, reflectionReview:0, watchStudy:0, watchReview:0,
   termStudy:0, termReview:0,
   forge:forgeDefaults(),
   lamps:lampDefaults(),
@@ -951,10 +1014,14 @@ export function loadJourney(value) {
     if(Object.hasOwn(value,'tower'))return null
     value={...value,schema:20,tower:towerDefaults()}
   }
+  if(value?.schema===20) {
+    if(Object.hasOwn(value,'flight'))return null
+    value={...value,schema:21,flight:flightDefaults()}
+  }
   return usable(value) ? value : null
 }
 export function usable(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 20) return false
+  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 21) return false
   const blank = fresh()
   if (
     Object.keys(s).length !== Object.keys(blank).length ||
@@ -978,7 +1045,7 @@ export function usable(s) {
   if (
     !ints.every((n) => Number.isSafeInteger(n) && n >= 0) ||
     s.herbs > 7 || s.phaseReview > 1023 || s.hourReview > 4095 ||
-    s.map>27 || !validTower(s) || !validBridge(s) || !validLamps(s) || !validForge(s) || !validSpring(s) || !validFrost(s) || !validGlaze(s) || s.silk>3 || s.patterns>15 || s.silkStudy>255 || s.silkReview>255 ||
+    s.map>27 || !validFlight(s) || !validTower(s) || !validBridge(s) || !validLamps(s) || !validForge(s) || !validSpring(s) || !validFrost(s) || !validGlaze(s) || s.silk>3 || s.patterns>15 || s.silkStudy>255 || s.silkReview>255 ||
     ((s.silk || s.map>=17) && !s.moonEnd) || (s.patterns && !s.silk) ||
     ((s.map===18 || (s.patterns & 8)) && s.silk<2) ||
     (s.silk>=2 && ((s.patterns & 7)!==7 || s.victories<17)) ||
@@ -1592,7 +1659,7 @@ export function mirrorHint(index,mask) {
 }
 export function bearingAttack(b) {
   const origin=(b.offset + [0,3,6,1,5,7,2,4][b.round%8])%8
-  const rotation=!b.cave ? 0 : b.round%4===3 ? 2 : b.enemy*2<=b.total ? 4 : 0
+  const rotation=b.flight ? (b.enemy*2<=b.total ? [4,2,4][b.round%3] : b.gale || b.round%2 ? 2 : 0) : !b.cave ? 0 : b.round%4===3 ? 2 : b.enemy*2<=b.total ? 4 : 0
   return {origin,rotation,target:(origin+rotation)%8}
 }
 function sandMoves(b) {
@@ -1655,6 +1722,7 @@ const petStats = (s,id) => {
   const rank = s.ranks?.[index] ?? 0
   const path = s.paths?.[index]
   return {
+    windcraft:s.flight?.levels[index] ?? 0,
     tideRank:s.tower?.levels[index] ?? 0,
     chimes:s.bridge?.marks[index] ?? 0,
     dye:s.forge?.glaze?.dyes[index] ?? 0,
@@ -1768,7 +1836,7 @@ export function stance(b) {
   if (b.sand) {
     const {origin,rotation,target}=bearingAttack(b)
     if (b.cave && b.round%5===4) return ['日蝕','滅燈',8,80]
-    return [bearings[origin],rotation===2?'順轉九十度':rotation===4?'對向':'原位',50+target,b.cave?48:34]
+    return [bearings[origin],rotation===2?'順轉九十度':rotation===4?'對向':'原位',50+target,b.gale?62:b.cave?48:34]
   }
   if (b.wind) {
     const target = forecast(b)
@@ -1868,7 +1936,9 @@ export function turn(b, move, bond) {
   const resonance=b.bell && (b.chimes & (1<<(b.bell-1)))
   const chime=(b.bell===2 && single?9:b.bell===3 && joint?32:0)+(resonance && (single || joint)?8:0)
   const ink=b.tower ? (b.ink===2 && single?16:b.ink===3 && joint?34:0)+((single || joint)?4*b.tideRank:0) : 0
-  const boost=ink+chime+porcelain+snowBoost+(b.blade===5 && single?(b.heat?28:12):0)+b.splash+(b.blade===4 && single?14:0)+(b.charm===5 && (joint || art)?16:0) +
+  const dive=b.flight && joint && b.draft===2
+  const windPower=b.flight?(b.kite===2 && single?14:b.kite===3 && joint?36:0)+((single || joint)?5*b.windcraft:0)+(dive?54:0):0
+  const boost=windPower+ink+chime+porcelain+snowBoost+(b.blade===5 && single?(b.heat?28:12):0)+b.splash+(b.blade===4 && single?14:0)+(b.charm===5 && (joint || art)?16:0) +
     (b.pieces>=2?7:0)+(b.pieces===3 && open?16:0)+(single?3*b.affinity:0) +
     (b.blade===1?6:b.blade===2 && single?18:b.blade===3 && art?32:0) +
     (b.charm===4?15:b.charm===2 && joint?24:b.charm===3 && open?20:0) +
@@ -1890,20 +1960,21 @@ export function turn(b, move, bond) {
   const absorbed = Math.min(incoming+burn+frostbite,b.shield)
   const received = incoming+burn+frostbite-absorbed
   const gain = art && b.companion==='panda' ? Math.min(100-b.hp,18) : art && b.companion === 'hare' ? Math.min(100-b.hp,25) : art && b.companion === 'qilin' ? Math.min(100 - b.hp, 20) : art && b.companion === 'fox' ? Math.min(100 - b.hp, 35) : heal ? Math.min(100 - b.hp, 55) : joint && bond === '月白' ? Math.min(100 - b.hp, 25) : 0
-  const expired=(b.eclipse || b.storm || b.furnace || b.drought || b.whiteout || b.refire) && enemy>0 && b.round+1>=b.limit
+  const expired=(b.gale || b.eclipse || b.storm || b.furnace || b.drought || b.whiteout || b.refire) && enemy>0 && b.round+1>=b.limit
   const hp = expired?0:Math.max(0, b.hp + gain - received)
   const ward=crack && b.dye===1?b.shield+(skilled?42:24):tideStrike?Math.max(20,b.shield):art && b.companion==='turtle'?Math.max(25+b.rank*5,b.shield):art && b.companion==='crane'?Math.max(30,b.shield):b.shield
   const shield=Math.max(0,ward-absorbed)
   const refill=(b.style===2 && single?9:b.coat===3 && joint?20:0)+(b.frost && single && b.training[1]?8:0)
   const msg =
     (crack?'破甲！':b.exposed?'露胎 ×1.75 ':'')+(flare?'燃火 ':'')+(storm?(frostbite?'失溫 '+frostbite+' ':'避雪 '):'')+
-    (expired?(b.eclipse?'月影已盡。':b.storm?'驟雨封橋。':b.refire?'窯門已封。':b.whiteout?'天色已白。':b.drought?'水已乾涸。':'爐火已熄。'):combo===3?'逐鋒 ＋48 ':burn?'灼傷 6・':'') + (cut?'雙梭 ＋46 ':'') + (tideStrike?'滿潮 ＋40・盾20 ':'') + (borrow ? '借風 ＋30 ×2 ' : open ? '破勢 ×2 ' : '') + (art ? arts[pets.indexOf(b.companion)][0] : matched && !joint ? armor + (b.wind ? (echo ? ' 同行 ＋12' : ' 截風') : b.machine ? ' 對時！' : '破碎！') : joint ? petNames[pets.indexOf(b.companion)] + (assist?'，連攜合擊！':'，合擊！') : heal ? '回春散' : '') +
+    (dive?'俯衝 ＋54 ':'')+(expired?(b.gale?'風停了。':b.eclipse?'月影已盡。':b.storm?'驟雨封橋。':b.refire?'窯門已封。':b.whiteout?'天色已白。':b.drought?'水已乾涸。':'爐火已熄。'):combo===3?'逐鋒 ＋48 ':burn?'灼傷 6・':'') + (cut?'雙梭 ＋46 ':'') + (tideStrike?'滿潮 ＋40・盾20 ':'') + (borrow ? '借風 ＋30 ×2 ' : open ? '破勢 ×2 ' : '') + (art ? arts[pets.indexOf(b.companion)][0] : matched && !joint ? armor + (b.wind ? (echo ? ' 同行 ＋12' : ' 截風') : b.machine ? ' 對時！' : '破碎！') : joint ? petNames[pets.indexOf(b.companion)] + (assist?'，連攜合擊！':'，合擊！') : heal ? '回春散' : '') +
     (damage ? ' ' + b.enemyName + ' −' + damage : '') +
     (gain ? ' 你 ＋' + gain : '') +
     (absorbed ? ' 護盾 −'+absorbed : '') +
     (received ? ' ・ ' + skill + ' −' + received : enemy ? ' ・ 已截斷攻勢' : ' ・ 勝！')
   return {
     ...b,
+    ...(b.flight?{draft:dive?0:Math.min(2,b.draft+Number(single))}:{}),
     held:false, heat, frostbite, shell, exposed,
     warp:b.silk && move>=80 ? move-80 : b.warp,
     spools:cut?0:Math.min(2,b.spools+Number(b.silk && matched && !joint)),
@@ -1921,4 +1992,29 @@ export function turn(b, move, bond) {
     gain,
     received,
   }
+}
+
+// Never merge different builds or quietly discard a stopped session.
+export function pilotSummary(rows) {
+  if(!Array.isArray(rows) || !rows.length || rows.length>5)return null
+  const seats=new Set()
+  const seconds=n=>Number.isInteger(n) && n>=0 && n<=86400
+  for(const r of rows) {
+    if(!r || Object.keys(r).length!==12 || r.format!=='tianji-pilot-2' ||
+      typeof r.build!=='string' || !/^[a-f0-9]{16}$/.test(r.build) || r.build!==rows[0].build ||
+      typeof r.seat!=='string' || !/^[A-E]$/.test(r.seat) || seats.has(r.seat) ||
+      ![r.touch,r.portrait,r.landscape,r.prompted].every(v=>typeof v==='boolean') ||
+      !(r.portrait || r.landscape) || !seconds(r.help) || !Number.isInteger(r.rating) || r.rating<0 || r.rating>5 ||
+      ![true,false,null].includes(r.resume) || !seconds(r.elapsed) ||
+      !Array.isArray(r.times) || r.times.length!==4 ||
+      !r.times.every((n,i)=>n===null || (seconds(n) && n<=r.elapsed && (!i || (r.times[i-1]!==null && r.times[i-1]<=n)))))return null
+    seats.add(r.seat)
+  }
+  const stages=rows[0].times.map((_,i)=>{
+    const list=rows.map(r=>r.times[i]).filter(n=>n!==null).sort((a,b)=>a-b)
+    const n=list.length
+    return {n,median:n?(list[Math.floor((n-1)/2)]+list[Math.floor(n/2)])/2:null}
+  })
+  const passed=rows.filter(r=>!r.prompted && r.resume && r.elapsed<=900 && r.times[3]!==null).length
+  return {stages,passed,complete:rows.length===5,missing:[...'ABCDE'].filter(k=>!seats.has(k))}
 }

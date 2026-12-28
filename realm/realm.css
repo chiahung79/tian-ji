@@ -3656,3 +3656,54 @@ dialog.bridgePanel {width:min(860px,96vw)}
   .sheet:is(:has(.tideDial),:has(.towerSea)) .choices button {font-size:13px;padding:7px 0}
   .towerSea .pier,.towerSea .ferry b {font-size:13px;padding:7px}
 }
+
+:root {--gale:url(art/gale.webp)}
+#home.flightCover {--isle:var(--gale);--dragon:var(--bird)}
+#home.flightCover .coverDragon {width:min(39vw,63vh);left:73%;top:41%;filter:drop-shadow(0 5px 16px #19304599)}
+#home:not(.second) #coverLinks button[data-do=flightCover] {display:inline-block;color:#ffe3a6}
+.flightLink {background:linear-gradient(90deg,#092636,#123f4cb8 55%,transparent),var(--gale) center/cover;text-align:left;padding:15px;border:1px solid #efd1a0;border-radius:6px;color:#fff2cb}
+.galeView,.galeMap {position:relative;border-radius:8px;background:var(--gale) center/cover;margin:12px 0;overflow:hidden}
+.galeView {height:clamp(112px,24svh,220px)}
+.galeView .actor {position:absolute;right:11%;height:93%;width:49%}
+.galeMap {display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);height:clamp(220px,42svh,400px);box-shadow:inset 0 0 24px #06253e66}
+.galeMap button {display:grid;place-items:center;opacity:1;background:transparent;padding:0;border:0}
+.galeMap button span {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #f7ecc393;background:#102c4099;font-size:20px;color:white}
+.galeMap .ribbon span {width:auto;border-radius:4px;padding:0 6px;background:#643722ed;color:#ffeeb7;border-color:#ffda8b;font-size:13px}
+.galeMap .rock span {background:#182a39;color:#95a9af;border:0}
+.galeMap button:enabled span {box-shadow:0 0 0 3px #fff4bf,0 0 16px 6px #f8b445;background:#006359}
+.galeMap button:enabled:hover span {background:#9d4227}
+.paperKite {position:absolute;width:46px;height:54px;translate:-50% -50%;filter:drop-shadow(2px 4px 2px #32171388);pointer-events:none}
+.paperKite:before,.paperKite:after {content:'';position:absolute;inset:0;background:conic-gradient(from 40deg at 50% 40%,#e44a26,#fbaf32,#fcf4be,#de3018,#92181c,#fff6ad,#e44a26);clip-path:polygon(50% 0,60% 22%,100% 9%,79% 50%,60% 55%,81% 95%,50% 72%,19% 95%,40% 55%,21% 50%,0 9%,40% 22%)}
+.paperKite:after {background:#ffe6a3;clip-path:polygon(50% 0,54% 25%,100% 9%,53% 33%,50% 74%,47% 33%,0 9%,46% 25%)}
+#duel.flightDuel {background:linear-gradient(#06203466,transparent 50%,#0c2139b8),var(--gale) center/cover}
+.flightDuel .monster {filter:hue-rotate(160deg) drop-shadow(0 4px 12px #522712aa)}
+@media(prefers-reduced-motion:no-preference){
+  .paperKite {animation:kiteSway 1.8s ease-in-out alternate infinite}
+  @keyframes kiteSway {from {transform:rotate(6deg) translateY(-3px)} to {transform:rotate(-8deg) translateY(3px)}}
+}
+@media(max-width:700px){
+  #home.flightCover .coverDragon {width:min(65vw,35svh);top:26svh;left:57%}
+  .kitePanel .sheet {padding:14px}
+  .kitePanel .choices {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .kitePanel .choices button {min-width:0;padding:10px 1px;font-size:13px}
+}
+@media(max-height:680px){
+  #home:not(.second) #coverLinks button[data-do=flightCover] {background:#073642ef;border:1px solid #ffdb90;border-radius:4px;padding:7px 2px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .kitePanel .sheet {padding:12px 12px 14px 54%;min-height:90svh}
+  .kitePanel .galeMap {position:absolute;left:1%;top:0;width:51%;height:82svh}
+  .kitePanel .sheet p {font-size:13px;margin:6px 0}
+  .kitePanel .choices button {padding:7px 1px}
+}
+#pad {left:max(14px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom))}
+.rightPad #pad {left:auto;right:max(14px,env(safe-area-inset-right))}
+.rightPad #action {right:auto;left:max(14px,env(safe-area-inset-left))}
+#coverLinks i {font-style:normal}
+@media(max-width:480px),(max-height:680px){
+  #coverLinks i {display:none}
+  #home:not(.second) #coverLinks button[data-do] {min-height:34px}
+}
+@media(max-width:540px) and (orientation:portrait){
+  .flightDuel .sealGrid.battleRose {top:33%;left:50%;width:clamp(70px,11svh,98px);font-size:clamp(13px,2svh,17px)}
+}

@@ -42,6 +42,7 @@ try{
   const old={...fresh(),schema:18,note:'試走'}
   delete old.bellStudy
   delete old.bellReview
+  delete old.flight
   delete old.tower
   delete old.bridge
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])

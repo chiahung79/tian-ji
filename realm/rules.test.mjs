@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['tower','bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['flight','tower','bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -108,7 +108,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 21 },
+    { schema: 22 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -188,12 +188,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 20, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 21, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 20 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 21 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -957,7 +957,7 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
-  for(const k of ['tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -967,7 +967,7 @@ test('schema 13 preserves plans and chapter history without importing new lamps 
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:20,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
+  assert.deepEqual(saved,{...old,schema:21,flight:fresh().flight,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1077,7 +1077,7 @@ function forgeSave() {
 test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
   const {loadJourney,gearOpen}=await import('./rules.mjs')
   const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
-  for(const k of ['tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -1086,7 +1086,7 @@ test('schema 14 keeps the lantern ending but cannot import later gear, forms or 
   Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   const save=loadJourney(old)
-  assert.deepEqual(save,{...old,schema:20,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
+  assert.deepEqual(save,{...old,schema:21,flight:fresh().flight,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
   for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
     assert.equal(loadJourney({...old,...patch}),null)
   const s=forgeSave()
@@ -1219,6 +1219,7 @@ test('schema 15 preserves forge builds, and rejects premature seasons, courses a
   s.forge.sets[1]=[1,2,2,3]
   const old=structuredClone(s)
   old.schema=15
+  delete old.flight
   delete old.tower
   delete old.bridge
   delete old.bellStudy
@@ -1374,6 +1375,7 @@ test('schema 16 keeps the spring collection and builds without granting snow gea
   s.forge.sets[0]=[2,4,4,5]
   const old=structuredClone(s)
   old.schema=16
+  delete old.flight
   delete old.tower
   delete old.bridge
   delete old.bellStudy
@@ -1478,6 +1480,7 @@ test('schema 17 keeps snow builds but cannot import a palace, ceramic gear or pr
   s.forge.sets[0]=[1,5,5,6]
   const old=structuredClone(s)
   old.schema=17
+  delete old.flight
   delete old.tower
   delete old.bridge
   delete old.bellStudy
@@ -1593,6 +1596,7 @@ test('schema 18 opens at the same position, with no invented bridge progress or 
   const {loadJourney}=await import('./rules.mjs')
   const current={...island(),note:'橋',plan:['reflectionLesson']}
   const old={...current,schema:18}
+  delete old.flight
   delete old.tower
   delete old.bridge
   delete old.bellStudy
@@ -1710,6 +1714,7 @@ test('v19 keeps bridge progress and private writing, rejecting mixed or impossib
   const s={...firstBridge(),note:'船燈'}
   ringBell(s,2,1)
   const old={...s,schema:19}
+  delete old.flight
   delete old.tower
   assert.deepEqual(loadJourney(old),s)
   assert.equal(loadJourney({...old,tower:s.tower}),null)
@@ -1831,4 +1836,84 @@ test('eclipse requires a recorded ending and all pages, with a hard limit of ten
   assert.equal(s.tower.best[1],10)
   assert.equal(rollbackCounts(s,fresh()).endings,1)
   assert.ok(usable(s))
+})
+
+test('v20 journeys add a clean kite, reject smuggled data and impossible landings',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const s={...fresh(),started:true,mirror:true,fox:true,note:'舊卷'}
+  const old={...s,schema:20}
+  delete old.flight
+  assert.deepEqual(loadJourney(old),s)
+  assert.equal(loadJourney({...old,flight:s.flight}),null)
+  for(const patch of [{pos:3},{pos:13},{pos:0},{pos:21},{gear:1},{found:1,gear:3},{lesson:256},
+    {wins:1},{levels:[1]},{book:['家']},{extra:0},{end:'橋'}])
+    assert.equal(loadJourney({...s,flight:{...s.flight,...patch}}),null)
+})
+test('adjacent kite steps respect cliffs and edge wraps, collect all tails and preserve gear',async()=>{
+  const {flyKite,flightDuel}=await import('./rules.mjs')
+  const s=fresh()
+  assert.equal(flyKite(s,10),null)
+  Object.assign(s,{started:true,mirror:true,fox:true})
+  assert.equal(flightDuel(s),null)
+  for(const to of [14,15,9,10.5])assert.equal(flyKite(s,to),null)
+  for(const to of [10,5,0,1,2,3])assert.notEqual(flyKite(s,to),null)
+  assert.equal(s.flight.pos,8)
+  assert.equal(flyKite(s,13),null)
+  for(const to of [9,4,9,14,19])assert.notEqual(flyKite(s,to),null)
+  assert.equal(s.flight.found,7)
+  assert.equal(s.flight.gear,1)
+  assert.equal(flightDuel(s,true),null)
+  assert.ok(usable(s))
+  for(const to of [18,17])flyKite(s,to)
+  assert.equal(s.flight.pos,12)
+})
+test('wind power can be spent on a shield or a dive, training follows the finishing pet',async()=>{
+  const {flightDuel,flightWin,reel,relay}=await import('./rules.mjs')
+  const s={...fresh(),started:true,fox:true,mirror:true,fire:true,thunder:true,wolf:true,ending:'村',victories:5,seals:8,reserve:'wolf'}
+  s.ranks[1]=1
+  Object.assign(s.flight,{found:7,gear:3})
+  assert.ok(usable(s))
+  const fight=()=>flightDuel(s)
+  let b=fight()
+  assert.equal(reel(b),null)
+  assert.equal(stance(b)[2],52)
+  b=turn(b,52)
+  assert.equal(stance(b)[2],57)
+  b=turn(b,57)
+  const shield=reel(b)
+  assert.equal(shield.shield,b.shield+35)
+  assert.equal(reel(shield),null)
+  assert.equal(turn(b,8).damage-turn(shield,8).damage,108)
+  b=turn(relay(b),8)
+  assert.equal(flightWin(s,b),true)
+  assert.equal(flightWin(s,b),false)
+  assert.deepEqual(s.flight.levels.slice(0,2),[0,1])
+  assert.equal(relay(fight()).windcraft,1)
+  Object.assign(s.flight,{end:'橋',book:['橋']})
+  for(let i=0;i<4;i++) {
+    b=flightDuel(s,true)
+    while(b.enemy && b.hp)b=turn(b,b.stagger===2?8:stance(b)[2])
+    assert.ok(flightWin(s,b))
+  }
+  assert.equal(s.flight.levels[0],3)
+  assert.ok(usable(s))
+  assert.equal(flightWin(s,{...b,before:s.flight.wins,round:11}),false)
+  b={...flightDuel(s,true),round:9}
+  b=turn(b,stance(b)[2])
+  assert.ok(b.expired && !b.hp)
+})
+test('five-person pilot counts dropouts and timeouts, rejects mismatches, duplicates and extra fields',async()=>{
+  const {pilotSummary}=await import('./rules.mjs')
+  const group=[...'ABCDE'].map((seat,i)=>({format:'tianji-pilot-2',build:'0123456789abcdef',seat,
+    touch:true,portrait:true,landscape:false,help:0,rating:0,elapsed:900,resume:true,prompted:false,times:[3,10,34,51+i]}))
+  group[4].times=[5,null,null,null]
+  const report=pilotSummary(group)
+  assert.equal(report.passed,4)
+  assert.deepEqual(report.stages[3],{n:4,median:52.5})
+  assert.equal(pilotSummary(group.slice(0,4)).complete,false)
+  for(const patch of [{resume:false},{resume:null},{prompted:true},{elapsed:901}])
+    assert.equal(pilotSummary([{...group[0],...patch},...group.slice(1)]).passed,3)
+  for(const patch of [{seat:'B'},{name:''},{build:'1123456789abcdef'},{times:[1,null,4,5]},
+    {times:[1,2,3,901]},{times:[2,1,3,4]},{prompted:1},{rating:7},{resume:'1'}])
+    assert.equal(pilotSummary([{...group[0],...patch},...group.slice(1)]),null)
 })
