@@ -14,7 +14,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['tower','bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -108,7 +108,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 20 },
+    { schema: 21 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -188,12 +188,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 19, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 20, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 19 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 20 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -957,7 +957,7 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
-  for(const k of ['bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -967,7 +967,7 @@ test('schema 13 preserves plans and chapter history without importing new lamps 
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:19,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
+  assert.deepEqual(saved,{...old,schema:20,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1077,7 +1077,7 @@ function forgeSave() {
 test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
   const {loadJourney,gearOpen}=await import('./rules.mjs')
   const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
-  for(const k of ['bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -1086,7 +1086,7 @@ test('schema 14 keeps the lantern ending but cannot import later gear, forms or 
   Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   const save=loadJourney(old)
-  assert.deepEqual(save,{...old,schema:19,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
+  assert.deepEqual(save,{...old,schema:20,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
   for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
     assert.equal(loadJourney({...old,...patch}),null)
   const s=forgeSave()
@@ -1219,6 +1219,7 @@ test('schema 15 preserves forge builds, and rejects premature seasons, courses a
   s.forge.sets[1]=[1,2,2,3]
   const old=structuredClone(s)
   old.schema=15
+  delete old.tower
   delete old.bridge
   delete old.bellStudy
   delete old.bellReview
@@ -1373,6 +1374,7 @@ test('schema 16 keeps the spring collection and builds without granting snow gea
   s.forge.sets[0]=[2,4,4,5]
   const old=structuredClone(s)
   old.schema=16
+  delete old.tower
   delete old.bridge
   delete old.bellStudy
   delete old.bellReview
@@ -1476,6 +1478,7 @@ test('schema 17 keeps snow builds but cannot import a palace, ceramic gear or pr
   s.forge.sets[0]=[1,5,5,6]
   const old=structuredClone(s)
   old.schema=17
+  delete old.tower
   delete old.bridge
   delete old.bellStudy
   delete old.bellReview
@@ -1590,6 +1593,7 @@ test('schema 18 opens at the same position, with no invented bridge progress or 
   const {loadJourney}=await import('./rules.mjs')
   const current={...island(),note:'橋',plan:['reflectionLesson']}
   const old={...current,schema:18}
+  delete old.tower
   delete old.bridge
   delete old.bellStudy
   delete old.bellReview
@@ -1697,6 +1701,134 @@ test('storm forecast uses the chosen bond, never writes, and the tenth turn can 
   const win=turn({...last,enemy:1},stance({...last,enemy:1})[2],s.bond)
   assert.ok(!win.expired && bridgeWin(s,win))
   assert.equal(s.bridge.best[1],10)
+  assert.equal(rollbackCounts(s,fresh()).endings,1)
+  assert.ok(usable(s))
+})
+
+test('v19 keeps bridge progress and private writing, rejecting mixed or impossible tower saves',async()=>{
+  const {loadJourney,ringBell}=await import('./rules.mjs')
+  const s={...firstBridge(),note:'船燈'}
+  ringBell(s,2,1)
+  const old={...s,schema:19}
+  delete old.tower
+  assert.deepEqual(loadJourney(old),s)
+  assert.equal(loadJourney({...old,tower:s.tower}),null)
+  for(const patch of [{gear:2},{found:8},{found:1,gear:3},{wins:1},{study:8,review:8},{pins:256},
+    {book:['名']},{book:['舟','舟'],best:[5,0]},{best:[6,11],book:['舟']},{levels:[4]},{end:'書'},{other:1}])
+    assert.equal(loadJourney({...s,tower:{...s.tower,...patch}}),null)
+})
+
+test('every study course has a reference, a plain reading and a separate game interpretation',async()=>{
+  const {sources,courseIds,sourceAnswer,rollbackCounts}=await import('./rules.mjs')
+  assert.deepEqual(sources.flatMap(item=>item.courses).sort(),[...courseIds].sort())
+  const s=fresh()
+  for(const [i,answer] of [true,false,false,true,false,true,false,true].entries()){
+    const {cite,plain,fiction}=sources[i]
+    assert.ok(cite && plain && fiction && plain!==fiction)
+    assert.equal(sourceAnswer(s.tower,i,!answer),false)
+    assert.equal(s.tower.review,1<<i)
+    assert.equal(sourceAnswer(s.tower,i,answer),true)
+    assert.equal(s.tower.review,0)
+  }
+  assert.equal(s.tower.study,255)
+  s.tower.pins=65
+  assert.equal(rollbackCounts(s,fresh()).collections,2)
+  assert.ok(usable(s))
+})
+
+test('the three lost pages require their own phases, unlock gear and only record incorrect answers',async()=>{
+  const {bindPage,towerDuel}=await import('./rules.mjs')
+  const s=firstBridge()
+  assert.equal(towerDuel(s),null)
+  assert.equal(bindPage(fresh(),0,3),false)
+  for(const [i,n] of [3,4,6].entries()){
+    assert.equal(bindPage(s,i,0),false)
+    assert.equal(s.moonReview,1<<n)
+    assert.ok(bindPage(s,i,n))
+    assert.equal(bindPage(s,i,0),false)
+    assert.equal(s.moonReview,0)
+    assert.equal(s.tower.gear,1)
+    assert.equal(towerDuel(s,true),null)
+    assert.ok(usable(s))
+  }
+  const start=duel(s)
+  const hit=(b,id)=>turn({...b,chi:2},id,s.bond).damage
+  const base=towerDuel(s)
+  for(const gear of [1,2,3]){
+    s.tower.gear=gear
+    const b=towerDuel(s)
+    assert.equal(b.shield,gear===1?36:0)
+    assert.equal(hit(b,stance(b)[2])-hit(base,stance(base)[2]),gear===2?16:0)
+    assert.equal(hit(b,8)-hit(base,8),gear===3?34:0)
+    assert.deepEqual(duel(s),start)
+  }
+  s.tower.study=255
+  assert.equal(towerDuel(s).shield,20)
+})
+
+test('tower reverses below half, shielding costs two tide levels without spending a turn',async()=>{
+  const {guardPage,bindPage,towerDuel,moonAttack,moves,missedLesson}=await import('./rules.mjs')
+  const s=firstBridge()
+  bindPage(s,1,4)
+  const b=towerDuel(s)
+  assert.equal(guardPage(b),null)
+  for(let round=0;round<8;round++){
+    const next={...b,round,enemy:157}
+    assert.equal(moonAttack(next).step,-(1+round%3))
+    assert.ok(moves(next).some(row=>row[2]===stance(next)[2]))
+    assert.equal(moonAttack({...next,enemy:158}).step,1+round%3)
+  }
+  const guarded=guardPage({...b,swell:2})
+  assert.deepEqual([guarded.round,guarded.shield,guarded.swell],[0,32,0])
+  assert.equal(guardPage(guarded),null)
+  const miss=moves(b).find(row=>row[2]!==stance(b)[2])[2]
+  assert.equal(missedLesson(b,miss).field,'moonReview')
+  assert.equal(turn(b,miss,s.bond).received,36)
+  assert.equal(turn(guarded,miss,s.bond).shield,32)
+  assert.equal(turn(guarded,miss,s.bond).held,false)
+})
+
+test('tower practice goes to the finisher up to rank three and cannot mint chapter rewards',async()=>{
+  const {bindPage,towerDuel,towerWin,relay,pearls}=await import('./rules.mjs')
+  const s={...island(),seals:8,reserve:'wolf'}
+  s.ranks[1]=1
+  bindPage(s,0,3)
+  const balance=pearls(s)
+  let first
+  for(let run=0;run<4;run++){
+    let b=relay(towerDuel(s))
+    assert.equal(towerWin(s,b),false)
+    b=turn(b,stance(b)[2],s.bond)
+    if(!run)first=b.damage
+    assert.equal(b.damage,first+4*run)
+    while(b.enemy)b=turn(b,stance(b)[2],s.bond)
+    assert.ok(towerWin(s,b))
+    assert.equal(towerWin(s,b),false)
+  }
+  assert.deepEqual(s.tower.levels.slice(0,2),[0,3])
+  assert.equal(pearls(s),balance)
+  assert.ok(usable(s))
+})
+
+test('eclipse requires a recorded ending and all pages, with a hard limit of ten rounds',async()=>{
+  const {bindPage,towerDuel,towerWin,rollbackCounts}=await import('./rules.mjs')
+  const s=firstBridge()
+  bindPage(s,0,3)
+  let b=towerDuel(s)
+  while(b.enemy)b=turn(b,stance(b)[2],s.bond)
+  assert.ok(towerWin(s,b))
+  Object.assign(s.tower,{end:'書',book:['書']})
+  assert.equal(towerDuel(s,true),null)
+  bindPage(s,1,4)
+  bindPage(s,2,6)
+  const last={...towerDuel(s,true),round:9}
+  const fail=turn(last,stance(last)[2],s.bond)
+  assert.ok(fail.expired && !fail.hp)
+  assert.equal(towerWin(s,fail),false)
+  assert.equal(s.tower.best[1],0)
+  const win=turn({...last,enemy:1},stance(last)[2],s.bond)
+  assert.ok(towerWin(s,win))
+  assert.equal(s.tower.best[1],10)
   assert.equal(rollbackCounts(s,fresh()).endings,1)
   assert.ok(usable(s))
 })

@@ -15,6 +15,20 @@ const images = files('realm/art')
 const music = files('realm/sound')
 const all = [...entries, ...images, ...music]
 const problems = audit(all, [], register)
+// The provenance snapshot is independent of both the build and the approval ledger.
+const records = read('docs/rights/origins.csv').trim().split(/\r?\n/).slice(1).map(line=>line.split(','))
+const registered = register.trim().split(/\r?\n/).slice(1).map(line=>line.split(','))
+const media = [...images, ...music]
+if (records.length!==media.length) problems.push('Unexpected media provenance count')
+for (const path of media) {
+  const rows=records.filter(([name])=>name===path)
+  const digest=createHash('sha256').update(readFileSync(path)).digest('hex')
+  const sources=registered.filter(([name])=>name===path)
+  if(sources.length!==1 || rows[0]?.[2]!==sources[0]?.[2]) problems.push(path+': inconsistent source description')
+  if(rows.length!==1 || rows[0].length!==5 || rows[0].some(v=>!v.trim()) || rows[0][1]!==digest)
+    problems.push(path+': missing or changed media provenance')
+  if(path.endsWith('.svg')) problems.push(...auditContent(path,read(path)))
+}
 const web = read('realm/dist/index.html')
 const urls = new Set([...web.matchAll(/url\((art\/[^)]+)\)/g)].map(m=>m[1]))
 if (files('realm/dist/art').length!==images.length || urls.size!==images.length ||

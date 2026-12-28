@@ -87,7 +87,9 @@ export function auditRights(files: Shipped[], version: string, csv: string, righ
         else if (grant.sha256 !== sha256) reasons.push('differs from the file that was authorized')
         if (!/^R-\d{4}-\d{3}$/.test(grant.evidence)) reasons.push('evidence is not a record number such as R-2026-001')
         if (!grant.approved_by) reasons.push('approved_by is empty')
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(grant.approved_on)) reasons.push(`approved_on is no date (${grant.approved_on})`)
+        const day = Date.parse(grant.approved_on + 'T00:00:00Z')
+        if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== grant.approved_on)
+          reasons.push(`approved_on is no date (${grant.approved_on})`)
       }
       return reasons.map((reason) => `${file}: ${reason}`)
     })

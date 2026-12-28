@@ -3549,3 +3549,110 @@ dialog.bridgePanel {width:min(860px,96vw)}
   .bridgeDuel .combatScene {bottom:49%}
   .bridgeDuel .bellSeal {top:25%}
 }
+
+/* 月汐書樓 */
+:root {--tower:url(art/tower.svg)}
+#home.towerCover {--isle:var(--tower);--dragon:var(--whale)}
+#home.towerCover .coverDragon {width:min(40vw,61vh);top:47%;left:70%;filter:drop-shadow(0 10px 24px #182146)}
+#coverLinks [data-do=towerCover],.sourceLink {color:#ffce86}
+.towerLink,.sourceLink {
+  border-radius:5px;padding:14px;text-align:left;border:1px solid #dcba86;
+  background:linear-gradient(90deg,#121f38,#132c48b0 58%,transparent),var(--tower) 70% 49%/cover;color:#ffdfaa
+}
+.sourceLink {margin-top:16px}
+.sourceRow {
+  padding:12px;display:flex;align-items:center;text-align:left;gap:12px;line-height:1.55;
+  background:#142f40;border:1px solid #47798a;border-radius:5px
+}
+.sourceRow b {margin-left:auto;flex:none;color:#ffdc97;font-size:14px}
+.sourceRow small {display:block;font-size:13px}
+.sourceRow[aria-pressed=true],.sourceRow:hover {background:#205161;border-color:#ffce86}
+.sourceRow .phaseDisc {flex:none}
+.folio {border-left:3px solid #dda059;padding:15px 18px 1px;background:linear-gradient(120deg,#ffedc9,#e3c697);margin-block:14px;color:#24233a}
+.folio small,.folio h3,.folio p {color:inherit}
+.folio small {color:#893f27;letter-spacing:.14em;font-weight:bold}
+.folio h3,.folio p {font-size:16px;margin:5px 0 14px;line-height:1.6}
+.towerView,.towerSea {background:var(--tower) center 45%/cover;position:relative;border:1px solid #e6c89b80;border-radius:7px;margin:14px 0}
+.towerView {height:clamp(112px,24svh,210px)}
+.towerView .actor {height:96%;width:55%;margin-left:10%;filter:drop-shadow(0 7px 14px #09172b)}
+.towerPanel {width:min(810px,96vw)}
+.towerSea {aspect-ratio:1.6;isolation:isolate}
+.towerSea .actor {position:absolute;bottom:39%;width:14%;left:45%;filter:drop-shadow(0 6px 5px #0c1734)}
+.towerSea .friend {left:36%;width:11%;bottom:40%}
+.pier,.ferry b {position:absolute;left:32%;top:84%;translate:-50% -50%;background:#0e223def;border:1px solid #ffd9a3;color:#ffedc8;white-space:nowrap;padding:10px 14px;border-radius:3px;box-shadow:0 3px 14px #07183899}
+.pier1 {left:42%;top:32%}
+.pier2 {left:77%;top:48%}
+.ferry {position:absolute;width:31%;left:54%;bottom:2%;height:34%}
+.towerSea .ferry .actor {width:100%;left:0;bottom:0;height:100%}
+.ferry b {left:65%;top:70%;font-weight:normal}
+.pier:hover,.ferry:hover b,.tideDial button[aria-pressed=true] {background:#ffdfaa;color:#0e223d}
+.tideDial {position:relative;container-type:inline-size;width:min(100%,340px);aspect-ratio:1;display:grid;place-items:center;margin:auto;border-radius:50%;background:radial-gradient(circle,#163855 25%,#131d38 26%,#27526a 41%,#bb9766 41.5%,#131d38 42%,#082134 68%,#d19d61 69%,transparent 70%)}
+.tideDial button {position:absolute;left:50%;top:50%;translate:-50% -50%;transform:rotate(calc(var(--n)*45deg)) translateY(-37cqi) rotate(calc(var(--n)*-45deg));font-size:clamp(12px,4.5cqi,15px);padding:4px;border-radius:5px;width:22cqi}
+.tideDial .phaseDisc {width:11cqi;margin:auto}
+.tideDial strong {text-align:center;color:#ffdfaa}
+.tideDial strong .phaseDisc {width:22cqi}
+#duel.towerDuel {background:linear-gradient(#07153366,transparent 52%,#091631c4),var(--tower) center/cover}
+.towerDuel .monster {width:min(36vw,53vh);bottom:12%}
+.towerDuel .intent {font-size:clamp(11px,1.3vw,16px)}
+.towerDuel .moonRose span.lit {background:#893f27;outline:2px solid #ffe09a}
+.towerDuel .feedback {font-size:clamp(11px,1.1vw,15px);gap:4px}
+@media(prefers-reduced-motion:no-preference) {
+  .towerSea .ferry .actor,.towerView .actor,#home.towerCover .coverDragon {animation:whaleDrift 4s ease-in-out alternate infinite}
+}
+@media(max-width:760px) and (orientation:portrait) {
+  #home.towerCover .coverDragon {width:min(76vw,37svh);top:28svh;left:54%}
+  .towerPanel .sheet {padding:14px}
+  .towerSea {aspect-ratio:1.13}
+  .pier,.ferry b {font-size:13px;padding:9px}
+  .towerSea .reader {width:21%;left:30%;bottom:40%}
+  .towerSea .friend {width:16%;left:16%}
+  .pier1 {left:24%}
+  .ferry {width:44%;left:50%}
+  .towerDuel .intent {top:max(16%,calc(4% + 77px))}
+  .towerDuel .life>span {font-size:11px;text-align:center;white-space:nowrap}
+  .towerDuel .combatScene .monster {width:39vw;right:1%;bottom:5%}
+  .towerDuel .combatScene .fighter {width:29vw;left:11%}
+  .towerDuel .combatScene .ally {width:19vw;left:0}
+  .towerDuel .moonRose {top:33%;width:min(34vw,19vh)}
+  .towerDuel .feedback button {padding:5px;font-size:11px}
+}
+@media(max-height:680px) and (orientation:landscape) {
+  .towerDuel .intent {top:21%;padding:4px}
+  .towerDuel .artbar {bottom:calc(100% + 3px);padding:3px}
+  .towerDuel .combatScene {bottom:max(36%,137px)}
+  .towerDuel .combatScene .monster {width:32svh;bottom:0}
+  .towerDuel .moonRose {width:24svh;top:33%;left:43%}
+  .towerSea {max-height:65svh;margin-inline:auto}
+}
+.towerDuel .monster {filter:drop-shadow(0 4px 16px #93edff88)}
+@media(max-height:680px) {
+  #home:not(.second) #coverLinks button[data-do=towerCover] {display:inline-block;border-radius:4px;border:1px solid #edb070;background:#241936eb;padding:9px 5px;margin-right:4px}
+}
+@media(max-height:680px) and (orientation:portrait) {
+  #home:not(.second) #coverLinks:not(:empty) {display:flex;gap:3px;left:3%;right:3%;font-size:clamp(11px,3.15vw,13px)}
+  #home:not(.second) #coverLinks button[data-do] {padding:10px 2px;margin:0;flex:auto}
+}
+@media(max-height:680px) and (orientation:landscape) {
+  #home:not(.second) #coverLinks:not(:empty) {grid-template-columns:repeat(4,1fr)}
+  #home:not(.second) #coverLinks button[data-do=towerCover] {margin:0;padding:6px}
+}
+@media(max-height:680px) and (orientation:portrait) {
+  #home:not(.second) #coverLinks:not(:empty) {font-size:11px;gap:2px}
+  #home:not(.second) #coverLinks button[data-do] {font-size:inherit;min-width:0;letter-spacing:0}
+  .sheet:has(.tideDial) {padding:14px}
+  .sheet:has(.tideDial) .choices {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .sheet:has(.tideDial) .choices button {padding:10px 0;font-size:13px;min-width:0}
+  .tideDial {max-width:42svh}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  dialog:has(.tideDial),dialog.towerPanel {width:min(98vw,760px);max-height:97svh}
+  .sheet:is(:has(.tideDial),:has(.towerSea)) {padding:14px 15px 14px 51%;min-height:92svh}
+  .sheet:has(.towerSea) {padding-left:56%}
+  .sheet .tideDial,.towerSea {position:absolute;left:2%;top:46svh;translate:0 -50%;width:min(46%,86svh)}
+  .towerSea {width:52%;max-height:84svh;margin:0}
+  .sheet:is(:has(.tideDial),:has(.towerSea)) p {font-size:14px;margin:10px 0}
+  .sheet:is(:has(.tideDial),:has(.towerSea)) h2 {font-size:20px}
+  .sheet:is(:has(.tideDial),:has(.towerSea)) .choices {display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:7px}
+  .sheet:is(:has(.tideDial),:has(.towerSea)) .choices button {font-size:13px;padding:7px 0}
+  .towerSea .pier,.towerSea .ferry b {font-size:13px;padding:7px}
+}

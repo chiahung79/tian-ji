@@ -40,7 +40,8 @@ try {
   assert.equal((await fetch(endpoint)).status,401)
   assert.equal((await fetch(endpoint,{method:'POST',headers:{origin:'https://example.invalid'}})).status,403)
   const bridge={...fresh().bridge,gear:1,found:1}
-  const lesson={bridge,mirror:true,fox:true,started:true,bellStudy:1,bellReview:2,plan:['bellLesson']}
+  const tower={...fresh().tower,found:7,gear:2,study:12,review:1,pins:5,levels:[1,...fresh().tower.levels.slice(1)],wins:1,best:[6,0],end:'舟',book:['舟']}
+  const lesson={tower,bridge,mirror:true,fox:true,started:true,bellStudy:1,bellReview:2,plan:['bellLesson']}
   const alice={...fresh(),...lesson,name:'甲旅人',note:'合成手記',moonStudy:1}
   alice.observations[1]='測試節氣'
   alice.cards[0]='測試傳承箋'
