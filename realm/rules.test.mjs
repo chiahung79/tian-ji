@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { afterPottery } from './fixture.mjs'
+import { afterPottery, afterHarvest } from './fixture.mjs'
 import {
   fresh,
   usable,
@@ -15,7 +15,7 @@ import {
   distance,
 } from './rules.mjs'
 
-const silkKeys=['harvest','flight','tower','bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
+const silkKeys=['orbit','harvest','flight','tower','bridge','bellStudy','bellReview','reflectionStudy','reflectionReview','watchStudy','watchReview','termStudy','termReview','forge','lamps','silk','patterns','silkBest','silkEnd','silks','silkStudy','silkReview','wefts','plan']
 const moonKeys=[...silkKeys,'moon','beacons','moonEnd','moons','moonBest','moonStudy','moonReview']
 const rainKeys=[...moonKeys,'rain','drops','ties','rainEnd','rains','rainBest']
 const sandKeys = [...rainKeys,'phaseReview','hourReview','sand','mirrors','sandEnd','caravans','sandBest','compass','review','links']
@@ -85,6 +85,7 @@ test('paths connect every quest, herb and inscription without leaving the terrai
     [[790,655],[478,424],[553,609],[1276,436],[1124,593],[836,391],[835,820]],
     [[756,734],[876,585],[382,543],[835,444],[1354,541],[835,820]],
     [[835,753],[1210,555],[437,523],[1078,548],[616,535],[840,438],[825,853]],
+    [[835,768],[379,525],[265,612],[810,450],[1285,490],[845,630],[1120,682],[835,850]],
   ]
   for (const [map, ps] of points.entries()) {
     for (const [x, y] of ps)
@@ -110,7 +111,7 @@ test('clicking a pond snaps to the nearest reachable point', () => {
 test('invalid or inconsistent saves cannot be restored', () => {
   assert.ok(usable(fresh()))
   for (const patch of [
-    { schema: 23 },
+    { schema: 24 },
     { x: NaN },
     { x: 1658 },
     { fox: true },
@@ -190,12 +191,12 @@ test('a returning traveller keeps the old journey and gets an empty study record
     bond: '青竹', lights: 0, chase: false, marks: [2], learned: [2], note: '聽泉',
     sound: false, victories: 0, revision: 3,
   }
-  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 22, name: '', face: 0, lessons: [] })
+  assert.deepEqual(loadJourney(old), { ...fresh(), ...old, schema: 23, name: '', face: 0, lessons: [] })
   assert.equal(loadJourney({ ...old, name: '冒名' }), null)
   assert.equal(loadJourney({ ...old, schema: 3 }), null)
   assert.equal(old.schema, 1)
   const second = { ...old, schema: 2, name: '聽泉', face: 4, lessons: [0] }
-  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 22 })
+  assert.deepEqual(loadJourney(second), { ...fresh(), ...second, schema: 23 })
   assert.equal(loadJourney({ ...second, seals: 8 }), null)
 })
 
@@ -959,7 +960,7 @@ const quaySave=()=>({...silkSave(),map:19,silk:3,silkBest:12,patterns:15,silkEnd
 test('schema 13 preserves plans and chapter history without importing new lamps or route flags',async()=>{
   const {loadJourney}=await import('./rules.mjs')
   const old={...quaySave(),map:18,plan:['terms','moonStudy','silkStudy'],schema:13}
-  for(const k of ['harvest','flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['orbit','harvest','flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -969,7 +970,7 @@ test('schema 13 preserves plans and chapter history without importing new lamps 
   Reflect.deleteProperty(old,'forge')
   Reflect.deleteProperty(old,'lamps')
   const saved=loadJourney(old)
-  assert.deepEqual(saved,{...old,schema:22,harvest:fresh().harvest,flight:fresh().flight,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
+  assert.deepEqual(saved,{...old,schema:23,orbit:fresh().orbit,harvest:fresh().harvest,flight:fresh().flight,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,lamps:fresh().lamps,forge:fresh().forge})
   for(const patch of [{map:19},{lamps:saved.lamps},{plan:['lampLesson']}])
     assert.equal(loadJourney({...old,...patch}),null)
   for(const invalid of [null,{marks:null},{trip:1},{found:8},{course:256},{choices:[1,0,0]},
@@ -1079,7 +1080,7 @@ function forgeSave() {
 test('schema 14 keeps the lantern ending but cannot import later gear, forms or courses',async()=>{
   const {loadJourney,gearOpen}=await import('./rules.mjs')
   const old={...forgeSave(),map:19,schema:14,plan:['lampLesson']}
-  for(const k of ['harvest','flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['orbit','harvest','flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')
@@ -1088,7 +1089,7 @@ test('schema 14 keeps the lantern ending but cannot import later gear, forms or 
   Reflect.deleteProperty(old,'termReview')
   Reflect.deleteProperty(old,'forge')
   const save=loadJourney(old)
-  assert.deepEqual(save,{...old,schema:22,harvest:fresh().harvest,flight:fresh().flight,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
+  assert.deepEqual(save,{...old,schema:23,orbit:fresh().orbit,harvest:fresh().harvest,flight:fresh().flight,tower:fresh().tower,bridge:fresh().bridge,bellStudy:0,bellReview:0,reflectionStudy:0,reflectionReview:0,watchStudy:0,watchReview:0,termStudy:0,termReview:0,forge:fresh().forge})
   for(const patch of [{forge:save.forge},{map:20},{plan:['forgeStudy']}])
     assert.equal(loadJourney({...old,...patch}),null)
   const s=forgeSave()
@@ -1221,6 +1222,7 @@ test('schema 15 preserves forge builds, and rejects premature seasons, courses a
   s.forge.sets[1]=[1,2,2,3]
   const old=structuredClone(s)
   old.schema=15
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower
@@ -1378,6 +1380,7 @@ test('schema 16 keeps the spring collection and builds without granting snow gea
   s.forge.sets[0]=[2,4,4,5]
   const old=structuredClone(s)
   old.schema=16
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower
@@ -1484,6 +1487,7 @@ test('schema 17 keeps snow builds but cannot import a palace, ceramic gear or pr
   s.forge.sets[0]=[1,5,5,6]
   const old=structuredClone(s)
   old.schema=17
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower
@@ -1601,6 +1605,7 @@ test('schema 18 opens at the same position, with no invented bridge progress or 
   const {loadJourney}=await import('./rules.mjs')
   const current={...island(),note:'橋',plan:['reflectionLesson']}
   const old={...current,schema:18}
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower
@@ -1720,6 +1725,7 @@ test('v19 keeps bridge progress and private writing, rejecting mixed or impossib
   const s={...firstBridge(),note:'船燈'}
   ringBell(s,2,1)
   const old={...s,schema:19}
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower
@@ -1849,6 +1855,7 @@ test('v20 journeys add a clean kite, reject smuggled data and impossible landing
   const {loadJourney}=await import('./rules.mjs')
   const s={...fresh(),started:true,mirror:true,fox:true,note:'舊卷'}
   const old={...s,schema:20}
+  delete old.orbit
   delete old.harvest
   delete old.flight
   assert.deepEqual(loadJourney(old),s)
@@ -1936,6 +1943,7 @@ test('v21 keeps pottery and cannot introduce harvest routes, study or rewards',a
   const {loadJourney}=await import('./rules.mjs')
   const s=afterPottery(fresh())
   const old={...s,schema:21}
+  delete old.orbit
   delete old.harvest
   assert.deepEqual(loadJourney(old),s)
   for(const patch of [{harvest:s.harvest},{map:28,x:835,y:753},{plan:['grainStudy']}])
@@ -2013,5 +2021,120 @@ test('training belongs to the finisher only, caps at three and does not pay twic
   assert.equal(harvestWin(s,{...win,round:11}),false)
   assert.ok(harvestWin(s,win))
   assert.equal(s.harvest.best[1],10)
+  assert.ok(usable(s))
+})
+
+function observatory() {
+  const s={...afterHarvest(fresh()),map:29,x:835,y:768}
+  s.orbit.origin='留'
+  return s
+}
+const trailsInSky=[[16,12,7,3,9],[17,11,5,1,7,8,14],[6,2,8,14,18,22,16,12,13]]
+test('v22 migration keeps the grain ledger, rejects unearned star charts, skills and course credit',async()=>{
+  const {loadJourney}=await import('./rules.mjs')
+  const s=afterHarvest(fresh())
+  const old={...s,schema:22}
+  delete old.orbit
+  assert.deepEqual(loadJourney(old),s)
+  for(const patch of [{orbit:s.orbit},{map:29,x:835,y:768},{plan:['starStudy']}])
+    assert.equal(loadJourney({...old,...patch}),null)
+  for(const patch of [{origin:'橋'},{steps:[1,0,0]},{steps:[-1,0,0]},{steps:[5,0,0],origin:'留'},
+    {found:1,gear:1,origin:'留'},{steps:[0,0,0,0]},{study:256},{review:1,study:1},{arts:s.orbit.arts.map(()=>1)}])
+    assert.equal(loadJourney({...s,orbit:{...s.orbit,...patch}}),null)
+  assert.equal(usable({...fresh(),map:29,x:835,y:768}),false)
+})
+test('each star trail advances by adjacent compass steps and locks permanently at the last star',async()=>{
+  const {nextStar,traceStar,starDuel,loadJourney}=await import('./rules.mjs')
+  let s=observatory()
+  assert.equal(starDuel(s),null)
+  assert.equal(traceStar(afterHarvest(fresh()),0,16),false)
+  for(const i of [2,0,1]){
+    for(const j of trailsInSky[i]){
+      const {from,to,dir}=nextStar(s.orbit,i)
+      assert.equal(to,j)
+      assert.equal(Math.max(Math.abs(to%5-from%5),Math.abs(Math.floor(to/5)-Math.floor(from/5))),1)
+      assert.equal(to-from,[-5,-4,1,6,5,4,-1,-6][dir])
+      for(const cell of [from,-1,25,'16',undefined])assert.equal(traceStar(s,i,cell),false)
+      assert.ok(traceStar(s,i,j))
+      s=loadJourney(structuredClone(s))
+      assert.ok(s)
+    }
+    assert.equal(s.orbit.gear,3)
+    assert.equal(traceStar(s,i,undefined),false)
+    assert.equal(starDuel(s,true),null)
+  }
+  assert.equal(s.orbit.found,7)
+  assert.equal(quest(s)[0],'devour')
+})
+test('the navigation lesson counts a corrected bearing once and gives the shield only for eight correct bearings',async()=>{
+  const {traceStar,studyStar,starDuel}=await import('./rules.mjs')
+  const s=observatory()
+  trailsInSky[0].forEach(j=>traceStar(s,0,j))
+  const before=starDuel(s)
+  assert.equal(before.shield,duel(s).shield+30)
+  assert.equal(studyStar(s.orbit,0,9),null)
+  assert.equal(studyStar(s.orbit,0,0),false)
+  assert.equal(s.orbit.review,1)
+  for(const [i,answer] of [1,4,7,2,7,6,5,4].entries()){
+    assert.equal(starDuel(s).shield,before.shield)
+    assert.ok(studyStar(s.orbit,i,answer))
+  }
+  assert.equal(s.orbit.review,0)
+  assert.equal(starDuel(s).shield,before.shield+24)
+  assert.ok(usable(s))
+})
+test('a meteor hits through a successful counter, interception consumes stars once and chase leaves a star with the sun art',async()=>{
+  const {traceStar,intercept,starDuel,meteorDue}=await import('./rules.mjs')
+  const s=observatory()
+  trailsInSky[0].forEach(j=>traceStar(s,0,j))
+  let b=starDuel(s)
+  assert.equal(intercept(b),null)
+  for(let i=0;i<2;i++)b=turn(b,stance(b)[2])
+  assert.ok(meteorDue(b))
+  assert.equal(intercept({...b,charge:1}),null)
+  const blocked=intercept({...b,starArt:1})
+  assert.equal(blocked.round,2)
+  assert.equal(blocked.charge,1)
+  assert.equal(intercept(blocked),null)
+  const clean=turn(blocked,stance(blocked)[2])
+  const hit=turn(b,stance(b)[2])
+  assert.equal(clean.damage-hit.damage,68+48+52)
+  assert.equal(clean.shield-hit.shield,42)
+  assert.equal(clean.intercept,false)
+  const solar=turn({...b,starArt:2},8)
+  assert.equal(solar.charge,1)
+  assert.equal(solar.damage-turn({...b,charge:2},8).damage,(106+42)*2)
+  assert.equal(turn(b,8).charge,0)
+})
+test('nightfall trains the finisher, never grants duplicate victories and closes after ten rounds',async()=>{
+  const {traceStar,starDuel,starWin,intercept,relay}=await import('./rules.mjs')
+  const s=observatory()
+  trailsInSky.forEach((steps,i)=>steps.forEach(j=>traceStar(s,i,j)))
+  const fight=b=>{
+    while(b.hp && b.enemy) {
+      b=intercept(b) ?? b
+      b=turn(b,b.stagger===2 && b.chi===2?8:stance(b)[2],s.bond)
+    }
+    assert.ok(starWin(s,b))
+    assert.equal(starWin(s,b),false)
+  }
+  fight(relay(starDuel(s)))
+  assert.equal(s.orbit.levels[0],1)
+  assert.equal(s.orbit.levels[10],0)
+  Object.assign(s.orbit,{end:'橋',book:['橋']})
+  s.orbit.arts[0]=1
+  assert.equal(usable(s),false)
+  s.orbit.arts[0]=0
+  for(let n=0;n<4;n++)fight(starDuel(s))
+  assert.equal(s.orbit.levels[10],3)
+  s.orbit.arts[10]=1
+  assert.ok(usable(s))
+  const last={...starDuel(s,true),round:9}
+  assert.equal(last.starArt,1)
+  assert.ok(turn(last,stance(last)[2]).expired)
+  const win=turn({...last,enemy:1},stance(last)[2])
+  assert.equal(starWin(s,{...win,round:11}),false)
+  assert.ok(starWin(s,win))
+  assert.equal(s.orbit.best[1],10)
   assert.ok(usable(s))
 })

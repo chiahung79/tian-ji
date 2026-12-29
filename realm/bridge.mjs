@@ -42,6 +42,7 @@ try{
   const old={...fresh(),schema:18,note:'試走'}
   delete old.bellStudy
   delete old.bellReview
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower

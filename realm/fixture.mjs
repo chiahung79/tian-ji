@@ -27,3 +27,12 @@ export function afterPottery(base) {
   Object.assign(s.forge.glaze,{origin:'驛',tiles:s.forge.glaze.tiles.map(row=>row.map(()=>0)),stage:2,song:true,end:'和',book:['和'],best:[13,0,0,0]})
   return s
 }
+
+// One irrigated channel and an archived ending at the foot of the observatory.
+export function afterHarvest(base) {
+  const s={...afterPottery(base),map:28,x:835,y:753}
+  Object.assign(s.harvest,{origin:'和',found:1,gear:1,end:'留',book:['留'],wins:1,best:[7,0]})
+  s.harvest.tiles[0]=[1,0,0,2,0,0,0,3,1]
+  s.harvest.levels[10]=1
+  return s
+}

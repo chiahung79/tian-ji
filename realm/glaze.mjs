@@ -122,6 +122,7 @@ try {
   old.forge.forms[10]=1
   old.forge.sets[1]=[1,4,4,5]
   Object.assign(old.forge.spring,{origin:'渡',seeds:7,stage:2,care:[10,10,10],end:'歸',book:['歸'],best:[12,0]})
+  delete old.orbit
   delete old.harvest
   delete old.flight
   delete old.tower

@@ -1,6 +1,6 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列五十二張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
-realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列五十二張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/index.html,file,天機官網與照夜行含下列五十三張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
+realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列五十三張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
 realm/art/actors.webp,file,TianJi-RPG.zip 角色圖集,未決定,待確認,playtest-only
 realm/art/lake.webp,file,TianJi-RPG.zip 月湖白狐,未決定,待確認,playtest-only
 realm/art/village.webp,file,TianJi-RPG.zip 棲霞村,未決定,待確認,playtest-only
@@ -55,3 +55,4 @@ realm/sound/inn.mp3,file,本專案使用 Sound 生成流沙驛原創配樂並調
 realm/sound/lantern.mp3,file,本專案使用 Sound 生成千燈窟原創配樂並調整淡入淡出,未決定,待確認,playtest-only
 realm/art/gale.webp,file,本專案以圖像生成工具製作風鳶峽,未決定,待確認,playtest-only
 realm/art/harvest.webp,file,本專案以圖像生成工具製作千穗原,未決定,待確認,playtest-only
+realm/art/starwatch.webp,file,本專案以圖像生成工具製作天衡臺,未決定,待確認,playtest-only

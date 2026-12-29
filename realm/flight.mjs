@@ -57,6 +57,7 @@ try {
   const old={...fresh(),schema:20,started:true,mirror:true,fox:true,fire:true,thunder:true,wolf:true,
     ending:'村',seals:8,reserve:'wolf',victories:5,coverIndex:1,note:'測試'}
   old.ranks[1]=1
+  delete old.orbit
   delete old.harvest
   delete old.flight
   await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,old])

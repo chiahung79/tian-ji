@@ -90,6 +90,7 @@ try {
   assert.equal(await get(),null)
   console.log('PASS | six home layouts, field guide, preview, live hints and reset without a save')
   const old={...afterPottery(fresh()),schema:21,note:'稻穗',coverIndex:1}
+  delete old.orbit
   delete old.harvest
   assert.ok(loadJourney(old))
   const older={...old,schema:20}

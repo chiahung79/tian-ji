@@ -3761,3 +3761,41 @@ dialog.bridgePanel {width:min(860px,96vw)}
   .canalPanel .choices button {padding:7px;font-size:13px}
   .harvestDuel .sealGrid.melody {width:25svh;top:39%;left:45%;font-size:11px}
 }
+
+:root {--observatory:url(art/starwatch.webp)}
+.starwatch {background:var(--observatory) center/cover}
+#home.orbitCover {--isle:var(--observatory);--dragon:var(--bird)}
+#home.orbitCover .coverDragon {width:min(40vw,56vh);left:74%;top:49%;filter:drop-shadow(0 14px 20px #131354b3)}
+.grainDoor {display:flex;flex-direction:column;padding:0;overflow:hidden}
+.grainDoor button {padding:12px 16px;color:inherit;letter-spacing:inherit;font:inherit}
+.grainDoor button:first-child {background:#11264d;border-bottom:1px solid #cca774;color:#ffe9b5}
+.grainDoor button:hover,.grainDoor button:focus-visible {background:#82502b;color:white}
+.orbitLink {background:linear-gradient(90deg,#102247,#122444c9 58%,transparent),var(--observatory) 50% 22%/cover;text-align:left;padding:15px;border:1px solid #9ecbe6;border-radius:5px;color:#fff0c0}
+.skyView {height:clamp(110px,26svh,230px);margin:12px 0;background:var(--observatory) center 22%/cover;border-radius:6px}
+.starwatch .boatman .actor {filter:hue-rotate(150deg)}
+.starwatch .poi.litStar span {color:#91f9f3;border-color:#65eadf}
+.starGrid {isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(5,1fr);aspect-ratio:1;width:min(100%,39svh,350px);margin:12px auto;background:radial-gradient(ellipse at center,#1c4678ba,#071534fa),var(--observatory) center top/cover;border:1px solid #e4b970;border-radius:9px;box-shadow:inset 0 0 26px #051836}
+.starGrid svg {position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;fill:none;stroke:#66e7ff;stroke-width:1.2;filter:drop-shadow(0 0 4px #3eebff)}
+.starGrid button {font:24px/1 serif;display:grid;place-items:center;color:#c4d8f8;border:1px solid #b3cfff1c;background:transparent;text-shadow:0 0 9px #a4c4ff}
+.starGrid .starHead,.starGrid .charted {font-size:30px;color:#aefaff;text-shadow:0 0 8px #1eeafa}
+.starGrid .starHead {color:#ffdc8b;text-shadow:0 0 16px #ff9738,0 0 9px #ff9738}
+.starGrid button:hover,.starGrid button:focus-visible,.starGrid .starHint {background:#daa0393d;box-shadow:inset 0 0 0 2px #f8d589}
+.starPanel .sheet>small {display:block;line-height:1.45;text-align:center;font-family:var(--serif);color:#d1e6fa}
+.starPanel .sheet p {margin:8px 0;text-align:center}
+.starPanel .sheet p b {color:var(--gold);margin:0 4px}
+#duel.orbitDuel {background:linear-gradient(#001b4370,transparent 55%,#132449cf),var(--observatory) center/cover}
+.orbitDuel .monster {filter:hue-rotate(55deg) drop-shadow(0 5px 15px #6c49d8)}
+@media(max-width:600px){
+  .grainDoor button {padding:9px 11px}
+  #home.orbitCover .coverDragon {width:min(66vw,36svh);left:61%;top:29svh}
+  .starPanel .sheet {padding:15px}
+  .starPanel .choices {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .starPanel .choices button {min-width:0;padding:10px 3px;font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .grainDoor button {padding:7px 10px}
+  .starPanel .sheet {padding:16px 14px 12px 51%;min-height:94svh}
+  .starGrid {position:absolute;width:min(72svh,34vw);left:25%;top:50%;margin:0;translate:-50% -50%}
+  .starPanel .sheet p,.starPanel .sheet>small {font-size:13px;line-height:1.35}
+  .starPanel .choices button {padding:8px 5px;font-size:13px}
+}

@@ -67,7 +67,7 @@ try {
   console.log('PASS | eight compass lessons, hints, pinned course and trial isolation')
 
   const old={...afterMoon(fresh()),map:18,patterns:15,silk:3,silkEnd:'織',silks:['織'],silkBest:14,victories:18,schema:13}
-  for(const k of ['harvest','flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
+  for(const k of ['orbit','harvest','flight','tower','bridge','bellStudy','bellReview']) Reflect.deleteProperty(old,k)
   Reflect.deleteProperty(old,'reflectionStudy')
   Reflect.deleteProperty(old,'reflectionReview')
   Reflect.deleteProperty(old,'watchStudy')

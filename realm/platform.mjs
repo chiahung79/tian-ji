@@ -42,7 +42,7 @@ try {
   const bridge={...fresh().bridge,gear:1,found:1}
   const tower={...fresh().tower,found:7,gear:2,study:12,review:1,pins:5,levels:[1,...fresh().tower.levels.slice(1)],wins:1,best:[6,0],end:'舟',book:['舟']}
   const flight={...fresh().flight,pos:0,found:7,gear:3,lesson:16,levels:[1,...fresh().flight.levels.slice(1)],wins:1,best:[5,0],end:'橋',book:['橋']}
-  const lesson={harvest:{...fresh().harvest,study:7},flight,tower,bridge,mirror:true,fox:true,started:true,bellStudy:1,bellReview:2,plan:['bellLesson','grainStudy']}
+  const lesson={orbit:{...fresh().orbit,study:3,review:4},harvest:{...fresh().harvest,study:7},flight,tower,bridge,mirror:true,fox:true,started:true,bellStudy:1,bellReview:2,plan:['bellLesson','grainStudy','starStudy']}
   const alice={...fresh(),...lesson,name:'甲旅人',note:'合成手記',moonStudy:1}
   alice.observations[1]='測試節氣'
   alice.cards[0]='測試傳承箋'
