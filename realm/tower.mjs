@@ -72,7 +72,7 @@ try{
     await tap('sourceList')
   }
   await tap('close')
-  console.log('PASS | credits and round trips between all sixteen courses and their sources')
+  console.log('PASS | credits and round trips between all '+sources.flatMap(item=>item.courses).length+' courses and their sources')
   await steps('moonStudy','sourceCard.5','sourcePin.5','judge.5.0','sourceList','sourceList.review')
   assert.deepEqual(await get('.pre20'),old)
   assert.equal((await get()).tower.review,32)

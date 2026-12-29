@@ -3694,8 +3694,20 @@ function cast(id) {
           refresh()
           sound('bell')
         }
+        let result
+        if(won)result='第 '+b.round+' 回合，'+petNames[i]+'在穀堆裡翻出一冊借據。馭水 '+s.harvest.levels[i]+'/3。'
+        else if(b.expired) {
+          result='還差 '+b.enemy+' 點傷害。'+(b.tool===3?'金穗鈴已裝備。':'到水車工坊換上金穗鈴。')+'連續破招兩次，在破勢時合擊放流。'
+          if(b.irrigation<3)result+='也可先用普通練習提升'+petNames[i]+'的馭水。'
+        } else {
+          result='水位到三格就要分洪或合擊。'
+          if(!(s.harvest.found & 1))result+='先通木輪渠取得蓑衣。'
+          else if(b.tool!==1)result+='換上蓑衣，開場多 48 盾。'
+          else if(s.harvest.study!==31)result+='答完五行引渠五題，開場再加 24 盾。'
+          else result+='分洪不耗回合，放水後還能破招。'
+        }
         return show('grainResult',won?'倉門開了':b.expired?'洪水封路':'水漫稻田',
-          harvestView+'<p>'+(won?'第 '+b.round+' 回合，'+petNames[i]+'在穀堆裡翻出一冊借據。馭水 '+s.harvest.levels[i]+'/3。':b.expired?'還差 '+b.enemy+' 點傷害。試試金穗鈴，破勢時合擊。':'水位到三格就要分洪或合擊。先換蓑衣再試。')+'</p>'+
+          harvestView+'<p>'+result+'</p>'+
           actions(won?['to.keeper','把借據交給阿禾']:['harvestReady.'+Number(b.deluge),'重試'],['harvestGear','水車工坊'],['reviewList','錯題簿'],['close','回田裡']),'千穗原　／　'+(b.deluge?'決堤':'守倉'))
       }
       if(b.flight) {
@@ -5992,7 +6004,7 @@ function command(cmd) {
                 Object.assign(s.forge.spring,{origin:forgeEnd,seeds:7,care:[10,9,10],stage:2,letter:springEnd==='信',end:springEnd,book:[springEnd],best:[13,0]})
                 if(potteryDemo) {
                   if(fieldDemo) {
-                    Object.assign(s.forge.glaze,{origin:'家',tiles:s.forge.glaze.tiles.map(row=>row.map(()=>0)),stage:2,song:true,end:'和',book:['和'],best:[13,0]})
+                    Object.assign(s.forge.glaze,{origin:'家',tiles:s.forge.glaze.tiles.map(row=>row.map(()=>0)),stage:2,song:true,end:'和',book:['和'],best:[13,0,0,0]})
                   }
                   Object.assign(s,{map:26,x:790,y:655,victories:26})
                   const frostEnd=fieldDemo?'家':arg

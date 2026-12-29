@@ -42,15 +42,16 @@ const cast=async n=>{
   await steps('cast.'+n)
   await page.waitForFunction(()=>!document.querySelector('.fx'))
 }
-async function win(){
+async function finishBattle(burstAllowed=true){
   for(let n=0;n<18 && await page.isVisible('#duel');n++){
     const [start,chain]=(await page.innerText('.intent b')).split('　·　')
     assert.ok(elements.includes(start) && /^[生剋](再[生剋])?$/.test(chain))
     const shift=chain.split('再').reduce((sum,k)=>sum+(k==='生'?1:2),0)
     const burst=await page.locator('.artbar strong').filter({hasText:'破勢 ×2'}).count()
-    await cast(burst && await page.isEnabled('[data-do="cast.8"]')?8:60+(elements.indexOf(start)+shift)%5)
+    if(!burstAllowed && await page.locator('.feedback').filter({hasText:'水 3/3'}).count())await steps('sluice')
+    await cast(burstAllowed && burst && await page.isEnabled('[data-do="cast.8"]')?8:60+(elements.indexOf(start)+shift)%5)
   }
-  assert.match(await page.innerText('dialog h2'),/倉門開了/)
+  assert.match(await page.innerText('dialog h2'),burstAllowed?/倉門開了/:/洪水封路/)
 }
 const testSlot=async (prior,raw)=>{
   const earlier=await browser.newPage({viewport:portrait})
@@ -140,11 +141,16 @@ try {
   await steps('sluice')
   assert.match(await page.innerText('.feedback'),/分洪/)
   await steps('retreat','track','grainFight.0')
-  await win()
+  await finishBattle()
   assert.equal((await get()).harvest.levels[10],1)
   await steps('to.keeper','grainEnd.留','grainChoice','grainEnd.渡','grainChoice','grainEnd.共')
   await snap('ending')
   await steps('track','grainFight.1')
+  const beforeFlood=await get()
+  await finishBattle(false)
+  assert.match(await page.innerText('dialog'),/金穗鈴已裝備.*普通練習/)
+  assert.deepEqual((await get()).harvest,beforeFlood.harvest)
+  await steps('harvestReady.1','grainFight.1')
   await cast(60)
   await cast(63)
   for(const [width,height] of sizes){
@@ -152,7 +158,7 @@ try {
     await check('#duel')
     await snap('battle'+width)
   }
-  await win()
+  await finishBattle()
   const latest=await get()
   assert.ok(usable(latest))
   assert.deepEqual(latest.harvest.book,['留','渡','共'])
@@ -172,7 +178,7 @@ try {
   assert.ok(usable(replay))
   assert.deepEqual(replay.harvest,{...fresh().harvest,book:latest.harvest.book,best:latest.harvest.best,study:31})
   assert.deepEqual(errors,[])
-  console.log('PASS | sluice and relay, endings, training, deluge, exit, member replay, restore and undo')
+  console.log('PASS | sluice and relay, endings, training, flood timeout, retry, deluge, exit, member replay, restore and undo')
 } catch(error) {
   console.log(errors,await page.locator('dialog h2').allTextContents())
   await snap('failure')
