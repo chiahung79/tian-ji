@@ -164,7 +164,7 @@ export function tieWeft(s,i,n) {
   if (s.title==='百衲衣' && s.wefts.filter(Boolean).length<3) s.title=''
   return true
 }
-export const courseIds=['academy','trial','phases','chart','hours','square','terms','directions','moonStudy','silkStudy','lampLesson','forgeStudy','springStudy','watchLesson','reflectionLesson','bellLesson']
+export const courseIds=['academy','trial','phases','chart','hours','square','terms','directions','moonStudy','silkStudy','lampLesson','forgeStudy','springStudy','watchLesson','reflectionLesson','bellLesson','grainStudy']
 export const moonNames=['朔','眉月','上弦','盈凸月','望','虧凸月','下弦','殘月']
 export const moonEndings={
   浮:['曬信日','澗墨第一次卸下背上的城。屋瓦露出水面，青禾把信鋪滿長街。阿禾的字跡一見陽光便消散，只留下紙上凹凸的筆畫。孩子們用炭筆拓下了整條街。'],
@@ -217,7 +217,7 @@ export function rollbackCounts(current, next) {
     notes:changed([current.note,...current.observations],[next.note,...next.observations]),
     cards:changed(current.cards,next.cards),
     collections:countBits(current.tower.pins & ~next.tower.pins)+lost(current.marks,next.marks)+lost(current.pins,next.pins),
-    endings:lost(current.flight.book,next.flight.book)+lost(current.tower.book,next.tower.book)+lost(current.bridge.book,next.bridge.book)+lost(current.forge.glaze.book,next.forge.glaze.book)+lost(current.forge.frost.book,next.forge.frost.book)+lost(current.forge.spring.book,next.forge.spring.book)+lost(current.forge.book,next.forge.book)+lost(current.lamps.book,next.lamps.book)+['honours','skies','clocks','marshBook','flights','caravans','rains','moons','silks']
+    endings:lost(current.harvest.book,next.harvest.book)+lost(current.flight.book,next.flight.book)+lost(current.tower.book,next.tower.book)+lost(current.bridge.book,next.bridge.book)+lost(current.forge.glaze.book,next.forge.glaze.book)+lost(current.forge.frost.book,next.forge.frost.book)+lost(current.forge.spring.book,next.forge.spring.book)+lost(current.forge.book,next.forge.book)+lost(current.lamps.book,next.lamps.book)+['honours','skies','clocks','marshBook','flights','caravans','rains','moons','silks']
       .reduce((n,k)=>n+lost(current[k],next[k]),0),
   }
 }
@@ -632,9 +632,9 @@ export const sources=[
   {title:'八方定位',courses:['directions','lampLesson'],cite:'《周易・說卦》帝出乎震段、國家文化記憶庫〈前殿繪「後天八卦」〉',
     plain:'書院採後天方位，北坎、東震、南離、西兌。畫面以北在上，從北順時針兩格是東。',
     fiction:'遊戲的八盞燈會跟著爻線改變位置。這條規則用於解謎。',question:'翻一爻能讓渡口的燈移位，是典籍原文。',answer:false},
-  {title:'五行生剋',courses:['phases','forgeStudy'],cite:'教育部《成語典》修訂本參考資料〈相生相剋〉',
+  {title:'五行生剋',courses:['phases','forgeStudy','grainStudy'],cite:'教育部《成語典》修訂本參考資料〈相生相剋〉',
     plain:'沿木、火、土、金、水循環，往前一格看相生，往前兩格看相剋。這是整理傳統關係的記憶法。',
-    fiction:'逆火劍爐要倒著找來處，這是本作另訂的戰鬥規則。',question:'在這組關係中，火生金。',answer:false},
+    fiction:'逆火劍爐倒推來處，千穗原連推兩步疏水。兩種戰法都是遊戲設定。',question:'在這組關係中，火生金。',answer:false},
   {title:'地支紀時',courses:['hours','watchLesson'],cite:'香港天文台〈天干和地支〉表三',
     plain:'十二辰依次配十二地支。按現代時鐘對照，子時從 23 時到次日 1 時前，午時從 11 時到 13 時前。',
     fiction:'雪驛的更籌每次跳四格或六格。這些步數用來訓練環形推算。',question:'凌晨零時三十分屬於子時。',answer:true},
@@ -670,6 +670,82 @@ export const towerEnds={
   名:['最後一個字','你把三頁疊在月下。「尋」字旁浮出一個「家」。無舟翻身托起書樓，整座樓沿著那條航線，去接所有還在等船的人。'],
 }
 export const towerDefaults=()=>({found:0,gear:0,levels:pets.map(()=>0),wins:0,best:[0,0],end:'',book:[],pins:0,study:0,review:0})
+// Cardinal ports clockwise from north. A channel only carries water across matching ports.
+export const canals=[
+  {name:'木輪渠',start:3,exit:5,plan:[5,6,12,10,9,3,10,6,9],path:[3,4,1,2,5],turns:[1,0,3,1,0,2,0,3,1],
+    clue:'木輪轉了。水裡漂來一塊名牌，背面刻著阿禾兩字。',gear:'蓑衣',effect:'開場盾 ＋48'},
+  {name:'銀杏渠',start:0,exit:8,plan:[12,6,12,3,9,5,6,10,3],path:[0,3,4,1,2,5,8],turns:[0,1,3,3,0,1,0,0,2],
+    clue:'水從亭下漫出。舊帳寫著，去年借走的種穀，整整一倉。',gear:'分水尺',effect:'單招破招 ＋18'},
+  {name:'雙橋渠',start:6,exit:2,plan:[6,10,10,3,10,12,10,10,9],path:[6,7,8,5,4,3,0,1,2],turns:[2,1,0,3,1,3,1,0,1],
+    clue:'水底石刻露出最後一行。借穀的是全村，還穀的卻只有阿禾一家。',gear:'金穗鈴',effect:'合擊 ＋46'},
+]
+export const grainEnds={
+  留:['留一倉春','你把穀留在村裡。阿禾將借據撕成小片，埋在田埂。來年第一株稻苗長出來時，她才肯吃一口新米。'],
+  渡:['一船新米','第一船米順流而下。上游的人在燈下等了一夜，天亮時，下游的船回來了，滿載幫忙收割的人。'],
+  共:['兩岸一席','三道水在橋下合流。你拓下石刻，把欠帳平分給兩岸。新米煮成一鍋粥，阿禾的碗裡，頭一回盛的是最稠的那一勺。'],
+}
+export const harvestDefaults=()=>({origin:'',tiles:canals.map(c=>[...c.turns]),found:0,gear:0,levels:pets.map(()=>0),wins:0,best:[0,0],end:'',book:[],study:0})
+export function waterway(p,index) {
+  const {start,exit,plan,path}=canals[index]
+  const ports=plan.map((shape,i)=>{
+    const n=p.tiles[index][i]
+    return ((shape<<n)|(shape>>(4-n))) & 15
+  })
+  const wet=new Set()
+  if(ports[start]&8)wet.add(start)
+  for(const i of wet) {
+    for(const [d,delta] of [-3,1,3,-1].entries()){
+      if(d===1 && i%3===2 || d===3 && i%3===0)continue
+      if((ports[i] & (1<<d)) && (ports[i+delta] & (1<<((d+2)%4))))wet.add(i+delta)
+    }
+  }
+  return {ports,wet,open:wet.has(exit) && !!(ports[exit]&2),hint:path.find(i=>ports[i]!==plan[i])}
+}
+export function turnCanal(s,i,j) {
+  const p=s.harvest
+  if(s.map!==28 || !p.origin || !Number.isInteger(i) || !canals[i] || !Number.isInteger(j) || j<0 || j>8 || p.found & (1<<i))return false
+  p.tiles[i][j]=(p.tiles[i][j]+1)%4
+  if(waterway(p,i).open) {
+    p.found|=1<<i
+    if(!p.gear)p.gear=i+1
+  }
+  return true
+}
+function validHarvest(s) {
+  const p=s.harvest
+  return validQuest(s,p,harvestDefaults(),grainEnds,'共') && typeof p.origin==='string' &&
+    (!p.origin || (s.forge.glaze.end && s.forge.glaze.book.includes(p.origin))) &&
+    (s.map!==28 || !!s.forge.glaze.end) && Number.isInteger(p.study) && p.study>=0 && p.study<=31 &&
+    Array.isArray(p.tiles) && p.tiles.length===3 && p.tiles.every((row,i)=>Array.isArray(row) && row.length===9 &&
+      row.every((n,j)=>Number.isInteger(n) && n>=0 && n<=3 && (p.origin || n===canals[i].turns[j])) &&
+      waterway(p,i).open===!!(p.found & (1<<i)))
+}
+export function grainFlow(i) {
+  const step=i%2?2:1,second=[2,2,2,2,1][i],middle=flowStep(i,step)
+  return {start:i,step,second,middle,target:flowStep(middle,second)}
+}
+export function harvestDuel(s,deluge=false) {
+  const p=s.harvest
+  if(s.map!==28 || !p.gear || (deluge && (!p.end || p.found!==7)))return null
+  const b=duel(s),total=deluge?1600:800
+  return {...b,harvest:true,rain:true,deluge,total,enemy:total,enemyName:deluge?'決堤・禾伯':'守倉・禾伯',
+    before:p.wins,tool:p.gear,offset:p.gear-1,reservoir:0,limit:10,
+    shield:b.shield+(p.gear===1?48:0)+(p.study===31?24:0)}
+}
+export function openSluice(b) {
+  if(!b?.harvest || b.reservoir<2 || !b.hp || !b.enemy)return null
+  return {...b,reservoir:0,shield:b.shield+52,msg:'分洪・水位歸零，盾 ＋52。'}
+}
+export function harvestWin(s,b) {
+  const p=s.harvest,i=pets.indexOf(b.companion)
+  if(!b.harvest || s.map!==28 || b.hp<=0 || b.enemy!==0 || !p.gear || p.gear!==b.tool || b.before!==p.wins ||
+    !availablePet(s,b.companion) || (b.deluge && (b.round>10 || !p.end || p.found!==7)))return false
+  const j=Number(b.deluge)
+  p.best[j]=Math.min(p.best[j] || b.round,b.round)
+  p.levels[i]=Math.min(3,p.levels[i]+1)
+  p.wins++
+  return true
+}
 export const tails=[
   [0,'柳梢','竹骨','開場護盾 ＋42','老篾匠在竹節刻下女兒的身高。最後一道，竟比她離家那年高了一寸。'],
   [4,'雲哨','絲弦','單招破招 ＋14','風裡有人吹了兩短一長。那是小滿喊爹收線的暗號。她還活著！'],
@@ -852,7 +928,7 @@ export function bridgeWin(s,b) {
 }
 
 export const fresh = () => ({
-  schema: 21, flight:flightDefaults(), tower:towerDefaults(), bridge:bridgeDefaults(), bellStudy:0, bellReview:0, reflectionStudy:0, reflectionReview:0, watchStudy:0, watchReview:0,
+  schema: 22, harvest:harvestDefaults(), flight:flightDefaults(), tower:towerDefaults(), bridge:bridgeDefaults(), bellStudy:0, bellReview:0, reflectionStudy:0, reflectionReview:0, watchStudy:0, watchReview:0,
   termStudy:0, termReview:0,
   forge:forgeDefaults(),
   lamps:lampDefaults(),
@@ -1018,10 +1094,14 @@ export function loadJourney(value) {
     if(Object.hasOwn(value,'flight'))return null
     value={...value,schema:21,flight:flightDefaults()}
   }
+  if(value?.schema===21) {
+    if(value.map>27 || Object.hasOwn(value,'harvest') || (Array.isArray(value.plan) && value.plan.includes('grainStudy')))return null
+    value={...value,schema:22,harvest:harvestDefaults()}
+  }
   return usable(value) ? value : null
 }
 export function usable(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 21) return false
+  if (!s || typeof s !== 'object' || Array.isArray(s) || s.schema !== 22) return false
   const blank = fresh()
   if (
     Object.keys(s).length !== Object.keys(blank).length ||
@@ -1045,7 +1125,7 @@ export function usable(s) {
   if (
     !ints.every((n) => Number.isSafeInteger(n) && n >= 0) ||
     s.herbs > 7 || s.phaseReview > 1023 || s.hourReview > 4095 ||
-    s.map>27 || !validFlight(s) || !validTower(s) || !validBridge(s) || !validLamps(s) || !validForge(s) || !validSpring(s) || !validFrost(s) || !validGlaze(s) || s.silk>3 || s.patterns>15 || s.silkStudy>255 || s.silkReview>255 ||
+    s.map>28 || !validHarvest(s) || !validFlight(s) || !validTower(s) || !validBridge(s) || !validLamps(s) || !validForge(s) || !validSpring(s) || !validFrost(s) || !validGlaze(s) || s.silk>3 || s.patterns>15 || s.silkStudy>255 || s.silkReview>255 ||
     ((s.silk || s.map>=17) && !s.moonEnd) || (s.patterns && !s.silk) ||
     ((s.map===18 || (s.patterns & 8)) && s.silk<2) ||
     (s.silk>=2 && ((s.patterns & 7)!==7 || s.victories<17)) ||
@@ -1303,6 +1383,9 @@ export const terrains = [
   [[97,524],[350,394],[1280,386],[1580,484],[1450,815],[1200,901],[425,901],[150,782]],
   [[130,465],[501,326],[813,250],[975,280],[1480,413],[1320,550],[1120,683],[958,885],[762,885],[590,701],[362,600]],
   [[100,539],[335,440],[730,370],[990,370],[1410,425],[1582,556],[1450,790],[1160,895],[477,895],[152,792]],
+  [[267,490],[335,477],[452,505],[643,464],[539,364],[682,390],[790,345],[927,349],
+   [1018,409],[1211,363],[1028,483],[1212,532],[1385,507],[1309,576],[991,594],
+   [918,682],[962,842],[1021,930],[655,930],[748,775],[780,650],[682,585],[374,573],[222,650],[149,653],[298,551],[408,539]],
 ]
 export function inside(map, x, y) {
   const polygon = terrains[map]
@@ -1398,6 +1481,15 @@ export const firstAltar = (s) => s.ending === '山' ? 'bell' : 'lotus'
 export const shifts = [['wheel','水車'],['loom','織機'],['fish','魚燈鋪']]
 export const shiftHours = [3,6,9]
 export function quest(s) {
+  if(s.map===28) {
+    const p=s.harvest
+    if(!p.origin)return ['keeper','一斗新米','去東邊銀杏亭找阿禾']
+    if(!p.found)return ['ditch0','田裡沒有水','轉動木輪渠，引水入田']
+    if(!p.wins)return ['granary','誰守著穀倉？','迎戰禾伯，或先疏通其餘水渠']
+    if(!p.end)return ['keeper','借據上的名字','回銀杏亭決定新米去處']
+    const next=canals.findIndex((_,i)=>!(p.found & (1<<i)))
+    return next<0?['granary','決堤試煉','十回合內擊敗禾伯']:['ditch'+next,'兩岸的約定','疏通'+canals[next].name+'，尋找石刻']
+  }
   if(s.map>=26) {
     const p=s.forge.glaze
     if(s.map===26) {
@@ -1672,6 +1764,13 @@ function sandMoves(b) {
 }
 export function rainAttack(b) {
   const start=(b.offset+b.round*3)%5
+  if(b.harvest) {
+    if(!b.deluge && b.enemy*2>b.total) {
+      const step=b.round%2+1,middle=flowStep(start,step)
+      return {start,step,second:0,middle,target:middle}
+    }
+    return grainFlow(start)
+  }
   const reverse=b.stage && b.enemy*2<=b.total
   const step=(b.round%2+1)*(reverse?-1:1)
   const second=b.stage ? (b.round%3===2?2:1) : 0
@@ -1722,6 +1821,7 @@ const petStats = (s,id) => {
   const rank = s.ranks?.[index] ?? 0
   const path = s.paths?.[index]
   return {
+    irrigation:s.harvest?.levels[index] ?? 0,
     windcraft:s.flight?.levels[index] ?? 0,
     tideRank:s.tower?.levels[index] ?? 0,
     chimes:s.bridge?.marks[index] ?? 0,
@@ -1831,7 +1931,7 @@ export function stance(b) {
   if (b.rain) {
     if (b.stage && b.round%6===5) return ['斷弦','驟雨',8,88]
     const {start,step,second,target}=rainAttack(b)
-    return [elements[start],flowLabel(step)+(second?'再'+flowLabel(second):''),60+target,b.stage?52:34]
+    return [elements[start],flowLabel(step)+(second?'再'+flowLabel(second):''),60+target,b.deluge?67:b.harvest?43:b.stage?52:34]
   }
   if (b.sand) {
     const {origin,rotation,target}=bearingAttack(b)
@@ -1938,7 +2038,9 @@ export function turn(b, move, bond) {
   const ink=b.tower ? (b.ink===2 && single?16:b.ink===3 && joint?34:0)+((single || joint)?4*b.tideRank:0) : 0
   const dive=b.flight && joint && b.draft===2
   const windPower=b.flight?(b.kite===2 && single?14:b.kite===3 && joint?36:0)+((single || joint)?5*b.windcraft:0)+(dive?54:0):0
-  const boost=windPower+ink+chime+porcelain+snowBoost+(b.blade===5 && single?(b.heat?28:12):0)+b.splash+(b.blade===4 && single?14:0)+(b.charm===5 && (joint || art)?16:0) +
+  const pour=b.harvest && joint && b.reservoir>=2
+  const crop=b.harvest?((single || joint)?6*b.irrigation:0)+(b.tool===2 && single?18:b.tool===3 && joint?46:0)+(pour?66:0):0
+  const boost=crop+windPower+ink+chime+porcelain+snowBoost+(b.blade===5 && single?(b.heat?28:12):0)+b.splash+(b.blade===4 && single?14:0)+(b.charm===5 && (joint || art)?16:0) +
     (b.pieces>=2?7:0)+(b.pieces===3 && open?16:0)+(single?3*b.affinity:0) +
     (b.blade===1?6:b.blade===2 && single?18:b.blade===3 && art?32:0) +
     (b.charm===4?15:b.charm===2 && joint?24:b.charm===3 && open?20:0) +
@@ -1951,7 +2053,8 @@ export function turn(b, move, bond) {
   const stagger = art && ['bird','stag','turtle'].includes(b.companion) ? 2 : open ? 0 : b.stagger + Number(b.peak && matched)
   const enemy = Math.max(0, b.enemy - damage)
   const incoming = b.held || !enemy || matched || joint || art || open ? 0 : Math.max(0, force - b.guard - (b.style===2?8:0) - (b.coat===1 || b.coat===4?4:0) - (b.form===2?8:0) - (b.crossing === '舟' ? 20 : 0) - (b.valve === '水' ? 16 : 0) - (normal ? 9 : 0))
-  const burn=enemy && b.glaze?kilnBurn(b):
+  const highWater=b.harvest && b.reservoir===3 && !pour && enemy>0
+  const burn=highWater?(b.deluge?72:40):enemy && b.glaze?kilnBurn(b):
     (b.hard || b.drought) && enemy?6:0
   const storm=b.frost && frostWind(b).storm && enemy>0
   const warmth=flare?0:Math.min(3,b.heat+Number(b.frost && single))
@@ -1960,20 +2063,21 @@ export function turn(b, move, bond) {
   const absorbed = Math.min(incoming+burn+frostbite,b.shield)
   const received = incoming+burn+frostbite-absorbed
   const gain = art && b.companion==='panda' ? Math.min(100-b.hp,18) : art && b.companion === 'hare' ? Math.min(100-b.hp,25) : art && b.companion === 'qilin' ? Math.min(100 - b.hp, 20) : art && b.companion === 'fox' ? Math.min(100 - b.hp, 35) : heal ? Math.min(100 - b.hp, 55) : joint && bond === '月白' ? Math.min(100 - b.hp, 25) : 0
-  const expired=(b.gale || b.eclipse || b.storm || b.furnace || b.drought || b.whiteout || b.refire) && enemy>0 && b.round+1>=b.limit
+  const expired=(b.deluge || b.gale || b.eclipse || b.storm || b.furnace || b.drought || b.whiteout || b.refire) && enemy>0 && b.round+1>=b.limit
   const hp = expired?0:Math.max(0, b.hp + gain - received)
   const ward=crack && b.dye===1?b.shield+(skilled?42:24):tideStrike?Math.max(20,b.shield):art && b.companion==='turtle'?Math.max(25+b.rank*5,b.shield):art && b.companion==='crane'?Math.max(30,b.shield):b.shield
   const shield=Math.max(0,ward-absorbed)
   const refill=(b.style===2 && single?9:b.coat===3 && joint?20:0)+(b.frost && single && b.training[1]?8:0)
   const msg =
     (crack?'破甲！':b.exposed?'露胎 ×1.75 ':'')+(flare?'燃火 ':'')+(storm?(frostbite?'失溫 '+frostbite+' ':'避雪 '):'')+
-    (dive?'俯衝 ＋54 ':'')+(expired?(b.gale?'風停了。':b.eclipse?'月影已盡。':b.storm?'驟雨封橋。':b.refire?'窯門已封。':b.whiteout?'天色已白。':b.drought?'水已乾涸。':'爐火已熄。'):combo===3?'逐鋒 ＋48 ':burn?'灼傷 6・':'') + (cut?'雙梭 ＋46 ':'') + (tideStrike?'滿潮 ＋40・盾20 ':'') + (borrow ? '借風 ＋30 ×2 ' : open ? '破勢 ×2 ' : '') + (art ? arts[pets.indexOf(b.companion)][0] : matched && !joint ? armor + (b.wind ? (echo ? ' 同行 ＋12' : ' 截風') : b.machine ? ' 對時！' : '破碎！') : joint ? petNames[pets.indexOf(b.companion)] + (assist?'，連攜合擊！':'，合擊！') : heal ? '回春散' : '') +
+    (pour?'放流 ＋66 ':highWater?'溢堤！':'')+(dive?'俯衝 ＋54 ':'')+(expired?(b.deluge?'洪水封路。':b.gale?'風停了。':b.eclipse?'月影已盡。':b.storm?'驟雨封橋。':b.refire?'窯門已封。':b.whiteout?'天色已白。':b.drought?'水已乾涸。':'爐火已熄。'):combo===3?'逐鋒 ＋48 ':burn && !highWater?'灼傷 6・':'') + (cut?'雙梭 ＋46 ':'') + (tideStrike?'滿潮 ＋40・盾20 ':'') + (borrow ? '借風 ＋30 ×2 ' : open ? '破勢 ×2 ' : '') + (art ? arts[pets.indexOf(b.companion)][0] : matched && !joint ? armor + (b.wind ? (echo ? ' 同行 ＋12' : ' 截風') : b.machine ? ' 對時！' : '破碎！') : joint ? petNames[pets.indexOf(b.companion)] + (assist?'，連攜合擊！':'，合擊！') : heal ? '回春散' : '') +
     (damage ? ' ' + b.enemyName + ' −' + damage : '') +
     (gain ? ' 你 ＋' + gain : '') +
     (absorbed ? ' 護盾 −'+absorbed : '') +
     (received ? ' ・ ' + skill + ' −' + received : enemy ? ' ・ 已截斷攻勢' : ' ・ 勝！')
   return {
     ...b,
+    ...(b.harvest?{reservoir:pour || highWater?0:Math.min(3,b.reservoir+1)}:{}),
     ...(b.flight?{draft:dive?0:Math.min(2,b.draft+Number(single))}:{}),
     held:false, heat, frostbite, shell, exposed,
     warp:b.silk && move>=80 ? move-80 : b.warp,

@@ -3707,3 +3707,57 @@ dialog.bridgePanel {width:min(860px,96vw)}
 @media(max-width:540px) and (orientation:portrait){
   .flightDuel .sealGrid.battleRose {top:33%;left:50%;width:clamp(70px,11svh,98px);font-size:clamp(13px,2svh,17px)}
 }
+
+/* 千穗原 */
+:root {--rice:url(art/harvest.webp)}
+.harvest {background:var(--rice) center/cover}
+#home.harvestCover {--isle:var(--rice);--dragon:var(--qilin)}
+#home.harvestCover .coverDragon {width:min(43vw,65vh);left:73%;top:45%;filter:drop-shadow(0 12px 18px #311f0ccc)}
+.grainDoor {position:absolute;right:6%;bottom:25%;z-index:4;letter-spacing:.12em;background:linear-gradient(110deg,#361c15ef,#63341ceb);color:#ffe3a7;border:1px solid #f9cf7e;box-shadow:0 4px 18px #230d0870,inset 0 0 0 4px #341d1c;border-radius:3px;padding:13px 18px}
+.second .grainDoor {display:none}
+.grainDoor:hover {color:white;box-shadow:0 0 22px #ffbc52ab}
+.grainLink {background:linear-gradient(90deg,#392414,#52311bc9 58%,transparent),var(--rice) center 38%/cover;text-align:left;padding:15px;border:1px solid #e7bd7b;border-radius:5px;color:#fff0c0}
+.grainView {height:clamp(110px,24svh,200px);margin:12px 0;background:var(--rice) center/cover;border-radius:6px;position:relative}
+.grainView .actor {position:absolute;width:46%;height:96%;right:7%}
+.harvest .poi.irrigated span {color:#94ffdd;border-color:#7ffac6}
+.harvest .poi.irrigated .glow {filter:hue-rotate(110deg)}
+.canal {position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:min(65vw,38svh,330px);margin:20px auto;background:#412d20;box-shadow:0 0 0 4px #966234,0 0 0 6px #e6bd82}
+.canal:before,.canal:after {position:absolute;content:'入 ▸';right:100%;top:var(--in);translate:0 -50%;background:#116067;color:#c7fff0;padding:5px;white-space:nowrap;font-size:13px}
+.canal:after {content:'▸ 田';right:auto;left:100%;top:var(--out);background:#7b4a23;color:#ffe9ab}
+.canal button {position:relative;aspect-ratio:1;display:block;padding:0;border:0;background:radial-gradient(#b08a51,#815b33);box-shadow:inset 0 0 0 1px #412e1a}
+.canal button:is(:hover,:focus-visible,.nextPipe) {outline:3px solid #ffe578;outline-offset:-5px;z-index:1}
+.canal svg {display:block;width:100%;stroke:#e5bf7d;stroke-linecap:round;overflow:hidden;fill:none}
+.canal path:nth-child(2) {stroke:#473022}
+.canal path:last-child {stroke:#987549;stroke-dasharray:6 10}
+.canal .flowing path:nth-child(2) {stroke:#007981}
+.canal .flowing path:last-child {stroke:#9bffed}
+@media(prefers-reduced-motion:no-preference){
+  .canal .flowing path:last-child {animation:channelWater 1.5s linear infinite}
+  @keyframes channelWater {to {stroke-dashoffset:-32}}
+}
+.grainPicks,.grainSteps {display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0}
+.grainPicks button,.grainSteps b {width:clamp(42px,12vw,65px);aspect-ratio:1;display:grid;place-items:center;padding:0;font-size:20px}
+.grainSteps b {background:#17444a;color:#ffdc9d;border:1px solid #cfb57c;border-radius:50%}
+#duel.harvestDuel {background:linear-gradient(#14142485,transparent 40%,#24170a9e),var(--rice) center/cover}
+.harvestDuel .monster {filter:hue-rotate(12deg) drop-shadow(0 5px 14px #ffbc63a3)}
+.harvestDuel .sealGrid.melody {top:37%;left:50%;background:#172e32f5}
+@media(orientation:portrait){
+  .grainDoor {top:24%;right:5%;bottom:auto;font-size:13px;padding:10px 12px}
+  #home.harvestCover .coverDragon {width:min(68vw,37svh);left:58%;top:29svh}
+  .canalPanel .sheet {padding:16px}
+  .canalPanel .choices {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .canalPanel .choices button {min-width:0;font-size:13px;padding-inline:2px}
+  .grainPicks {gap:5px}
+}
+@media(max-height:680px) and (orientation:portrait){
+  .grainDoor {top:27%;font-size:12px}
+  .harvestDuel .sealGrid.melody {top:34%;width:76px;font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .grainDoor {right:3%;bottom:26%;font-size:12px;padding:9px}
+  .canalPanel .sheet {padding:14px 16px 14px 52%;min-height:92svh}
+  .canal {position:absolute;width:min(62svh,32vw);left:25%;top:50%;margin:0;translate:-50% -50%}
+  .canalPanel .sheet p {font-size:13px;margin:6px 0}
+  .canalPanel .choices button {padding:7px;font-size:13px}
+  .harvestDuel .sealGrid.melody {width:25svh;top:39%;left:45%;font-size:11px}
+}

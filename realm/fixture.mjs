@@ -12,3 +12,18 @@ export function afterMoon(student) {
   Object.assign(journey,{map:16,moon:3,moonEnd:'浮',moons:['浮'],beacons:7,moonBest:13,victories:16})
   return journey
 }
+
+// Completed pottery route, with no progress in the harvest chapter.
+export function afterPottery(base) {
+  const s={...afterMoon(base),map:27,x:756,y:734,patterns:15,silk:3,silkEnd:'織',silks:['織'],silkBest:14,
+    victories:28,companion:'panda',bond:'金桂'}
+  s.ranks[10]=3
+  Object.assign(s.lamps,{won:true,best:14,found:7,choices:[1,1,2],end:'同',book:['同']})
+  s.lamps.marks[0]=7
+  Object.assign(s.forge,{met:true,style:1,gear:[4,4,5],clues:7,end:'渡',book:['渡'],floor:3,turns:27,best:[27,0]})
+  s.forge.forms[10]=1
+  Object.assign(s.forge.spring,{origin:'渡',seeds:7,stage:2,care:[10,10,10],end:'歸',book:['歸'],best:[12,0]})
+  Object.assign(s.forge.frost,{origin:'歸',saved:7,stage:2,end:'驛',book:['驛'],best:[12,0]})
+  Object.assign(s.forge.glaze,{origin:'驛',tiles:s.forge.glaze.tiles.map(row=>row.map(()=>0)),stage:2,song:true,end:'和',book:['和'],best:[13,0,0,0]})
+  return s
+}

@@ -13,7 +13,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:unit": "vitest run",
     "test:rpg": "node --test realm/rules.test.mjs",
-    "test:rpg:e2e": "node realm/journey.mjs && node realm/integration.mjs && node realm/practice.mjs && node realm/rain.mjs && node realm/moon.mjs && node realm/silk.mjs && node realm/lantern.mjs && node realm/forge.mjs && node realm/spring.mjs && node realm/frost.mjs && node realm/glaze.mjs && node realm/bridge.mjs && node realm/tower.mjs && node realm/flight.mjs && node realm/platform.mjs",
+    "test:rpg:e2e": "node realm/journey.mjs && node realm/integration.mjs && node realm/practice.mjs && node realm/rain.mjs && node realm/moon.mjs && node realm/silk.mjs && node realm/lantern.mjs && node realm/forge.mjs && node realm/spring.mjs && node realm/frost.mjs && node realm/glaze.mjs && node realm/bridge.mjs && node realm/tower.mjs && node realm/flight.mjs && node realm/harvest.mjs && node realm/platform.mjs",
     "build": "vite build && node realm/build.mjs",
     "preview": "node realm/preview.mjs",
     "preview:classic": "vite preview --port 4173 --strictPort",
