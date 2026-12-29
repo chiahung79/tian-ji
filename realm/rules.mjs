@@ -2193,6 +2193,8 @@ export function turn(b, move, bond) {
 }
 
 // Never merge different builds or quietly discard a stopped session.
+export const deviceTests=['橫直轉向後按鍵不重疊','搖桿移動、鬆手即停','轉動碎片完成補瓷','戰鬥中換獸與合擊','另存、重開與讀取']
+export const deviceTypes=['模擬或未確認','iPhone Safari','Android Chrome']
 export function pilotSummary(rows) {
   if(!Array.isArray(rows) || !rows.length || rows.length>5)return null
   const seats=new Set()

@@ -1,7 +1,7 @@
 import {
   orbitDefaults, constellations, nextStar, traceStar, chartTurn, studyStar, starEnds, starDuel, starWin, meteorDue, intercept,
   canals, waterway, turnCanal, harvestDefaults, grainEnds, grainFlow, harvestDuel, openSluice, harvestWin,
-  pilotSummary, flightDefaults, tails, kiteEnds, gusts, cliffs, canFly, flyKite, windLesson, flightDuel, reel, flightWin,
+  deviceTests, deviceTypes, pilotSummary, flightDefaults, tails, kiteEnds, gusts, cliffs, canFly, flyKite, windLesson, flightDuel, reel, flightWin,
   sources, sourceAnswer, towerSites, towerEnds, towerDefaults, bindPage, towerDuel, towerWin, guardPage,
   foe, bells, bellEnds, bridgeDefaults, ringBell, bridgeDuel, bridgeWin, bridgePreview,
   kilnBurn, glazeDefaults, glazeEnds, glazeGear, vessels, vesselSites, dyes, restored, paintSpirit, rotateShard, reflection, glazeWave, finishGlaze,
@@ -117,6 +117,10 @@ function toast(msg, ms = 2650) {
   clearTimeout(timer)
   timer = setTimeout(() => $('#notice').classList.remove('visible'), ms)
 }
+function saveWarning() {
+  $('#storageWarning').hidden = !blocked
+  $('#storageWarning button').title = blocked
+}
 function storeGame(candidate = s) {
   trialProgress()
   if (official) return false
@@ -140,6 +144,7 @@ function storeGame(candidate = s) {
     return true
   } catch (e) {
     blocked = e.message === 'conflict' ? '其他分頁已存檔，請先匯出進度再重整' : '無法寫入本機，請匯出進度'
+    saveWarning()
     toast(blocked, 6000)
     return false
   }
@@ -147,6 +152,7 @@ function storeGame(candidate = s) {
 window.addEventListener('storage', (e) => {
   if ((e.key === key || e.key === null) && e.newValue !== raw) {
     blocked = '其他分頁已變更存檔，請先匯出再重整'
+    saveWarning()
     toast(blocked, 6000)
   }
 })
@@ -348,7 +354,26 @@ function help() {
   )
 }
 const covers = ['#village','#tide','#stars','#clock','#mist','#wind','#sand','#rain','#moon','#silk']
+function sideShelf() {
+  const panels=[
+    ['bridge','螢橋溪','循鈴聲渡溪','creek'],
+    ['tower','月汐書樓','補全月相','tower'],
+    ['flight','風鳶峽','御風放鳶','gale'],
+    ['glaze','聽瓷','拼合碎瓷','palace'],
+    ['frost','雪驛','踏雪尋跡','aurora'],
+    ['spring','借春','撥動四時','lotus'],
+    ['forge','寒鐵關','淬鍊斷劍','pass'],
+    ['night','歸燈夜','引燈渡河','quay'],
+    ['harvest','千穗原','開渠分洪','rice'],
+    ['orbit','星渡','番外 · 連星定向','observatory'],
+  ]
+  show('sideShelf','山河別卷',`<p>選一幅畫卷看封面。進入獨立試玩時，正篇進度會保留。</p>
+    <div class="sideShelf">${panels.map(([id,title,detail,art])=>
+      btn(id+'Cover','<strong>'+title+'</strong><small>'+detail+'</small>','','style="--scene:var(--'+art+')"')
+    ).join('')}</div>`,'照夜行　／　別卷選集')
+}
 function cover(volume,night=false) {
+  if (panel==='sideShelf') close()
   $('#home').classList.toggle('orbitCover',night==='starwatch')
   $('#home').classList.toggle('harvestCover',night==='harvest')
   $('#home').classList.toggle('flightCover',night==='flight')
@@ -371,7 +396,7 @@ function cover(volume,night=false) {
   $('#home').classList.toggle('eighth', eighth)
   $('#home').classList.toggle('third', third)
   for (const [i, el] of [...document.querySelectorAll('.eyebrow button')].entries())
-    el.setAttribute('aria-pressed', String(typeof night!=='string' && i === volume))
+    el.setAttribute('aria-pressed', String(!night && i === volume))
   $('h1 span').textContent = ['卷一','卷二','卷三','卷四','卷五','卷六','卷七','卷八','卷九','卷十'][volume]
   $('h1').setAttribute('aria-label', '照夜行，' + $('h1 span').textContent)
   $('article p').innerHTML = tenth ? '城裡的燈節只過了一夜。<br>妹妹卻在一匹錦裡，長大了三百天。' : ninth ? '海底寄來一封信，郵戳是明天。<br>乘上玄龜，去一座沉沒的城赴約。' : eighth ? '每逢下雨，山裡就有人喊她回家。<br>可那個人，早在十年前就走進了風沙。' : seventh ? '八個人，牽著九道影子回到驛站。<br>那最後一道影子，手裡還提著燈。' : sixth ? '二十四封家書，變成了紙鳶。<br>月亮升起之前，誰能把風留住？' : fifth ? '霧裡的橋，每十年吃掉一個人。<br>這一回，橋上刻著你的名字。' : fourth
@@ -389,7 +414,7 @@ function cover(volume,night=false) {
     btn('index','知識索引　↗') + btn('atlas.13','雨坪導覽　↗') + btn('bonds','雙鈴記　↗') + btn('practiceRain.0','引水習題　↗') : seventh ?
     btn('directions','八方圖　↗') + btn('atlas.11','沙海導覽　↗') + btn('duos','同行譜　↗') + btn('spar','八方演武　↗') : sixth ?
     btn('terms','節氣圖　↗') + btn('atlas.9','棲風導覽　↗') + btn('spirits','靈獸圖錄　↗') : fifth ?
-    btn('square','洛書九宮　↗') + btn('atlas.7','霧澤導覽　↗') + btn('spirits','靈獸圖錄　↗') : fourth ? btn('hours','十二時辰　↗') + btn('atlas.5','城中導覽　↗') + btn('spirits','靈獸圖錄　↗') : !volume ? btn('firstRoad','初行路書') + btn('flightCover','風鳶<i aria-hidden="true"> ↗</i>') + btn('towerCover','月汐<i aria-hidden="true"> ↗</i>') + btn('bridgeCover','螢橋<i aria-hidden="true"> ↗</i>') + btn('glazeCover','聽瓷<i aria-hidden="true"> ↗</i>') + btn('frostCover','雪驛<i aria-hidden="true"> ↗</i>') + btn('springCover','借春<i aria-hidden="true"> ↗</i>') + btn('forgeCover','劍爐<i aria-hidden="true"> ↗</i>') + btn('nightCover','歸燈<i aria-hidden="true"> ↗</i>') + btn('scrollGallery','十卷山河　↗') : ''
+    btn('square','洛書九宮　↗') + btn('atlas.7','霧澤導覽　↗') + btn('spirits','靈獸圖錄　↗') : fourth ? btn('hours','十二時辰　↗') + btn('atlas.5','城中導覽　↗') + btn('spirits','靈獸圖錄　↗') : ''
   if(night==='starwatch') {
     $('h1 span').textContent='星渡'
     $('h1').setAttribute('aria-label','照夜行，星渡')
@@ -515,7 +540,7 @@ function home() {
   const audio = $('.member [data-do="sound"]')
   audio.innerHTML = icon(s.sound ? 'music' : 'muted')
   audio.setAttribute('aria-pressed', String(s.sound))
-  $('#storageWarning').textContent = blocked ? blocked + ' · 暫存遊玩' : ''
+  saveWarning()
 }
 function start() {
   close()
@@ -1691,6 +1716,7 @@ function travelDesk() {
     ${btn('slots','管理存檔與還原　›','line wide')}
     <h3>換手機或電腦</h3><p>信匣的加密檔只帶走目前旅程與修習，請分開保存通行碼。若要連手記與三格存檔一起帶走，請匯出完整備份，妥善保管明文檔。</p>
     ${actions(['vault','加密轉移'],['exportAll','匯出完整備份'])}
+    ${btn('checkBackup','檢查明文備份　·　只讀不匯入','line wide')}
     <small>本機信匣只供同一台電腦手動交換。沒有自動雲端同步。《渡川》需另行備份。</small>
     ${actions(['profile','回會員中心'],['close','收起'])}`,'本機會員　／　旅程管理')
 }
@@ -4227,6 +4253,7 @@ function medals() {
 }
 function about() {
   show('about', '關於天機', `
+    <small>V1.0 候選版 1　·　${classic?'網頁':'離線'}版 ${buildTag}</small>
     <p>渡口有一口鐘。百年前，它聽三代人商量一條河的去向。百年後，山裡的狼偷走了它的聲音。</p>
     <p>《照夜行》從這個夜晚開始。你可以帶著白狐進林尋聲，或是翻開《渡川》，親自做出當年改變渡口的六次抉擇。兩篇都能獨立遊玩。</p>
     <p>白鷺銜走的燈，最後落在了哪裡？先到螢橋溪找回三聲鈴，再跟著紙船夜渡月汐書樓。</p>
@@ -4272,7 +4299,7 @@ function school() {
   show(
     'school',
     '冒險篇章',
-    `${orbitLink()}${harvestLink()}${flightLink()}${btn('scrollGallery','十卷山河　·　看全景地圖　›','line wide')}<div class="chapter">${avatar(4)}<h3>照夜行・卷一</h3><p>與白狐同行，習得坎、離、震三道卦術。</p>${btn('start', s.started ? '繼續旅途' : '啟程入谷', 'primary')}</div>
+    `${!play?btn('sideShelf','山河別卷　·　選擇封面　›','line wide'):''}${btn('scrollGallery','十卷山河　·　看全景地圖　›','line wide')}${orbitLink()}${harvestLink()}${flightLink()}<div class="chapter">${avatar(4)}<h3>照夜行・卷一</h3><p>與白狐同行，習得坎、離、震三道卦術。</p>${btn('start', s.started ? '繼續旅途' : '啟程入谷', 'primary')}</div>
   <div class="chapter isleChapter">${avatar(8)}<h3>卷二・潮音洲</h3><p>循信渡海，為潮龍解開五行鎖。通關卷一後從村東南搭船。</p>
     ${s.ending ? btn('guide','接續旅程','primary') : btn('preview','獨立試玩','primary')}</div>
   <div class="chapter skyChapter">${avatar(9)}<h3>卷三・星落關</h3><p>循羽入雪，連星辨北。卷二落幕後，前往歸潮盤。</p>
@@ -4762,8 +4789,6 @@ let rightPad=false
 try {rightPad=localStorage.getItem(gripKey)==='right'} catch { /* session only */ }
 field.classList.toggle('rightPad',rightPad)
 const gripButton=()=>['grip',rightPad?'搖桿換到左側':'搖桿換到右側']
-const tests=['橫直轉向後按鍵不重疊','搖桿移動、鬆手即停','轉動碎片完成補瓷','戰鬥中換獸與合擊','另存、重開與讀取']
-const devices=['模擬或未確認','iPhone Safari','Android Chrome']
 let deviceCheck=null
 function mobile() {
   if(play || official)return
@@ -4774,11 +4799,11 @@ function mobile() {
     ${actions(['device','裝置檢查'],['tally','彙整五人試走'],['close','收起'])}`,'體驗室　／　版本 '+buildTag)
 }
 function devicePanel() {
-  if(!deviceCheck)deviceCheck={device:0,checks:tests.map(()=>0)}
+  if(!deviceCheck)deviceCheck={device:0,checks:deviceTests.map(()=>0)}
   const d=deviceCheck
   show('device','裝置檢查',`<small>限隔離測試檔。自行核對實機，點各列切換未測、通過、失敗。返回遊戲再從會員中心繼續。重整前先下載。</small>
-    ${btn('deviceType','裝置　·　'+devices[d.device]+'　⇄','line wide')}
-    ${tests.map((t,i)=>btn('deviceCheck.'+i,['□ 未測','✓ 通過','× 失敗'][d.checks[i]]+'　'+t,d.checks[i]===1?'primary wide':'line wide')).join('')}
+    ${btn('deviceType','裝置　·　'+deviceTypes[d.device]+'　⇄','line wide')}
+    ${deviceTests.map((t,i)=>btn('deviceCheck.'+i,['□ 未測','✓ 通過','× 失敗'][d.checks[i]]+'　'+t,d.checks[i]===1?'primary wide':'line wide')).join('')}
     ${actions(['close','回首頁'],['deviceExport','下載檢查表'],['deviceClear','清空本表'])}`,'手動檢查　／　'+buildTag)
 }
 function tally(summary) {
@@ -4859,6 +4884,7 @@ function profile() {
     '會員中心',
     `<div class="identity">${avatar(s.face)}<div><small>${s.title || "天機旅人"}</small><h3>${escapeText(s.name) || '無名旅人'}</h3><small>書院修習 ${s.lessons.length} / 3　${s.lessons.length === 3 ? '靜心' : ''}</small></div>${btn('edit','編輯','line')}</div>
   <div class="stats"><div><b>${s.learned.length} / 8</b>卦象拓印</div><div><b>${s.victories}</b>戰鬥勝利</div><div><b>${herbsCount(s.herbs)} / 3</b>星芒草</div></div>
+  <small class="saveState" role="status">${blocked?'暫存中 · '+blocked:raw?'已存於本機 · '+places[s.map]:'進度保存在此瀏覽器'}　·　不會自動同步</small>
   <div class="memberNav">${btn('firstRoad','初行路書','line')}${btn('travelDesk','存檔換機','line')}${btn('reviewList','錯題 '+reviewCount(),'line')}</div>
   ${btn('guide', s.started ? places[s.map] + '　／　' + quest(s)[1] + '　›' : '啟程入谷', 'primary wide')}
   ${btn('orbitBook','星渡錄　·　結局 '+s.orbit.book.length+' / 3　·　定向 '+countBits(s.orbit.study)+' / 8　›','orbitLink wide')}
@@ -5032,7 +5058,7 @@ function exportAll() {
     toast('無法完整讀取三格，請先單獨匯出目前旅途。')
   }
 }
-function previewPack(file) {
+function parsePack(file) {
   const current=loadJourney(file.current)
   if (!current || !Array.isArray(file.slots) || file.slots.length!==3) throw new Error()
   const slots=file.slots.map(value=>{
@@ -5041,6 +5067,10 @@ function previewPack(file) {
     if (!data) throw new Error()
     return data
   })
+  return {current,slots}
+}
+function previewPack(file) {
+  const {current,slots}=parsePack(file)
   const original=manualKeys.map(id=>localStorage.getItem(id))
   if (original.some(v=>v!==null && !readSnapshot(v))) return toast('本機欄位異常，已停止覆寫。')
   pendingPack={current,slots,original}
@@ -5087,13 +5117,34 @@ function backup(data=s,prefix=data===s?'TianJi-Zhaoye-':'TianJi-Zhaoye-All-') {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
+async function readBackupFile(f) {
+  if (f.size > 180000) throw new Error()
+  return JSON.parse(await f.text())
+}
+$('#inspectBackup').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if (!file || official || panel!=='travelDesk') return
+  const sheet=modal.firstChild
+  try {
+    const data=await readBackupFile(file)
+    if (panel!=='travelDesk' || modal.firstChild!==sheet) return
+    const {current,slots}=data?.format===packFormat ? parsePack(data) : {current:loadJourney(data),slots:[]}
+    if (!current) throw Error()
+    show('inspection','備份可讀取',`<p>${slots.length?'完整備份 · 含 '+slots.filter(Boolean).length+' 格手動存檔':'單一旅途'}。各項進度格式已通過檢查，未匯入或改寫本機存檔。</p>
+      ${[current,...slots].map((row,i)=>'<p>'+(i?'第 '+i+' 格':'目前旅途')+'　'+(row?places[row.map]+' · '+quest(row)[1]:'空格')+'</p>').join('')}
+      ${actions(['travelDesk','回存檔與換機'],['close','收起'])}`,'本機會員　／　唯讀檢查')
+  } catch {
+    if (panel==='travelDesk' && modal.firstChild===sheet)
+      toast('無法讀取，請選擇完整的明文備份。加密檔請從加密轉移開啟。未變更本機進度。')
+  }
+}
 $('#restore').onchange = async (e) => {
   const f = e.target.files[0]
   e.target.value = ''
   if (!f) return
   try {
-    if (f.size > 180000) throw new Error()
-    const file=JSON.parse(await f.text())
+    const file=await readBackupFile(f)
     if (official || !['profile','slots'].includes(panel)) return
     try { previousBackup=localStorage.getItem(recoveryKey) }
     catch { return toast('無法讀取本機備份，請先匯出。') }
@@ -5119,6 +5170,12 @@ function command(cmd) {
   // Intercept the first home action before navigation, settings or save access.
   if(pilot?.probing)return finishProbe(cmd==='start')
   const [act, arg, detailArg] = cmd.split('.')
+  if (act==='rescue' && blocked && !official && !battle) {
+    return show('rescue','先保留這趟旅程',`<p>${blocked}。離開頁面後，尚未寫入的進度會遺失。</p>
+      <p>下載目前旅途，確認檔案已保存。回到原分頁或清出空間後，在會員中心匯入，先核對進度再決定是否替換。</p>
+      <small>這份明文檔含手記，不含三格手動存檔。請自行妥善保管。</small>
+      ${actions(['export','匯出目前旅途'],['close','繼續暫存遊玩'])}`,'本機會員　／　自動存檔已暫停')
+  }
   if ((act==='endSpar' || (act==='close' && !battle)) && spar && !animating && !afterReplay) {
     if (battle) leaveBattle()
     home()
@@ -5205,11 +5262,11 @@ function command(cmd) {
     if(act==='mobile')return mobile()
     if(act==='device')return devicePanel()
     if(panel==='device') {
-      if(act==='deviceType')deviceCheck.device=(deviceCheck.device+1)%devices.length
+      if(act==='deviceType')deviceCheck.device=(deviceCheck.device+1)%deviceTypes.length
       if(act==='deviceCheck')deviceCheck.checks[arg]=(deviceCheck.checks[arg]+1)%3
       if(act==='deviceClear')deviceCheck=null
-      if(act==='deviceExport')return backup({format:'tianji-device-1',build:buildTag,device:devices[deviceCheck.device],
-        checks:tests.map((t,i)=>[t,['未測','通過','失敗'][deviceCheck.checks[i]]])},'TianJi-Device-')
+      if(act==='deviceExport')return backup({format:'tianji-device-1',build:buildTag,device:deviceTypes[deviceCheck.device],
+        checks:deviceTests.map((t,i)=>[t,['未測','通過','失敗'][deviceCheck.checks[i]]])},'TianJi-Device-')
       if(act.startsWith('device'))return devicePanel()
     }
     if(act==='tally')return tally()
@@ -5463,6 +5520,7 @@ function command(cmd) {
       cover(9,'bridge')
       if(location.protocol!=='file:') history.replaceState(null,'','#bridge')
       break
+    case 'sideShelf': return sideShelf()
     case 'firstRoad': return firstRoad()
     case 'travelDesk': return travelDesk()
     case 'bridgeGate': return bridgeGate()
@@ -6933,6 +6991,9 @@ function command(cmd) {
       break
     case 'export':
       backup()
+      break
+    case 'checkBackup':
+      if (!official && panel==='travelDesk') $('#inspectBackup').click()
       break
     case 'import':
       $('#restore').click()

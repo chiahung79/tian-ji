@@ -9,6 +9,8 @@ const TYPES: Record<string, string> = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.json': 'application/json',
+  '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',
 }
 
@@ -26,12 +28,14 @@ type Host = {
   base?: string
   /** Sends the headers above, long caching for hashed files, and compressed bodies. */
   proper?: boolean
+  /** Dual-entry static rehearsal with a build-specific CSP for the main game. */
+  realmPolicy?: string
   /** Lets a test spoil an answer the way a misconfigured host would. */
   spoil?: ((file: string, answer: Answer) => void) | null
 }
 
 /** Static host whose deployed directory, missing files and availability can change mid-test. */
-export async function serve(dir: string, { base = '/', proper = false, spoil = null }: Host = {}) {
+export async function serve(dir: string, { base = '/', proper = false, spoil = null, realmPolicy }: Host = {}) {
   const site = {
     dir,
     down: false,
@@ -55,8 +59,11 @@ export async function serve(dir: string, { base = '/', proper = false, spoil = n
   const server = createServer(async (request, response) => {
     if (site.down) return void request.socket.destroy()
     const path = new URL(request.url ?? '/', 'http://localhost').pathname
+    if (realmPolicy && (path + '/' === base || path === base + 'duchuan'))
+      return void response.writeHead(308, { location: path + '/' }).end()
     if (!path.startsWith(base)) return void response.writeHead(404).end()
-    const file = path === base ? '/index.html' : path.slice(base.length - 1)
+    const relative = path.slice(base.length - 1)
+    const file = relative === '/' || (realmPolicy && relative === '/duchuan/') ? relative + 'index.html' : relative
     const installing = request.headers['sec-fetch-dest'] === 'empty'
     if (installing && site.hold?.path.test(file)) await site.hold.until
     try {
@@ -71,7 +78,8 @@ export async function serve(dir: string, { base = '/', proper = false, spoil = n
       }
       if (proper) {
         Object.assign(answer.headers, PROPER_HOST)
-        if (file.startsWith('/assets/')) answer.headers['cache-control'] = 'public, max-age=31536000, immutable'
+        if (realmPolicy && !file.startsWith('/duchuan/')) answer.headers['content-security-policy'] = realmPolicy
+        if (file.startsWith('/assets/') || (realmPolicy && file.startsWith('/duchuan/assets/'))) answer.headers['cache-control'] = 'public, max-age=31536000, immutable'
       }
       spoil?.(file, answer)
       if (proper) {

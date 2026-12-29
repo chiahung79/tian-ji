@@ -50,13 +50,13 @@ try{
   await page.reload()
   for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[768,1024],[1440,900]]){
     await page.setViewportSize({width,height})
-    await page.locator('[data-do="towerCover"]:visible').waitFor()
+    await page.locator('[data-do="sideShelf"]:visible').waitFor()
     assert.deepEqual(await page.locator('#home button:visible').evaluateAll(items=>items.filter(b=>{
       const r=b.getBoundingClientRect()
       return r.left<0 || r.right>innerWidth+1 || r.top<0 || r.bottom>innerHeight+1 || !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     }).map(b=>b.dataset.do)),[],width+' home controls')
   }
-  await tap('towerCover')
+  await steps('sideShelf','towerCover')
   await page.waitForLoadState('networkidle')
   await snap('cover')
   await page.setViewportSize({width:390,height:844})
@@ -89,7 +89,7 @@ try{
   await steps('towerGate','towerDemo','pageSite.0','pageSet.0.3','pageCheck.0.3','towerMap','towerReady','towerFight.0','retreat','close','menu','home')
   assert.deepEqual(await get(),saved)
   console.log('PASS | upgrade, source search, pins, review, correction, isolated trial and retreat')
-  await steps('towerCover','towerGate','towerMap','pageSite.0','pageCheck.0.0')
+  await steps('sideShelf','towerCover','towerGate','towerMap','pageSite.0','pageCheck.0.0')
   assert.ok((await get()).moonReview & 8)
   await snap('dial')
   for(const [i,n] of [3,4,6].entries()){
@@ -115,7 +115,7 @@ try{
   await page.reload()
   assert.deepEqual(await get(),state)
   console.log('PASS | three pages, moon puzzle, ink gear, guard, training, three endings and continuity')
-  await steps('towerCover','towerGate','towerMap','towerReady.1','towerFight.1')
+  await steps('sideShelf','towerCover','towerGate','towerMap','towerReady.1','towerFight.1')
   for(const [width,height] of [[1440,900],[320,568],[568,320],[390,844]]){
     await page.setViewportSize({width,height})
     await snap('eclipse'+width)

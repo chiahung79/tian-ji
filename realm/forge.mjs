@@ -224,6 +224,7 @@ try {
   await page.reload()
   for(const [width,height] of [[320,568],[568,320]]) {
     await page.setViewportSize({width,height})
+    await click('sideShelf')
     await click('forgeCover')
     await click('forgeGate')
     await heading('寒鐵關')
