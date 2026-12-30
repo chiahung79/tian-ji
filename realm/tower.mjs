@@ -61,6 +61,9 @@ try{
   await snap('cover')
   await page.setViewportSize({width:390,height:844})
   await steps('about','credits')
+  const credits = await page.locator('dialog[open]').innerText()
+  for (const text of ['企劃與創作　Old Siao', 'AI 輔助製作', '51 張圖', 'Sound', '© 2026 Old Siao', '權利人同意'])
+    assert.ok(credits.includes(text), 'Missing production credit: '+text)
   await snap('credits')
   await tap('sourceList')
   for(const [i,row] of sources.entries()){

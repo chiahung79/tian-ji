@@ -39,7 +39,7 @@ const checks={
   '驗收資料可讀':readable && records.length>0,
   ...evaluateEvidence(records,build,classic),
 }
-console.log('天機 1.0.0-rc.2　網頁 '+build+'　渡川 '+classic)
+console.log('天機 1.0.0-rc.3　網頁 '+build+'　渡川 '+classic)
 console.log('完整清單 SHA-256 '+digest)
 for (const [name,ok] of Object.entries(checks)) console.log((ok?'PASS':'HOLD')+' | '+name)
 if (!Object.values(checks).every(Boolean)) {

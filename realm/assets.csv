@@ -1,58 +1,58 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列五十三張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
-realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列五十三張圖和兩首配樂及自繪標題圖示,未決定,待確認,playtest-only
-realm/art/actors.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作角色圖集,未決定,待確認,playtest-only
-realm/art/lake.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作月湖白狐,未決定,待確認,playtest-only
-realm/art/village.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作棲霞村,未決定,待確認,playtest-only
-realm/art/grove.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作迴音林,未決定,待確認,playtest-only
-realm/art/isle.webp,file,本專案以圖像生成工具製作潮音洲,未決定,待確認,playtest-only
-realm/art/long.webp,file,本專案以圖像生成工具製作澄瀾,未決定,待確認,playtest-only
-realm/art/snow.webp,file,本專案以圖像生成工具製作星落關,未決定,待確認,playtest-only
-realm/art/sky.webp,file,本專案以圖像生成工具製作觀星臺,未決定,待確認,playtest-only
-realm/art/bird.webp,file,本專案以圖像生成工具製作霜翎,未決定,待確認,playtest-only
-realm/art/city.webp,file,本專案以圖像生成工具製作百工城,未決定,待確認,playtest-only
-realm/art/forge.webp,file,本專案以圖像生成工具製作藏鐘室,未決定,待確認,playtest-only
-realm/art/qilin.webp,file,本專案以圖像生成工具製作晷明,未決定,待確認,playtest-only
-realm/art/marsh.webp,file,本專案以圖像生成工具製作霧隱澤,未決定,待確認,playtest-only
-realm/art/court.webp,file,本專案以圖像生成工具製作沉玉庭,未決定,待確認,playtest-only
-realm/art/tiger.webp,file,本專案以圖像生成工具製作照影,未決定,待確認,playtest-only
-realm/art/sister.webp,file,本專案以圖像生成工具製作阿荇,未決定,待確認,playtest-only
-realm/art/valley.webp,file,本專案以圖像生成工具製作棲風谷,未決定,待確認,playtest-only
-realm/art/terrace.webp,file,本專案以圖像生成工具製作懸歲臺,未決定,待確認,playtest-only
-realm/art/hare.webp,file,本專案以圖像生成工具製作望舒,未決定,待確認,playtest-only
-realm/art/kiteboy.webp,file,本專案以圖像生成工具製作阿衡,未決定,待確認,playtest-only
-realm/art/oasis.webp,file,本專案以圖像生成工具製作流沙驛,未決定,待確認,playtest-only
-realm/art/cavern.webp,file,本專案以圖像生成工具製作千燈窟,未決定,待確認,playtest-only
-realm/art/stag.webp,file,本專案以圖像生成工具製作星砂,未決定,待確認,playtest-only
-realm/art/guide.webp,file,本專案以圖像生成工具製作岑絮,未決定,待確認,playtest-only
-realm/art/crane.webp,file,本專案以圖像生成工具製作琴鶴弦歌,未決定,待確認,playtest-only
-realm/art/rain.webp,file,本專案以圖像生成工具製作聽雨坪,未決定,待確認,playtest-only
-realm/art/strings.svg,file,本專案以向量繪製懸琴臺,未決定,待確認,playtest-only
-realm/art/harbor.webp,file,本專案以圖像生成工具製作望潮港,未決定,待確認,playtest-only
-realm/art/deep.webp,file,本專案以圖像生成工具製作潮下城,未決定,待確認,playtest-only
-realm/art/turtle.webp,file,本專案以圖像生成工具製作玄龜澗墨,未決定,待確認,playtest-only
-realm/art/brocade.webp,file,本專案以圖像生成工具製作丹楓里,未決定,待確認,playtest-only
-realm/art/loom.webp,file,本專案以圖像生成工具製作雲錦臺,未決定,待確認,playtest-only
-realm/art/panda.webp,file,本專案以圖像生成工具製作錦靈緋梭,未決定,待確認,playtest-only
-realm/art/quay.webp,file,本專案以圖像生成工具製作歸燈渡,未決定,待確認,playtest-only
-realm/art/whale.webp,file,本專案以圖像生成工具製作渡鯨無舟,未決定,待確認,playtest-only
-realm/art/pass.webp,file,本專案以圖像生成工具製作寒鐵關,未決定,待確認,playtest-only
-realm/art/kiln.webp,file,本專案以圖像生成工具製作逆火劍爐,未決定,待確認,playtest-only
-realm/art/beast.webp,file,本專案以圖像生成工具製作赤獬吞鋒,未決定,待確認,playtest-only
-realm/art/brook.webp,file,本專案以圖像生成工具製作桃溪埠,未決定,待確認,playtest-only
-realm/art/lotus.webp,file,本專案以圖像生成工具製作沉月臺,未決定,待確認,playtest-only
-realm/art/koi.webp,file,本專案以圖像生成工具製作歲鯉流年,未決定,待確認,playtest-only
-realm/art/post.webp,file,本專案以圖像生成工具製作白松驛,未決定,待確認,playtest-only
-realm/art/aurora.webp,file,本專案以圖像生成工具製作鏡雪湖,未決定,待確認,playtest-only
-realm/art/lynx.webp,file,本專案以圖像生成工具製作雪豹銜鈴,未決定,待確認,playtest-only
-realm/art/pottery.webp,file,本專案以圖像生成工具製作柿雨窯,未決定,待確認,playtest-only
-realm/art/palace.webp,file,本專案以圖像生成工具製作回音殿,未決定,待確認,playtest-only
-realm/art/ceramic.webp,file,本專案以圖像生成工具製作瓷龍迴青,未決定,待確認,playtest-only
-realm/art/bridge.webp,file,本專案以圖像生成工具製作螢橋溪,未決定,待確認,playtest-only
-realm/art/egret.webp,file,本專案以圖像生成工具製作白鷺照溪,未決定,待確認,playtest-only
-realm/art/tower.svg,file,本專案以 SVG 繪製月汐書樓及夜渡船燈,未決定,待確認,playtest-only
-realm/sound/inn.mp3,file,本專案使用 Sound 生成流沙驛原創配樂並調整淡入淡出,未決定,待確認,playtest-only
-realm/sound/lantern.mp3,file,本專案使用 Sound 生成千燈窟原創配樂並調整淡入淡出,未決定,待確認,playtest-only
-realm/art/gale.webp,file,本專案以圖像生成工具製作風鳶峽,未決定,待確認,playtest-only
-realm/art/harvest.webp,file,本專案以圖像生成工具製作千穗原,未決定,待確認,playtest-only
-realm/art/starwatch.webp,file,本專案以圖像生成工具製作天衡臺,未決定,待確認,playtest-only
+realm/dist/index.html,file,天機官網與照夜行含下列五十三張圖和兩首配樂及自繪標題圖示,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列五十三張圖和兩首配樂及自繪標題圖示,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/actors.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作角色圖集,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/lake.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作月湖白狐,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/village.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作棲霞村,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/grove.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作迴音林,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/isle.webp,file,本專案以圖像生成工具製作潮音洲,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/long.webp,file,本專案以圖像生成工具製作澄瀾,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/snow.webp,file,本專案以圖像生成工具製作星落關,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/sky.webp,file,本專案以圖像生成工具製作觀星臺,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/bird.webp,file,本專案以圖像生成工具製作霜翎,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/city.webp,file,本專案以圖像生成工具製作百工城,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/forge.webp,file,本專案以圖像生成工具製作藏鐘室,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/qilin.webp,file,本專案以圖像生成工具製作晷明,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/marsh.webp,file,本專案以圖像生成工具製作霧隱澤,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/court.webp,file,本專案以圖像生成工具製作沉玉庭,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/tiger.webp,file,本專案以圖像生成工具製作照影,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/sister.webp,file,本專案以圖像生成工具製作阿荇,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/valley.webp,file,本專案以圖像生成工具製作棲風谷,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/terrace.webp,file,本專案以圖像生成工具製作懸歲臺,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/hare.webp,file,本專案以圖像生成工具製作望舒,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/kiteboy.webp,file,本專案以圖像生成工具製作阿衡,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/oasis.webp,file,本專案以圖像生成工具製作流沙驛,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/cavern.webp,file,本專案以圖像生成工具製作千燈窟,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/stag.webp,file,本專案以圖像生成工具製作星砂,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/guide.webp,file,本專案以圖像生成工具製作岑絮,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/crane.webp,file,本專案以圖像生成工具製作琴鶴弦歌,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/rain.webp,file,本專案以圖像生成工具製作聽雨坪,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/strings.svg,file,本專案以向量繪製懸琴臺,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/harbor.webp,file,本專案以圖像生成工具製作望潮港,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/deep.webp,file,本專案以圖像生成工具製作潮下城,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/turtle.webp,file,本專案以圖像生成工具製作玄龜澗墨,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/brocade.webp,file,本專案以圖像生成工具製作丹楓里,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/loom.webp,file,本專案以圖像生成工具製作雲錦臺,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/panda.webp,file,本專案以圖像生成工具製作錦靈緋梭,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/quay.webp,file,本專案以圖像生成工具製作歸燈渡,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/whale.webp,file,本專案以圖像生成工具製作渡鯨無舟,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/pass.webp,file,本專案以圖像生成工具製作寒鐵關,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/kiln.webp,file,本專案以圖像生成工具製作逆火劍爐,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/beast.webp,file,本專案以圖像生成工具製作赤獬吞鋒,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/brook.webp,file,本專案以圖像生成工具製作桃溪埠,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/lotus.webp,file,本專案以圖像生成工具製作沉月臺,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/koi.webp,file,本專案以圖像生成工具製作歲鯉流年,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/post.webp,file,本專案以圖像生成工具製作白松驛,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/aurora.webp,file,本專案以圖像生成工具製作鏡雪湖,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/lynx.webp,file,本專案以圖像生成工具製作雪豹銜鈴,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/pottery.webp,file,本專案以圖像生成工具製作柿雨窯,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/palace.webp,file,本專案以圖像生成工具製作回音殿,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/ceramic.webp,file,本專案以圖像生成工具製作瓷龍迴青,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/bridge.webp,file,本專案以圖像生成工具製作螢橋溪,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/egret.webp,file,本專案以圖像生成工具製作白鷺照溪,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/tower.svg,file,本專案以 SVG 繪製月汐書樓及夜渡船燈,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/sound/inn.mp3,file,本專案使用 Sound 生成流沙驛原創配樂並調整淡入淡出,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/sound/lantern.mp3,file,本專案使用 Sound 生成千燈窟原創配樂並調整淡入淡出,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/gale.webp,file,本專案以圖像生成工具製作風鳶峽,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/harvest.webp,file,本專案以圖像生成工具製作千穗原,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/starwatch.webp,file,本專案以圖像生成工具製作天衡臺,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved

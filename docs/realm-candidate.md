@@ -48,4 +48,4 @@ shasum -a 256 -c "$V/dist.sha"
 
 **暫緩公開。** 目前沒有 [實機與五位新手紀錄](realm-pilot.md)，不能以模擬觸控代替 iPhone Safari 和 Android Chrome。請一併驗證千穗原直橫切換、續解水渠、分洪和換獸，另以同一建置檢查五人中至少四人能在 15 分鐘內無提示勝墨狼並找到繼續旅途。
 
-[授權索引](rights/README.md) 尚未核准本次建置。公開前分別執行 `npm run audit:release` 和 `npm run audit:rpg -- --release`。須有對應權利證據、實測結果及明確目標環境與部署授權。Git 推送及一般 CI 不會部署網站。
+[授權索引](rights/README.md) 已登記 RC3 的免費靜態網站使用範圍。公開前分別執行 `npm run audit:release` 和 `npm run audit:rpg -- --release`。須有對應權利證據、實測結果及明確目標環境與部署授權。Git 推送及一般 CI 不會部署網站。
