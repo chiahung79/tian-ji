@@ -1,0 +1,64 @@
+name: 天機測試站
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'realm/**'
+      - 'src/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'package*.json'
+      - 'docs/assets.csv'
+      - 'docs/rights/*.csv'
+      - 'scripts/audit-assets.ts'
+      - '.github/workflows/playtest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tianji-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'chiahung79/tian-ji'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global npm@11.21.3
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run test:rpg
+      - run: npm run build
+      - run: npm run audit:release
+      - run: npm run audit:rpg -- --release
+      - name: 準備測試站
+        run: |
+          set -eu
+          web="$(node realm/pages.mjs)"
+          (cd "$(dirname "$web")" && sha256sum -c SHA256SUMS.txt)
+          echo "WEB_DIR=$web" >> "$GITHUB_ENV"
+      - name: 安裝 Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/tools" wrangler@4.100.0
+      - name: 上傳至 tianji.oldsiao.com
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -eu
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Pages token}"
+          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy "$WEB_DIR" \
+            --project-name tianji --branch main --commit-hash "$GITHUB_SHA"
+      - name: 核對測試站內容
+        run: node scripts/check-host.ts --site https://tianji.oldsiao.com/

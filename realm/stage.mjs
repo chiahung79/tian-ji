@@ -30,6 +30,6 @@ export function stageSite() {
   })
   writeFileSync(join(directory,'SHA256SUMS.txt'),hashes.join(''))
   writeFileSync(join(directory,'policies.json'),JSON.stringify({main:policies[0],duchuan:policies[1]},null,2)+'\n')
-  return {directory,web,realmPolicy:policies[0]}
+  return {directory,web,realmPolicy:policies[0],classicPolicy:policies[1]}
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) console.log(stageSite().directory)

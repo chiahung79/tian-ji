@@ -133,16 +133,31 @@ describe('[T23-D1] Closed testing and public release are two different answers',
   })
 })
 
-test('[T23-D2] The pipeline can read, build and test, and nothing else', () => {
+test('[T23-D2] CI is read-only and only the dedicated workflow may publish the test site', () => {
   const dir = '.github/workflows'
   const files = existsSync(dir) ? readdirSync(dir) : []
   expect(files).toContain('ci.yml')
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }
   for (const file of files) {
     const text = readFileSync(join(dir, file), 'utf8')
-    // No credentials, no right to change anything, no deployment
     expect(text).toMatch(/^permissions:\n {2}contents: read$/m)
-    expect(text).not.toMatch(/secrets\.|:\s*write\b|write-all|deploy|environment:|pull_request_target/i)
+    expect(text).not.toMatch(/:\s*write\b|write-all|environment:|pull_request_target/i)
+    if (file === 'playtest.yml') {
+      expect(text).toContain('branches: [main]')
+      expect(text).not.toMatch(/pull_request|schedule:/)
+      expect(text).toContain("github.ref == 'refs/heads/main' && github.repository == 'chiahung79/tian-ji'")
+      const upload = text.indexOf('pages deploy')
+      expect(upload).toBeGreaterThan(0)
+      expect(text.match(/pages deploy/g)).toHaveLength(1)
+      expect(text).toContain('--project-name tianji --branch main --commit-hash "$GITHUB_SHA"')
+      for (const command of ['npm run audit:release', 'npm run audit:rpg -- --release', 'node realm/pages.mjs']) {
+        expect(text.slice(0, upload)).toContain(command)
+      }
+      expect(text.match(/secrets\.\w+/g)).toEqual(['secrets.CLOUDFLARE_ACCOUNT_ID', 'secrets.CLOUDFLARE_API_TOKEN'])
+      expect(text.slice(0, text.indexOf('name: 上傳至 tianji.oldsiao.com'))).not.toContain('secrets.')
+    } else {
+      expect(text).not.toMatch(/secrets\.|deploy/i)
+    }
     // An action is code from elsewhere: only an exact commit stays what was reviewed
     for (const [, used] of text.matchAll(/uses:\s*(\S+)/g)) expect(used).toMatch(/^actions\/[a-z-]+@[0-9a-f]{40}$/)
     for (const [, name = ''] of text.matchAll(/npm run (\S+)/g)) expect(scripts).toHaveProperty([name])
