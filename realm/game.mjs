@@ -6820,18 +6820,21 @@ function command(cmd) {
     case 'unlock':
       unlock()
       break
-    case 'credits':
+    case 'credits': {
+      const year = new Date().getFullYear()
+      const years = year > 2026 ? '2026–' + year : '2026'
       show('credits','素材與製作',`<div class="towerView">${avatar(20)}</div>
         <h3>《天機》企劃與創作　Old Siao</h3>
         <p>Old Siao 構思了《天機》的世界與玩法方向，將東方玄學、靈獸養成與知識傳承融入單機冒險。</p>
         <h3>AI 輔助製作</h3>
         <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。</p>
-        <h3>© 2026 Old Siao</h3>
+        <h3 lang="en">Copyright © ${years} Old Siao. All rights reserved.</h3>
         <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
         <small>第三方套件依各自授權條款使用。現為本機試玩版。</small>
         <h3>讀圖與讀書</h3><p>書院分開標示典籍取象、現代觀測和遊戲規則。可從出處手札查看篇名、圖表及白話說明。</p>
         ${actions(['sourceList','出處手札'],['about','回關於天機'])}`,'天機　／　版本說明')
       break
+    }
     case 'about':
       about()
       break
