@@ -61,4 +61,19 @@ jobs:
           "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy "$WEB_DIR" \
             --project-name tianji --branch main --commit-hash "$GITHUB_SHA"
       - name: 核對測試站內容
-        run: node scripts/check-host.ts --site https://tianji.oldsiao.com/
+        run: |
+          set -eu
+          site=https://tianji.oldsiao.com/
+          # Pages may still serve the previous HTML and CSP immediately after upload.
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 "$site" -o "$RUNNER_TEMP/home.html" &&
+              cmp -s "$WEB_DIR/index.html" "$RUNNER_TEMP/home.html"; then
+              break
+            fi
+            if [ "$attempt" = 12 ]; then
+              echo "The new homepage is not available yet."
+              exit 1
+            fi
+            sleep 5
+          done
+          node scripts/check-host.ts --site "$site"
