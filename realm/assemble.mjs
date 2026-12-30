@@ -8,10 +8,11 @@ export function assemble(classic = './duchuan/', prefix = '') {
       'data:image/' + (ext==='svg'?'svg+xml':ext) + ';base64,' + read(src, 'base64'),
   )
   const rules = read('rules.mjs').replace(/^export /gm, '')
-  const game = read('game.mjs').replace(/^import\s*\{[^}]*\}\s*from\s*['"]\.\/rules\.mjs['"];?/m, '')
+  const score = read('score.mjs').replace(/^export /gm, '')
+  const game = read('game.mjs').replace(/^import\s*\{[^}]*\}\s*from\s*['"]\.\/(rules|score)\.mjs['"];?/gm, '')
   const scored = game.replace(/sound\/\w+\.mp3/g,
     src => classic ? prefix + src : 'data:audio/mpeg;base64,' + read(src,'base64'))
-  const js = `"use strict";(()=>{const classic=${JSON.stringify(classic)};\n${rules}\n${scored}\n})();`.replace(
+  const js = `"use strict";(()=>{const classic=${JSON.stringify(classic)};\n${rules}\nconst {perform,tuneAt}=(()=>{\n${score}\nreturn {perform,tuneAt}})();\n${scored}\n})();`.replace(
     /\r\n?/g,
     '\n',
   )

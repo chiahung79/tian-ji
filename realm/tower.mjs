@@ -67,7 +67,7 @@ try{
   await page.clock.setFixedTime(new Date(2026, 11, 31, 23, 59))
   await tap('credits')
   const credits = await page.locator('dialog[open]').innerText()
-  for (const text of ['企劃與創作　Old Siao', 'AI 輔助製作', '51 張圖', 'Sound', 'Copyright © 2027 Old Siao. All rights reserved.', '權利人同意'])
+  for (const text of ['企劃與創作　Old Siao', 'AI 輔助製作', '51 張圖', 'Sound', '六首配樂', 'Copyright © 2027 Old Siao. All rights reserved.', '權利人同意'])
     assert.ok(credits.includes(text), 'Missing production credit: '+text)
   await snap('credits')
   await tap('about')

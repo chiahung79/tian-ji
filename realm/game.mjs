@@ -34,6 +34,7 @@ import {
   stance,
   turn,
 } from './rules.mjs'
+import { perform, tuneAt } from './score.mjs'
 const $ = (s) => document.querySelector(s)
 const icons = {
   gamepad: 'M7 6h10c3 0 4 5 5 10s-4 4-6 0H8c-2 4-7 5-6 0S4 6 7 6ZM6 11h5M8.5 8.5v5M16 10h.4M18 13h.4',
@@ -191,9 +192,25 @@ function sound(type = 'tap') {
 // The music and generated wind share a switch separate from interface effects.
 const score=$('#score')
 const ambienceKey=key+'.ambience'
-let ambience=false, breeze
-try { ambience=localStorage.getItem(ambienceKey)==='on' } catch { ambience=false }
+// Without a recorded choice, music follows the effects setting, so a muted journey stays quiet.
+function musicChoice() {
+  try { return (localStorage.getItem(ambienceKey) ?? (s.sound?'on':'off'))==='on' } catch { return s.sound }
+}
+function setMusic(on) {
+  ambience=on
+  if (official) return
+  try { localStorage.setItem(ambienceKey,on?'on':'off') }
+  catch { toast('此偏好只保留至本頁關閉。') }
+}
+let ambience=musicChoice(), breeze, hush, touched=false
 function landscape() {
+  const tune=!ambience || !touched || document.hidden || !window.AudioContext ? '' :
+    !play ? 'home' : battle ? 'battle' : tuneAt[s.map]
+  // Places that share a tune carry it on without a restart.
+  if (tune===(score.dataset.tune ?? '')) return
+  score.dataset.tune=tune
+  hush?.()
+  hush=null
   score.pause()
   score.removeAttribute('src')
   score.load()
@@ -202,15 +219,21 @@ function landscape() {
     breeze.disconnect()
     breeze=null
   }
-  if (!play || !ambience || document.hidden || ![11,12].includes(s.map)) return
+  if (!tune) return
   try {
     ctx ??= new AudioContext()
     if (ctx.state==='suspended') void ctx.resume()
-    const cave=s.map===12
+    if (tune!=='inn' && tune!=='lantern') {
+      hush=perform(ctx,tune)
+      return
+    }
+    const cave=tune==='lantern'
     score.src=cave?'sound/lantern.mp3':'sound/inn.mp3'
     score.volume=.56
     score.play().catch(e=>{
-      if (e.name!=='AbortError') toast('無法播放配樂，請在選單重新開啟。')
+      // Some phones only start a recording during a tap, so the next one tries again.
+      if (e.name==='NotAllowedError') score.dataset.tune=''
+      else if (e.name!=='AbortError') toast('無法播放配樂，請在選單重新開啟。')
     })
     const sample=ctx.createBuffer(1,ctx.sampleRate*12,ctx.sampleRate)
     const channel=sample.getChannelData(0)
@@ -234,6 +257,12 @@ function landscape() {
   }
 }
 document.addEventListener('visibilitychange',landscape)
+// Browsers allow sound only after the player acts. This runs after the button's own command.
+for (const type of ['click','keydown']) window.addEventListener(type,()=>{
+  touched=true
+  if (ctx && ctx.state!=='running') void ctx.resume()
+  landscape()
+})
 const keys = new Set()
 let path = [],
   target = '',
@@ -331,7 +360,7 @@ function menu() {
       gripButton(),
       ['help', '遊玩說明'],
       ['sound', s.sound ? '關閉音效' : '開啟音效'],
-      ['ambience', (ambience?'關閉':'開啟')+'沙海配樂與風聲'],
+      ['ambience', (ambience?'關閉':'開啟')+'配樂'],
       ['home', '返回首頁'],
     ]
       .map(([cmd, label]) => btn(cmd, label, 'line'))
@@ -512,7 +541,6 @@ function home() {
   $('#notice').classList.remove('visible')
   stop()
   play = false
-  landscape()
   close()
   field.hidden = true
   $('#home').hidden = false
@@ -521,9 +549,10 @@ function home() {
     spar=false
     s = official
     official = null
-    try { ambience=localStorage.getItem(ambienceKey)==='on' } catch { ambience=false }
+    ambience=musicChoice()
     $('#guest').hidden = true
   }
+  landscape()
   const volume = location.hash==='#spar' ? 6 : covers.indexOf(location.hash)
   if(location.hash==='#starwatch')cover(9,'starwatch')
   else if(location.hash==='#harvest')cover(9,'harvest')
@@ -538,8 +567,8 @@ function home() {
   else cover(volume >= 0 ? volume : s.coverIndex ? s.coverIndex-1 : s.moonEnd ? 9 : s.rainEnd ? 8 : s.sandEnd ? 7 : s.windEnd ? 6 : s.marshEnd ? 5 : s.cityEnd ? 4 : s.skyEnding ? 3 : s.finale ? 2 : Number(!!s.ending))
   $('.account').lastChild.textContent = s.name || '會員中心'
   const audio = $('.member [data-do="sound"]')
-  audio.innerHTML = icon(s.sound ? 'music' : 'muted')
-  audio.setAttribute('aria-pressed', String(s.sound))
+  audio.innerHTML = icon(s.sound || ambience ? 'music' : 'muted')
+  audio.setAttribute('aria-pressed', String(s.sound || ambience))
   saveWarning()
 }
 function start() {
@@ -3673,6 +3702,7 @@ function fight(encounter) {
   close()
   lastMiss=null
   battle = encounter ?? duel(s)
+  landscape()
   field.hidden = true
   $('#duel').hidden = false
   $('#duel').className = battle.orbit?'sandDuel towerDuel flightDuel orbitDuel':battle.harvest?'towerDuel harvestDuel':battle.flight?'sandDuel towerDuel flightDuel':battle.tower?'harborDuel towerDuel':battle.bridge?'bridgeDuel':battle.peak ? terrainsCSS[s.map] + 'Duel' : battle.sea ? 'seaDuel' : ''
@@ -3791,6 +3821,7 @@ function fightHud() {
 }
 function leaveBattle() {
   battle = null
+  landscape()
   $('#duel').hidden = true
   field.hidden = false
   refresh()
@@ -6723,16 +6754,14 @@ function command(cmd) {
       close()
       break
     case 'ambience':
-      ambience=!ambience
+      setMusic(!ambience)
       menu()
-      if (!official) {
-        try { localStorage.setItem(ambienceKey,ambience?'on':'off') }
-        catch { toast('此偏好只保留至本頁關閉。') }
-      }
       landscape()
       break
     case 'sound':
-      s.sound = !s.sound
+      // The home page has one speaker button for effects and music. The menu keeps them apart.
+      setMusic(play ? ambience : !(s.sound || ambience))
+      s.sound = play ? !s.sound : ambience
       storeGame()
       if (play) menu()
       else home()
@@ -6826,7 +6855,7 @@ function command(cmd) {
         <h3>《天機》企劃與創作　Old Siao</h3>
         <p>Old Siao 構思了《天機》的世界與玩法方向，將東方玄學、靈獸養成與知識傳承融入單機冒險。</p>
         <h3>AI 輔助製作</h3>
-        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。</p>
+        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂由 Claude Code 協助作曲，遊玩時以程式即時合成，未使用取樣。</p>
         <h3 lang="en">Copyright © ${year} Old Siao. All rights reserved.</h3>
         <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
         <small>第三方套件依各自授權條款使用。現為本機試玩版。</small>

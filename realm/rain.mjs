@@ -106,7 +106,12 @@ try {
   await click('exportLegacy')
   assert.deepEqual(JSON.parse(await readFile(await (await original).path(),'utf8')),old)
   await click('close')
+  // Music starts on. Its switch leaves the effects alone and is remembered.
+  await page.waitForFunction(()=>document.querySelector('#score').currentTime>0)
   await click('menu')
+  await click('ambience')
+  assert.ok(await page.locator('#score').evaluate(el=>el.paused && !el.hasAttribute('src')))
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k+'.ambience'),key),'off')
   await click('ambience')
   await page.waitForFunction(()=>document.querySelector('#score').currentTime>0)
   assert.equal((await get()).sound,journey.sound)
