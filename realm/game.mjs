@@ -4253,7 +4253,7 @@ function medals() {
 }
 function about() {
   show('about', '關於天機', `
-    <small>V1.0 候選版 3　·　${classic?'網頁':'離線'}版 ${buildTag}</small>
+    <small>《天機》V1.0</small>
     <p>渡口有一口鐘。百年前，它聽三代人商量一條河的去向。百年後，山裡的狼偷走了它的聲音。</p>
     <p>《照夜行》從這個夜晚開始。你可以帶著白狐進林尋聲，或是翻開《渡川》，親自做出當年改變渡口的六次抉擇。兩篇都能獨立遊玩。</p>
     <p>白鷺銜走的燈，最後落在了哪裡？先到螢橋溪找回三聲鈴，再跟著紙船夜渡月汐書樓。</p>
@@ -4796,7 +4796,7 @@ function mobile() {
     <p>先選慣用手。遊戲中也能從「選單」換邊。點任務可帶路，搖桿可隨時接手。</p>
     ${actions(gripButton(),['pilot','新手試走'],['firstRoad','初行路書'])}
     <h3>觀察員工具</h3><small>檢查表只在本頁暫存，從會員中心回來填寫。匿名試走檔只在這台裝置彙整。</small>
-    ${actions(['device','裝置檢查'],['tally','彙整五人試走'],['close','收起'])}`,'體驗室　／　版本 '+buildTag)
+    ${actions(['device','裝置檢查'],['tally','彙整五人試走'],['close','收起'])}`,'體驗室　／　建置 '+buildTag)
 }
 function devicePanel() {
   if(!deviceCheck)deviceCheck={device:0,checks:deviceTests.map(()=>0)}
@@ -4804,14 +4804,14 @@ function devicePanel() {
   show('device','裝置檢查',`<small>限隔離測試檔。自行核對實機，點各列切換未測、通過、失敗。返回遊戲再從會員中心繼續。重整前先下載。</small>
     ${btn('deviceType','裝置　·　'+deviceTypes[d.device]+'　⇄','line wide')}
     ${deviceTests.map((t,i)=>btn('deviceCheck.'+i,['□ 未測','✓ 通過','× 失敗'][d.checks[i]]+'　'+t,d.checks[i]===1?'primary wide':'line wide')).join('')}
-    ${actions(['close','回首頁'],['deviceExport','下載檢查表'],['deviceClear','清空本表'])}`,'手動檢查　／　'+buildTag)
+    ${actions(['close','回首頁'],['deviceExport','下載檢查表'],['deviceClear','清空本表'])}`,'手動檢查')
 }
 function tally(summary) {
   const result=summary?`<h3>${summary.complete?(summary.passed>=4?'符合門檻':'未達門檻'):'待補 '+summary.missing.join('、')}　·　${summary.passed} / 5</h3>
     <div class="pilotTimes">${summary.stages.map(({n,median},i)=>'<p>'+checkpoints[i]+'<b>'+n+' 位　'+(n?'中位 '+median+' 秒':'—')+'</b></p>').join('')}</div>`:''
   show('tally','五人試走',`<p>一次選取同一版本的 A 至 E 匿名檔。中途停止仍計入。至少四人須在 15 分鐘內無旁人提示勝狼，且首次選對接續入口。</p>
     ${result}<small>僅依觀察員紀錄統計，無法確認真人身分。舊版檔、重複代號、跨版或多餘欄位不採用。</small>
-    ${actions(['pickTrials','選取試走檔'],['mobile','回體驗室'])}`,'體驗室　／　'+buildTag)
+    ${actions(['pickTrials','選取試走檔'],['mobile','回體驗室'])}`,'體驗室')
 }
 $('#trials').onchange=async e=>{
   const files=Array.from(e.target.files)
@@ -5003,7 +5003,7 @@ function slots() {
         ${data ? btn('restoreSlot.' + n,n===3?'還原':'讀取','line') : ''}
         ${n!==3 && (data || value === null) ? btn('writeSlot.' + n,data ? '覆寫' : '存入','line') : ''}</div>`
     }).join('')}
-    <h3>存檔與版本</h3><small>目前格式 v23　·　建置 ${buildTag}。舊版無法讀取新進度。回退前，請先另存本版完整備份，再把升級前原檔匯入另一份舊版離線檔。</small>
+    <h3>存檔與版本</h3><small>目前格式 v23。舊版無法讀取新進度。回退前，請先另存本版完整備份，再把升級前原檔匯入另一份舊版離線檔。</small>
     ${original.map(({version,rawCopy},i)=>{
       const data=readSnapshot(rawCopy)
       return btn('exportLegacy'+(i?'.'+version:''),data?'另存升級前原檔　·　v'+JSON.parse(rawCopy).schema+'　'+places[data.map]:'升級前原檔異常，已保留','line wide',data?'':'disabled')
