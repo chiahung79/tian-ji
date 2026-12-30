@@ -1906,7 +1906,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   #home {
     background:
       linear-gradient(#02191ced 0%,#041b2399 12%,transparent 28%, transparent 40%, #041d24d9 60%,#031c22 70%),
-      var(--lake) 79% top/auto 70% no-repeat, #031c22;
+      var(--lake) 74% top/auto 70% no-repeat, #031c22;
     padding: 0 5% max(3vh,env(safe-area-inset-bottom));
   }
   header {height:auto;flex-wrap:wrap;padding-top:max(10px,env(safe-area-inset-top))}
