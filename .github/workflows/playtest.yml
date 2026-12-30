@@ -22,7 +22,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Nothing is uploaded until both games pass in a browser. No credential is available here.
+  browser:
+    if: github.ref == 'refs/heads/main' && github.repository == 'chiahung79/tian-ji'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global npm@11.21.3
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=chromium --workers=2
+      - name: 照夜行瀏覽器測試（一次三支）
+        run: |
+          set -eu
+          # The list comes from package.json, so a new chapter cannot be left out of this gate.
+          tests="$(node -p "require('./package.json').scripts['test:rpg:e2e'].replaceAll(' && ', '\n')")"
+          printf '%s\n' "$tests" | xargs -P 3 -I{} sh -c '{} || { echo "FAIL | {}"; exit 1; }'
+
   deploy:
+    needs: browser
     if: github.ref == 'refs/heads/main' && github.repository == 'chiahung79/tian-ji'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
