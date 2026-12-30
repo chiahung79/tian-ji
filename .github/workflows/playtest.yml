@@ -64,16 +64,9 @@ jobs:
         run: |
           set -eu
           site=https://tianji.oldsiao.com/
-          # Pages may still serve the previous HTML and CSP immediately after upload.
+          # Pages edges switch at different times: one request may get the new homepage and the next the old one.
           for attempt in {1..12}; do
-            if curl -fsS --max-time 10 "$site" -o "$RUNNER_TEMP/home.html" &&
-              cmp -s "$WEB_DIR/index.html" "$RUNNER_TEMP/home.html"; then
-              break
-            fi
-            if [ "$attempt" = 12 ]; then
-              echo "The new homepage is not available yet."
-              exit 1
-            fi
-            sleep 5
+            if node scripts/check-host.ts --site "$site"; then exit 0; fi
+            if [ "$attempt" != 12 ]; then sleep 5; fi
           done
-          node scripts/check-host.ts --site "$site"
+          exit 1
