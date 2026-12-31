@@ -7,6 +7,8 @@ import { chromium, firefox, webkit } from '@playwright/test'
 import { serve } from '../tests/e2e/server.ts'
 
 import { stageSite } from './stage.mjs'
+import { afterMoon } from './fixture.mjs'
+import { fresh } from './rules.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
 const browser=await ({chromium,firefox,webkit}[engine]).launch()
@@ -102,7 +104,109 @@ const run=async(base)=>{
     }
   } finally {await host.stop()}
 }
-try {for (const base of ['/','/tianji/']) await run(base)}
+// A slow connection brings the pictures seconds after the page. Here every picture waits until the test lets it through.
+const arriving=async()=>{
+  const host=await serve(web,{proper:true,realmPolicy})
+  const open=async(save,path='')=>{
+    const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}}), page=await context.newPage()
+    const asked=[], held=new Map
+    let gate=/^$/
+    page.setDefaultTimeout(8000)
+    if (save) await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[saveKey,JSON.stringify(save)])
+    await page.route('**/art/*',async route=>{
+      const name=route.request().url().split('/').pop()
+      asked.push(name)
+      if (gate.test(name)) await new Promise(done=>held.set(name,done))
+      await route.continue().catch(()=>{})
+    })
+    await page.clock.install()
+    return {page,asked,hold:r=>{ gate=r },free:name=>held.get(name)(),
+      go:()=>page.goto(host.url+path,{waitUntil:'domcontentloaded'}),
+      until:async name=>{ for (let i=0;!asked.includes(name);i++) { assert.ok(i<80,name+' was never asked for'); await page.waitForTimeout(50) } },
+      veiled:()=>page.evaluate(()=>!!document.elementFromPoint(195,420).closest('.veil')),
+      lifted:async wrong=>{ for (let i=0;await page.locator('.veil').count();i++) { assert.ok(i<60,wrong); await page.waitForTimeout(50) } },
+      hint:()=>page.locator('#notice.visible').count(),
+      close:()=>context.close()}
+  }
+  try {
+    // Somebody new reads the cover: the village and the figures are on their way before the first tap.
+    let a=await open()
+    await a.go()
+    await a.until('village.webp')
+    await a.until('actors.webp')
+    await a.close()
+
+    // Whoever taps at once sees where the way leads, not half a picture, and can still turn back.
+    a=await open()
+    a.hold(/village|actors/)
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.until('village.webp')
+    await a.until('actors.webp')
+    assert.equal(await a.veiled(),true,'half a village is on show')
+    assert.match(await a.page.locator('.veil').innerText(),/棲霞村/)
+    assert.equal(await a.page.evaluate(()=>{
+      const r=document.querySelector('#pad').getBoundingClientRect()
+      return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#pad')
+    }),true,'an early thumb on the joystick is ignored')
+    assert.equal(await a.hint(),0,'the first hint is spent before the village is there')
+    a.free('village.webp')
+    await a.page.clock.runFor(600)
+    assert.equal(await a.veiled(),true,'the village shows up without its people')
+    await a.page.tap('#hud [data-do="home"]')
+    await a.page.locator('#home').waitFor()
+    await a.page.locator('#start').tap()
+    a.free('actors.webp')
+    await a.lifted('the veil never lifts')
+    assert.equal(await a.hint(),1,'the first hint is lost')
+    assert.match(await a.page.locator('#notice').innerText(),/搖桿/,'a phone has no arrow keys')
+    assert.deepEqual([...new Set(a.asked)].sort(),[...a.asked].sort(),'a picture is loaded twice')
+    // Back in a place that is here already nothing is in the way.
+    await a.page.tap('#hud [data-do="home"]')
+    await a.page.locator('#start').tap()
+    assert.equal(await a.veiled(),false,'a known village hides again')
+    await a.close()
+
+    // A picture that never arrives must not lock anybody out.
+    a=await open()
+    a.hold(/village/)
+    await a.go()
+    await a.page.locator('#start').tap()
+    assert.equal(await a.veiled(),true)
+    await a.page.clock.runFor(16000)
+    await a.lifted('one lost picture locks the game')
+    await a.close()
+
+    // The companion in reserve is fetched before it is called.
+    a=await open({...afterMoon(fresh()),map:1,x:838,y:457,companion:'fox',reserve:'stag'})
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.page.locator('.poi[data-do="to.beast"]').dispatchEvent('click')
+    for (let i=0;!await a.page.locator('.combatScene').count();i++) { assert.ok(i<60,'no fight'); await a.page.clock.runFor(100) }
+    await a.until('stag.webp')
+    await a.close()
+
+    // A fight in a new place is covered as well, while its moves can already be read.
+    a=await open(null,'#spar')
+    a.hold(/cavern/)
+    await a.go()
+    await a.page.tap('dialog [data-do="sparPair.0"]')
+    await a.until('cavern.webp')
+    assert.equal(await a.veiled(),true,'the fight starts in the dark')
+    assert.equal(await a.page.evaluate(()=>{
+      const r=document.querySelector('.spellbar button').getBoundingClientRect()
+      return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).closest('.spellbar')
+    }),true,'the moves are covered too')
+    a.free('cavern.webp')
+    await a.lifted('the fight stays covered')
+    await a.close()
+    console.log('PASS | '+engine+' pictures ahead of the first tap, a veil over half places and no lock without them')
+  } finally {await host.stop()}
+}
+try {
+  for (const base of ['/','/tianji/']) await run(base)
+  await arriving()
+}
 finally {
   await browser.close()
   await rm(directory,{recursive:true,force:true})

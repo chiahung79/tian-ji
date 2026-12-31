@@ -101,6 +101,38 @@ try {
 } catch {
   blocked = '無法讀取存檔'
 }
+// Online, a slow connection brings the pictures seconds after the page, and the offline edition holds them all.
+// Nobody should look at half a place: a veil hides it until it is complete, or for fifteen seconds at most.
+const here = new Set()
+const artOf = (els) => [...new Set(els.flatMap((el) =>
+  [...getComputedStyle(el).backgroundImage.matchAll(/url\("(.+?)"\)/g)].map((m) => m[1])))].filter((url) => !here.has(url))
+const bring = (urls) => Promise.all(urls.map(async (url) => {
+  const image = new Image
+  image.src = url
+  await image.decode().catch(() => {}) // A place without its picture is still a place to play in.
+  here.add(url)
+}))
+function fetchAhead(...looks) {
+  if (!classic || navigator.connection?.saveData) return
+  const probes = looks.map((look) => Object.assign(document.createElement('i'), { className: look, hidden: true }))
+  document.body.append(...probes)
+  void bring(artOf(probes))
+  for (const el of probes) el.remove()
+}
+async function veil(els, text, put) {
+  const missing = classic ? artOf(els) : []
+  if (!missing.length) return
+  const el = document.createElement('div')
+  el.className = 'veil'
+  el.role = 'status'
+  el.innerHTML = `<i></i><p>${text}</p><small>網路較慢，圖片還在路上</small>`
+  put(el)
+  await Promise.race([bring(missing), new Promise((done) => setTimeout(done, 15000))])
+  el.style.pointerEvents = 'none'
+  if (!reduced.matches) await el.animate({ opacity: 0 }, 280).finished.catch(() => {})
+  el.remove()
+}
+let place = -1, coming = Promise.resolve()
 function toast(msg, ms = 2650) {
   if (modal.open) {
     let feedback = modal.querySelector('.alert')
@@ -112,6 +144,10 @@ function toast(msg, ms = 2650) {
     }
     feedback.textContent = msg
     feedback.scrollIntoView({ block: 'nearest' })
+    return
+  }
+  if (play && !battle && field.querySelector('.veil')) {
+    void coming.then(() => play && !battle && !modal.open && toast(msg, ms))
     return
   }
   $('#notice').textContent = msg
@@ -597,7 +633,7 @@ function start() {
   storeGame()
   if (official) toast('點左上任務可自動帶路。')
   else if (blocked) toast(blocked + '。此局僅暫存，請匯出備份。', 5500)
-  else if (first) toast('點擊晏師父，或用方向鍵走近他。', 3800)
+  else if (first) toast('點擊晏師父，或用' + (getComputedStyle($('#pad')).display === 'none' ? '方向鍵' : '搖桿') + '走近他。', 3800)
 }
 function switchMap(map,trip=0) {
   s.lamps.trip=trip
@@ -841,6 +877,10 @@ function refresh() {
     )
     .join('')
   updateNearby()
+  if (play && place !== s.map) {
+    place = s.map
+    coming = veil([world, ...world.querySelectorAll('.actor')], '正在前往' + places[place], (el) => $('#hud').before(el))
+  }
 }
 function mapScreen() {
   const main = quest(s)[0]
@@ -3741,6 +3781,9 @@ function fight(encounter) {
   arena.enter($('.combatScene'))
   hear([])
   fightHud()
+  const next = battle.reserve && 'actor a' + sprites[pets.indexOf(battle.reserve.companion)]
+  void veil([$('#duel'), ...document.querySelectorAll('.combatScene .actor')], '正在布陣', (el) => $('.combatScene').append(el))
+    .then(() => next && fetchAhead(next))
 }
 function switchSpirit() {
   const next = relay(battle)
@@ -3779,7 +3822,7 @@ function battleSquare(b,weak) {
   if (b.lunar) {
     if (weak===8) return '<div class="sealGrid eclipse">黑潮</div>'
     const {start}=moonAttack(b)
-    return '<div class="sealGrid moonRose">'+moonNames.map((name,i)=>'<span style="--n:'+i+'" class="'+(i===start?'lit':'')+'">'+moonDisc(i)+name+'</span>').join('')+'</div>'
+    return '<div class="sealGrid moonRose">'+moonNames.map((name,i)=>'<span style="--n:'+i+'" class="'+(i===start?'lit':'')+'">'+moonDisc(i)+name+'</span>').join('')+'<strong aria-hidden="true">'+moonNames[start]+'</strong></div>'
   }
   if (b.rain) {
     if (weak===8) return '<div class="sealGrid eclipse">斷弦</div>'
@@ -7174,4 +7217,6 @@ if (location.hash==='#spar') sparring()
 if (location.hash==='#scroll') scrollGallery()
 if (location.hash==='#mobile')mobile()
 if (location.hash==='#pilot') trialIntro()
+// The place where the journey goes on is fetched while a visitor reads the cover.
+if (!location.hash) addEventListener('load', () => fetchAhead('actor a0', 'actor a' + petId(), terrainsCSS[s.map]))
 requestAnimationFrame(tick)

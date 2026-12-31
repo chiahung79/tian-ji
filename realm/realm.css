@@ -1306,7 +1306,7 @@ li::marker {
   }
   .tools button {
     height: 47px;
-    font-size: 11px;
+    font-size: 12px;
     min-width: 41px;
     gap: 0;
   }
@@ -1323,7 +1323,7 @@ li::marker {
     font-size: 14px;
   }
   #task small {
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 2px;
   }
   #side {
@@ -1403,7 +1403,7 @@ li::marker {
     width: 86px;
   }
   .bonds small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .catalog {
     gap: 5px;
@@ -1452,7 +1452,7 @@ li::marker {
     font-size: 13px;
   }
   .health small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .health div {
     height: 6px;
@@ -1487,7 +1487,7 @@ li::marker {
     letter-spacing: 0;
   }
   .spell small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .spell strong {
     font-size: 19px;
@@ -1535,7 +1535,7 @@ li::marker {
   }
   .intent {
     top: 19%;
-    font-size: 11px;
+    font-size: 12px;
     padding: 5px 8px;
   }
   .commands {
@@ -1557,7 +1557,7 @@ li::marker {
     padding: 6px 3px;
   }
   .spell small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .spell .bars {
     width: 20px;
@@ -2286,7 +2286,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .intent em {margin-left:4px}
 }
 @media(max-height:620px) and (orientation:landscape) {
-  .artbar {font-size:11px}
+  .artbar {font-size:12px}
   .artbar button,.artbar strong {padding:5px}
   .eyebrow button {font-size:12px}
 }
@@ -2302,9 +2302,9 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .combatScene .monster {width:35vh;right:4%;bottom:1%}
   .feedback {flex-wrap:nowrap;gap:5px}
   .feedback span {white-space:nowrap}
-  .feedback span:nth-child(2) {order:0;width:auto;white-space:normal;font-size:11px}
+  .feedback span:nth-child(2) {order:0;width:auto;white-space:normal;font-size:12px}
   .feedback button {flex:none}
-  .spell {gap:3px;font-size:11px;padding:5px 1px}
+  .spell {gap:3px;font-size:12px;padding:5px 1px}
 }
 
 /* Volume four · artisans and the water clock */
@@ -2457,7 +2457,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) article {margin-bottom:1vh}
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {top:27svh;width:min(75vw,39svh)}
   .jadeBoard {width:min(85%,245px)}
-  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .intent {font-size:clamp(11px,3.4vw,14px);padding:7px;gap:3px}
+  :is(.courtDuel,.marshDuel,.valleyDuel,.terraceDuel,.oasisDuel,.cavernDuel,.rainDuel,.stringsDuel,.harborDuel,.deepDuel,.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .intent {font-size:clamp(12px,3.5vw,14px);padding:7px;gap:3px}
 }
 @media(max-height:660px) and (orientation:portrait) {
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {top:29svh;width:min(56vw,30svh)}
@@ -2684,7 +2684,7 @@ label:has(#observation) {display:block;margin-top:12px}
 }
 @media(max-width:540px) and (orientation:portrait) {
   .sealGrid.battleRose {width:70px;left:43%;top:27%;font-size:13px}
-  .oasisDuel .intent,.cavernDuel .intent {font-size:11px}
+  .oasisDuel .intent,.cavernDuel .intent {font-size:clamp(12px,3.5vw,14px)}
 }
 @media(max-height:480px) and (orientation:landscape) {
   .glassBoard,.studyRose {width:230px}
@@ -2769,7 +2769,7 @@ button.giftRow:hover {background:#144148}
   .member .account {padding:0 7px;max-width:30vw}
   .member [data-do=sound] {width:34px}
   .brand {font-size:22px}
-  .artbar:has(.relay) {gap:3px;font-size:11px}
+  .artbar:has(.relay) {gap:3px;font-size:12px}
   .artbar:has(.relay) button {padding:8px 4px}
 }
 @media(max-height:660px) {
@@ -2844,7 +2844,7 @@ button.giftRow:hover {background:#144148}
   .eyebrow button {font-size:clamp(11px,3.25vw,14px)}
   #waterway button {width:min(10vw,40px);height:min(10vw,40px)}
   #waterway div {height:46px}
-  .rainDuel .intent,.stringsDuel .intent {font-size:11px}
+  .rainDuel .intent,.stringsDuel .intent {font-size:clamp(12px,3.5vw,14px)}
 }
 @media(min-aspect-ratio:6/5){
   #home.eighth .coverDragon {width:min(46vw,72vh);top:46%}
@@ -2920,7 +2920,7 @@ button.giftRow:hover {background:#144148}
   .eyebrow button b {display:none}
   .eyebrow button {font-size:clamp(12px,3.45vw,16px)}
   .sealGrid.moonRose {width:29vw;left:47%;top:29%}
-  .harborDuel .intent,.deepDuel .intent {font-size:11px}
+  .harborDuel .intent,.deepDuel .intent {font-size:clamp(12px,3.5vw,14px)}
 }
 @media(max-height:500px) and (orientation:landscape){
   .sealGrid.moonRose {width:25vh;left:42%;top:27%}
@@ -3046,9 +3046,9 @@ button.giftRow:hover {background:#144148}
   .eyebrow {gap:.8vw}
 }
 @media(max-width:660px){
-  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .intent {font-size:11px}
-  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .feedback {font-size:11px;gap:4px}
-  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .feedback button {font-size:11px;padding:6px 3px}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .intent {font-size:clamp(12px,3.5vw,14px)}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .feedback {font-size:12px;gap:4px}
+  :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .feedback button {font-size:12px;padding:6px 3px}
   :is(.brocadeDuel,.loomDuel,.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .spell {gap:4px}
 }
 
@@ -3117,8 +3117,8 @@ button.giftRow:hover {background:#144148}
   :is(.quayDuel,.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .health {padding:6px}
 }
 @media(max-height:660px),(max-width:480px) {
-  #duel .feedback:has([data-do=guardLamp]) {font-size:10px;gap:3px;flex-wrap:wrap}
-  #duel .feedback:has([data-do=guardLamp]) button {font-size:11px;padding:5px 2px}
+  #duel .feedback:has([data-do=guardLamp]) {font-size:12px;gap:3px;flex-wrap:wrap}
+  #duel .feedback:has([data-do=guardLamp]) button {font-size:12px;padding:5px 2px}
 }
 
 :root {
@@ -3183,7 +3183,7 @@ button.giftRow:hover {background:#144148}
   .steelSlots button {font-size:13px;padding:8px 1px}
   .steelItem {padding:9px;font-size:14px}
   .steelItem small {font-size:12px}
-  :is(.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .life>span {font-size:11px;white-space:nowrap}
+  :is(.kilnDuel,.brookDuel,.lotusDuel,.postDuel,.auroraDuel,.potteryDuel,.palaceDuel) .life>span {font-size:12px;white-space:nowrap}
 }
 
 /* 借春 */
@@ -3275,7 +3275,7 @@ button.giftRow:hover {background:#144148}
 }
 @media(max-height:520px) and (orientation:landscape) {
   .commands:has(.koiBar) .artbar {justify-content:start;left:0;width:66%;transform:none}
-  .koiBar {position:absolute;margin:0;bottom:calc(100% + 4px);font-size:11px;gap:4px}
+  .koiBar {position:absolute;margin:0;bottom:calc(100% + 4px);font-size:12px;gap:4px}
   .koiBar .actor {display:none}
   .koiBar button {padding:5px}
   .yearDial {max-width:275px}
@@ -3479,7 +3479,7 @@ dialog.bridgePanel {width:min(860px,96vw)}
   .bridgeDuel .combatScene .ally {width:21svh}
   .bellSeal {top:35%;left:45%;width:17svh}
   .bellSeal .bars {height:8svh}
-  .bridgeDuel .intent {top:21%;padding:4px;font-size:11px}
+  .bridgeDuel .intent {top:21%;padding:4px;font-size:12px}
 }
 @media(max-width:760px) and (orientation:portrait) {
   .bridgeDuel .intent,#duel:not([class*="Duel"]) .intent {top:max(16%,calc(4% + 77px))}
@@ -3498,7 +3498,7 @@ dialog.bridgePanel {width:min(860px,96vw)}
 .gearTest[aria-pressed=true] {background:#266358;box-shadow:inset 3px 0 #ffdb85}
 .gearTest[aria-pressed=true] b:after {content:" ✓"}
 @media(max-width:360px) {
-  .bridgeDuel .life>span {font-size:11px;text-align:center;white-space:nowrap}
+  .bridgeDuel .life>span {font-size:12px;text-align:center;white-space:nowrap}
 }
 @media(max-width:760px) and (orientation:portrait) and (min-height:760px) {
   .bridgeDuel .combatScene {bottom:49%}
@@ -3548,9 +3548,9 @@ dialog.bridgePanel {width:min(860px,96vw)}
 .tideDial strong .phaseDisc {width:22cqi}
 #duel.towerDuel {background:linear-gradient(#07153366,transparent 52%,#091631c4),var(--tower) center/cover}
 .towerDuel .monster {width:min(36vw,53vh);bottom:12%}
-.towerDuel .intent {font-size:clamp(11px,1.3vw,16px)}
+.towerDuel .intent {font-size:clamp(12px,1.3vw,16px)}
 .towerDuel .moonRose span.lit {background:#893f27;outline:2px solid #ffe09a}
-.towerDuel .feedback {font-size:clamp(11px,1.1vw,15px);gap:4px}
+.towerDuel .feedback {font-size:clamp(12px,1.1vw,15px);gap:4px}
 @media(prefers-reduced-motion:no-preference) {
   .towerSea .ferry .actor,.towerView .actor,#home.towerCover .coverDragon {animation:whaleDrift 4s ease-in-out alternate infinite}
 }
@@ -3564,12 +3564,12 @@ dialog.bridgePanel {width:min(860px,96vw)}
   .pier1 {left:24%}
   .ferry {width:44%;left:50%}
   .towerDuel .intent {top:max(16%,calc(4% + 77px))}
-  .towerDuel .life>span {font-size:11px;text-align:center;white-space:nowrap}
+  .towerDuel .life>span {font-size:12px;text-align:center;white-space:nowrap}
   .towerDuel .combatScene .monster {width:39vw;right:1%;bottom:5%}
   .towerDuel .combatScene .fighter {width:29vw;left:11%}
   .towerDuel .combatScene .ally {width:19vw;left:0}
   .towerDuel .moonRose {top:33%;width:min(34vw,19vh)}
-  .towerDuel .feedback button {padding:5px;font-size:11px}
+  .towerDuel .feedback button {padding:5px;font-size:12px}
 }
 @media(max-height:680px) and (orientation:landscape) {
   .towerDuel .intent {top:21%;padding:4px}
@@ -3686,7 +3686,7 @@ dialog.bridgePanel {width:min(860px,96vw)}
   .canal {position:absolute;width:min(62svh,32vw);left:25%;top:50%;margin:0;translate:-50% -50%}
   .canalPanel .sheet p {font-size:13px;margin:6px 0}
   .canalPanel .choices button {padding:7px;font-size:13px}
-  .harvestDuel .sealGrid.melody {width:25svh;top:39%;left:45%;font-size:11px}
+  .harvestDuel .sealGrid.melody {width:25svh;top:39%;left:45%;font-size:12px}
 }
 
 :root {--observatory:url(art/starwatch.webp)}
@@ -3772,3 +3772,47 @@ body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none
 .combatScene>.sparks {position:absolute;left:0;top:-32%;width:100%;height:146%;z-index:4;pointer-events:none}
 .combatScene.staged #impact {display:none}
 .combatScene.staged :is(#damage,#gained) {animation:none;text-shadow:0 0 3px #2a0f05,0 0 3px #2a0f05,0 0 7px #2a0f05,0 3px 9px #2a0f05}
+
+/* Covers a place whose pictures are still on their way */
+.veil {position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 46%,#0f3a40,#061c24 70%);color:#f4dbac;text-align:center}
+.combatScene>.veil {z-index:5}
+.veil p {margin:0;font-size:18px;letter-spacing:.12em}
+.veil i {width:20px;height:20px;border:2px solid #ffe49b;rotate:45deg;box-shadow:0 0 18px #ffd97a88}
+.veil small {font-size:14px;color:#b9cfc6;opacity:0;animation:veilNote .4s 5s forwards}
+.veil :is(i,p) {animation:veilNote .3s .2s backwards}
+@keyframes veilNote {from {opacity:0} to {opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  .veil i {animation:veilNote .3s .2s backwards,veilWait 1.6s .5s ease-in-out infinite alternate}
+}
+@keyframes veilWait {to {scale:1.35;box-shadow:0 0 34px #ffd97acc}}
+
+/* Phones: nothing in a fight is smaller than twelve pixels */
+.moonRose strong {display:none}
+@media(max-width:760px),(max-height:500px) and (orientation:landscape) {
+  /* The larger words take no more room, or the panel would cover the companion. */
+  .spell small,.feedback {line-height:1.2}
+  .spell small {white-space:nowrap}
+  .feedback button {min-height:28px}
+  .sealGrid :is(b,strong) {font-size:max(12px,1em)}
+  .windRose span {font-size:max(12px,14cqi)}
+  .windRose strong {font-size:max(12px,19cqi)}
+  :is(.yearSeal,.glazeSeal) small,:is(.auroraDuel,.postDuel) .yearSeal b {font-size:max(12px,.72em)}
+  .sealGrid:is(.windRose,.yearSeal,.glazeSeal) {min-width:84px}
+  /* Eight names do not fit around a small dial. It shows the phases and names the one that counts. */
+  .moonRose span {font-size:0}
+  .moonRose .phaseDisc {width:17cqi}
+  .moonRose strong {display:grid;place-items:center;position:absolute;inset:0;color:#ffe9bd;font:700 max(13px,15cqi) var(--serif)}
+}
+@media(max-width:760px) and (orientation:portrait) {
+  .intent {top:max(15%,calc(4% + 80px))}
+  .life>span {font-size:12px;white-space:nowrap}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:620px) {
+  .sealGrid,.sealGrid:is(.moonRose,.windRose,.battleRose) {top:35%}
+  .sealGrid:is(.yearSeal,.glazeSeal) {top:38%}
+  .sealGrid.eclipse {font-size:12px}
+}
+/* Between the hint and the buttons of the smallest phones lie 75 pixels. */
+@media(max-width:620px) and (max-height:350px) and (orientation:landscape) {
+  #fightHud .sealGrid:not(.bellSeal) {top:41.5%;width:70px;min-width:0}
+}

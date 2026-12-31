@@ -13,7 +13,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:unit": "vitest run",
     "test:rpg": "node --test realm/rules.test.mjs realm/evidence.test.mjs realm/score.test.mjs realm/motion.test.mjs",
-    "test:rpg:e2e": "node realm/journey.mjs && node realm/integration.mjs && node realm/practice.mjs && node realm/rain.mjs && node realm/moon.mjs && node realm/silk.mjs && node realm/lantern.mjs && node realm/forge.mjs && node realm/spring.mjs && node realm/frost.mjs && node realm/glaze.mjs && node realm/bridge.mjs && node realm/tower.mjs && node realm/flight.mjs && node realm/harvest.mjs && node realm/starwatch.mjs && node realm/music.mjs && node realm/battle.mjs && node realm/platform.mjs && node realm/site.mjs",
+    "test:rpg:e2e": "node realm/journey.mjs && node realm/integration.mjs && node realm/practice.mjs && node realm/rain.mjs && node realm/moon.mjs && node realm/silk.mjs && node realm/lantern.mjs && node realm/forge.mjs && node realm/spring.mjs && node realm/frost.mjs && node realm/glaze.mjs && node realm/bridge.mjs && node realm/tower.mjs && node realm/flight.mjs && node realm/harvest.mjs && node realm/starwatch.mjs && node realm/music.mjs && node realm/battle.mjs && node realm/legible.mjs && node realm/platform.mjs && node realm/site.mjs",
     "build": "vite build && node realm/build.mjs",
     "preview": "node realm/preview.mjs",
     "preview:classic": "vite preview --port 4173 --strictPort",
