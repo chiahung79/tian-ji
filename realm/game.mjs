@@ -4412,11 +4412,37 @@ function editMember() {
     ${actions(['saveMember', '儲存檔案'], ['profile', '取消'])}`, '會員中心　／　本機會員')
   $('#alias').value = s.name
 }
+// The bell of 渡川 in its night, drawn after that game's own opening sheet
+const ferryArt = `<svg viewBox="0 0 640 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="ferrySky" x2="0" y2="1"><stop stop-color="#0c1722"/><stop offset=".7" stop-color="#2a4d59"/></linearGradient>
+  <linearGradient id="ferryBell"><stop stop-color="#9a8a55"/><stop offset=".2" stop-color="#5d6a4d"/><stop offset=".6" stop-color="#33473f"/><stop offset="1" stop-color="#1b2a2b"/></linearGradient>
+  <radialGradient id="ferryLamp"><stop stop-color="#ffc877" stop-opacity=".8"/><stop offset="1" stop-color="#f0a04c" stop-opacity="0"/></radialGradient></defs>
+  <path fill="url(#ferrySky)" d="M0 0H640V240H0Z"/>
+  <g fill="#f4e7c6"><circle cx="588" cy="42" r="38" opacity=".08"/><circle cx="588" cy="42" r="27" opacity=".1"/><circle cx="588" cy="42" r="17"/></g>
+  <path fill="#294a57" d="M0 190L50 152 84 176 140 128 196 172 252 142 306 180 368 134 428 176 490 132 560 172 640 136V240H0Z"/>
+  <path fill="#1d3944" d="M0 206L80 172 150 200 232 166 320 204 410 178 500 204 590 176 640 196V240H0Z"/>
+  <path fill="#12262e" d="M0 216Q180 204 340 212T640 208V232H0Z"/><path fill="#1c3b46" d="M0 226H640V330H0Z"/>
+  <circle cx="352" cy="192" r="34" fill="url(#ferryLamp)"/><path fill="#ffd68e" stroke="#0e1b20" stroke-width="1.6" d="M352 213V197M346 181H358V197H346Z"/>
+  <g fill="none" stroke-linecap="round" stroke-width="2.6"><path stroke="#f4e7c6" opacity=".5" d="M376 240h34M368 252h48M382 264h26M364 278h54M380 292h30"/>
+  <path stroke="#f3ae5c" opacity=".8" d="M344 238h18M340 249h26M346 260h14M338 272h30"/><path stroke="#6d98a0" opacity=".4" d="M40 246h60M150 262h70M250 250h50M70 288h80M210 296h60M440 254h30"/></g>
+  <path fill="#0d1a1f" d="M0 318Q140 300 320 310T640 292V360H0Z"/>
+  <g fill="none" stroke="#0a1317" stroke-linecap="round"><path stroke-width="12" d="M472 322V92M618 322V92"/><path stroke-width="7" d="M462 126H628"/></g>
+  <path fill="#0a1317" d="M448 92Q545 70 642 92L639 104Q545 84 451 104Z"/>
+  <path fill="none" stroke="#6b6b46" stroke-width="4.5" d="M545 126V142M537 146Q535 134 545 132T553 146"/>
+  <path fill="url(#ferryBell)" d="M499 280Q509 262 510 213Q511 147 545 144Q579 147 580 213Q581 262 591 280Q545 290 499 280Z"/>
+  <g fill="none" stroke="#c3a75f"><path stroke-width="1.8" opacity=".8" d="M510 213Q545 221 580 213M508 242Q545 251 582 242M501 274Q545 284 589 274M514 180Q545 187 576 180"/>
+  <path stroke="#d2b66b" stroke-width="5" stroke-linecap="round" d="M522 192h.1M532 194h.1M522 203h.1M532 205h.1M558 194h.1M568 192h.1M558 205h.1M568 203h.1"/><circle cx="545" cy="258" r="6.5" stroke="#e2c67b" stroke-width="2"/></g>
+</svg>`
+const ferryCard = () => `<div class="ferryCard">${ferryArt}<h3>渡川・前傳</h3>
+  <p>鐘聲尚在的年代。化身渡口的鐘，聽三代人的心願，六次抉擇改寫兩岸風景。獨立雙卷存檔。</p>
+  ${classic ? `<a href="${classic}" class="asbtn primary">進入《渡川》</a>` : '<small>單檔版僅收錄《照夜行》。完整專案保留《渡川》入口。</small>'}
+  ${btn('river', '尋找三代人的手札', 'line')}</div>`
 function school() {
   show(
     'school',
     '冒險篇章',
     `${!play?btn('sideShelf','山河別卷　·　選擇封面　›','line wide'):''}${btn('scrollGallery','十卷山河　·　看全景地圖　›','line wide')}${orbitLink()}${harvestLink()}${flightLink()}<div class="chapter">${avatar(4)}<h3>照夜行・卷一</h3><p>與白狐同行，習得坎、離、震三道卦術。</p>${btn('start', s.started ? '繼續旅途' : '啟程入谷', 'primary')}</div>
+  ${ferryCard()}
   <div class="chapter isleChapter">${avatar(8)}<h3>卷二・潮音洲</h3><p>循信渡海，為潮龍解開五行鎖。通關卷一後從村東南搭船。</p>
     ${s.ending ? btn('guide','接續旅程','primary') : btn('preview','獨立試玩','primary')}</div>
   <div class="chapter skyChapter">${avatar(9)}<h3>卷三・星落關</h3><p>循羽入雪，連星辨北。卷二落幕後，前往歸潮盤。</p>
@@ -4439,10 +4465,7 @@ function school() {
     ${btn('frostGate','雪驛　·　白松驛尋人　›','frostLink wide')}
     ${btn('springGate','借春　·　桃溪埠　›','springLink wide')}
     ${btn('forgeGate','劍爐篇　·　寒鐵關　›','forgeLink wide')}
-    ${btn('lampGate','卷十後日談　·　歸燈夜　›','line wide')}
-  <p><b>渡川　·　前傳</b><br>鐘聲尚在的年代。化身渡口的鐘，聽三代人的心願，六次抉擇改寫兩岸風景。獨立雙卷存檔。</p>
-  ${btn('river', '尋找三代人的手札', 'line')}
-  ${classic ? `<a href="${classic}" class="line asbtn">進入《渡川》　↗</a>` : '<small>單檔版僅收錄《照夜行》。完整專案保留《渡川》入口。</small>'}`,
+    ${btn('lampGate','卷十後日談　·　歸燈夜　›','line wide')}`,
     '天機　／　冒險與傳承',
   )
 }
@@ -6941,7 +6964,7 @@ function command(cmd) {
         <h3>《天機》企劃與創作　Old Siao</h3>
         <p>Old Siao 構思了《天機》的世界與玩法方向，將東方玄學、靈獸養成與知識傳承融入單機冒險。</p>
         <h3>AI 輔助製作</h3>
-        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂和戰鬥音效由 Claude Code 協助製作，遊玩時以程式即時合成，未使用取樣。</p>
+        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺、月汐書樓與《渡川》的卡片以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂和戰鬥音效由 Claude Code 協助製作，遊玩時以程式即時合成，未使用取樣。</p>
         <h3 lang="en">Copyright © ${year} Old Siao. All rights reserved.</h3>
         <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
         <small>第三方套件依各自授權條款使用。現為公開試玩版。</small>

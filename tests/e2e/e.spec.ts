@@ -204,3 +204,71 @@ test('[E6] What never stops moving repaints at most eight times a second', async
     expect(moving.filter(({ beat }) => beat < 125), scene).toEqual([])
   }
 })
+
+test('[E7] A river nobody can see stands still', async ({ page }) => {
+  // Water that runs below the fold or behind a box is paid for by the battery and enjoyed by nobody
+  const running = () =>
+    page.evaluate(() => {
+      const loops = document.getAnimations().filter((one) => one.effect?.getComputedTiming().iterations === Infinity && one.playState === 'running')
+      const boxed = loops.filter((one) => (one.effect as KeyframeEffect).target?.closest('dialog')).length
+      return { page: loops.length - boxed, boxed }
+    })
+  const foot = () => page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  const top = () => page.evaluate(() => scrollTo(0, 0))
+  for (const [width, height] of [[390, 560], [1280, 560]] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    await expect.poll(async () => (await running()).page).toBeGreaterThan(0)
+    if (width === 390) {
+      await foot()
+      await expect.poll(running).toEqual({ page: 0, boxed: 0 })
+    }
+    await start(page, width === 390 ? '第一卷' : '第二卷')
+    await decide(page, 'AB')
+    await expect.poll(async () => (await running()).page).toBeGreaterThan(0)
+    // Reading on past the river, and coming back to it. A wide page is short: part of the river stays in view and runs
+    await foot()
+    if (width === 390) await expect.poll(running).toEqual({ page: 0, boxed: 0 })
+    else expect((await running()).page).toBeGreaterThan(0)
+    await top()
+    await expect.poll(async () => (await running()).page).toBeGreaterThan(0)
+    // Behind a box only the box moves, though the river would still be in view
+    await page.locator(width === 390 ? '.strip' : '.map.beside button.pin').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect.poll(async () => (await running()).page).toBe(0)
+    await expect(page.locator(width === 390 ? '.strip .river' : '.map.beside .river')).not.toHaveAttribute('data-resting')
+    if (width === 390) await expect.poll(async () => (await running()).boxed).toBeGreaterThan(0)
+    await page.keyboard.press('Escape')
+    await expect.poll(async () => (await running()).page).toBeGreaterThan(0)
+  }
+})
+
+test('[E8] The name board hangs clear of the warehouse', async ({ page }) => {
+  await start(page)
+  await decide(page, 'AAA')
+  const gap = await page.locator('.map.beside .river').evaluate((river) => {
+    const box = (part: string) => river.querySelector<SVGGraphicsElement>(part)?.getBBox()
+    const [board, store] = [box('[data-layer="echo-02A"]'), box('[data-part="store"]')]
+    if (!board || !store) return null
+    return Math.max(store.x - board.x - board.width, board.x - store.x - store.width, store.y - board.y - board.height, board.y - store.y - store.height)
+  })
+  expect(gap).toBeGreaterThan(3)
+})
+
+test('[E9] The first sheet and the last one lead back to the main game', async ({ page }) => {
+  const back = page.getByRole('link', { name: '回到《照夜行》' })
+  const parent = () => back.evaluate((link: HTMLAnchorElement) => link.href === new URL('..', location.href).href)
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 720 })
+    await page.goto('./')
+    await expect(back).toBeInViewport({ ratio: 1 })
+    expect((await back.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    expect(await parent()).toBe(true)
+  }
+  // Inside a chronicle the way up is the list of volumes, until the story is over
+  await start(page)
+  await expect(back).toHaveCount(0)
+  await decide(page, 'ABABAB')
+  await expect(back).toHaveCount(1)
+  expect(await parent()).toBe(true)
+})

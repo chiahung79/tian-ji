@@ -118,14 +118,12 @@ svg.ico {
     inset 0 0 0 3px #dfbe80,
     inset 0 0 0 4px #976c3e99;
 }
-.line,
-.asbtn {
+.line {
   color: #f4dbac;
   background: #91805512;
 }
 .primary:hover,
 .line:hover,
-.asbtn:hover,
 .spell:hover:not(:disabled) {
   filter: brightness(1.12);
   box-shadow: 0 0 14px #eab96e44;
@@ -982,6 +980,35 @@ li::marker {
 .chapter p {
   width: 68%;
   font-size: 14px;
+}
+/* 渡川 */
+.ferryCard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #c3a75f;
+}
+.ferryCard svg,
+.ferryCard:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.ferryCard:after {
+  content: '';
+  background: linear-gradient(90deg, #0b1822f0 30%, #0b1822a0 56%, transparent 76%);
+}
+.ferryCard p {
+  width: 60%;
+  font-size: 14px;
+}
+.ferryCard .asbtn {
+  width: fit-content;
+  margin-bottom: 10px;
 }
 /* Combat */
 #duel {

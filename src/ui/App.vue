@@ -10,6 +10,7 @@ import CasePanel from './CasePanel.vue'
 import CompareBox from './CompareBox.vue'
 import EndingPanel from './EndingPanel.vue'
 import FaultNotice from './FaultNotice.vue'
+import HomeLink from './HomeLink.vue'
 import InquiryPanel from './InquiryPanel.vue'
 import ModalBox from './ModalBox.vue'
 import NightArt from './NightArt.vue'
@@ -162,6 +163,7 @@ const suppose = (slot: Slot, theory: Theory) => session.setTheory(slot, theory)
         </svg>
       </button>
       <button v-if="held" type="button" class="link" :aria-disabled="state.busy" @click="leave">回到選卷</button>
+      <HomeLink v-else />
     </header>
 
     <main>

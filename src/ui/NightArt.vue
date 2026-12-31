@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import { vRest } from './rest.ts'
 
 /** The opening sheet: the bell itself, large, and the lamp it can see across the river. */
 defineProps<{ struck: number }>()
@@ -7,7 +8,7 @@ const [sky, glow, metal] = [useId(), useId(), useId()]
 </script>
 
 <template>
-  <svg class="night-art" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <svg v-rest class="night-art" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient :id="sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#0c1722" /><stop offset="0.5" stop-color="#17303e" /><stop offset="1" stop-color="#3b626b" />

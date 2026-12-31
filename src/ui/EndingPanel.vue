@@ -4,6 +4,7 @@ import { AXIS_NAMES, disclose, ENDINGS, QUESTIONS, RULE } from '../content/chapt
 import { epilogue } from '../content/epilogue.ts'
 import { reasonOf, votes, type Axis, type Ending, type Move, type View } from '../domain/chronicle.ts'
 import type { Loaded, Slot } from '../storage/store.ts'
+import HomeLink from './HomeLink.vue'
 import MapStrip from './MapStrip.vue'
 import { paint } from './picture.ts'
 import ScoreList from './ScoreList.vue'
@@ -98,6 +99,7 @@ onMounted(() => heading.value?.focus({ preventScroll: true }))
         <p class="hint">{{ SLOT_NAMES[other.slot] }}已有內容。重新開始會取代它，動手前會再問一次，也可以先備份。</p>
       </template>
       <p v-else>{{ SLOT_NAMES[other.slot] }}現在讀不到，不能在那裡重新開始。這一卷不受影響，請回到選卷處理。</p>
+      <HomeLink />
     </section>
 
     <section class="why" aria-labelledby="why-title">

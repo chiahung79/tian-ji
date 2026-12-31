@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import type { View } from '../domain/chronicle.ts'
+import { vRest } from './rest.ts'
 import { spotOf, type Look } from './river.ts'
 
 const props = withDefaults(
@@ -41,7 +42,7 @@ const HOUSES = [[598, 372, 1], [622, 366, 0.9], [404, 572, 1], [432, 580, 0.85]]
 </script>
 
 <template>
-  <svg class="river" :viewBox="look ? '0 0 400 300' : '0 0 640 600'" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <svg v-rest class="river" :viewBox="look ? '0 0 400 300' : '0 0 640 600'" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient :id="mist" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" class="near" /><stop offset="1" class="far" />
@@ -137,7 +138,9 @@ const HOUSES = [[598, 372, 1], [622, 366, 0.9], [404, 572, 1], [432, 580, 0.85]]
           <path d="M518 246H540M516.5 260H541.5M513 272H545" class="band" />
           <path d="M521 226Q520 246 516 268" class="shine" />
         </g>
-        <path d="M476 372V344H518V372Z" class="wall" /><path d="M466 347L480 328H514L528 347Z" class="roof" /><path d="M489 372V354H505V372Z" class="door" />
+        <g data-part="store">
+          <path d="M476 372V344H518V372Z" class="wall" /><path d="M466 347L480 328H514L528 347Z" class="roof" /><path d="M489 372V354H505V372Z" class="door" />
+        </g>
         <path d="M322 60V36H372V60Z" class="wall" /><path d="M312 39L330 20H364L382 39Z" class="roof" /><path d="M330 60V44H344V60ZM352 46H364V54H352Z" class="door" />
         <path d="M244 346Q238 316 254 311Q270 314 266 346Z" class="stone" /><path d="M248 326H262M247 334H263" class="band" />
         <path d="M150 346V306M144 319Q150 325 156 319M144 324Q150 330 156 324M156 324Q165 334 158 346" class="beam" />
@@ -240,7 +243,7 @@ const HOUSES = [[598, 372, 1], [622, 366, 0.9], [404, 572, 1], [432, 580, 0.85]]
           <path d="M204 118H252V127H204Z" class="paper" /><path d="M212 118v4M220 118v4M228 118v4M236 118v4M244 118v4" class="carved" />
         </g>
         <g v-if="heard('02A')" data-layer="echo-02A">
-          <path d="M508 300H552V330H508Z" class="paper" /><path d="M515 307V323M523 307V323M531 307V323M539 307V323M546 307V318" class="carved" />
+          <path d="M440 288H484V318H440Z" class="paper" /><path d="M447 295V311M455 295V311M463 295V311M471 295V311M478 295V306" class="carved" />
         </g>
         <g v-if="heard('02B')" data-layer="echo-02B">
           <use href="#fish" x="420" y="274" /><use href="#fish" x="392" y="288" /><use href="#fish" x="362" y="302" />

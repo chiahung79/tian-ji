@@ -189,16 +189,28 @@ try {
       assert.equal(await page.evaluate(() => localStorage.getItem('tianji.zhaoye.1')), before)
       await page.tap('dialog .close')
       await page.tap('#hud [data-do="home"]')
+      // The prequel is met near the top of the list, with its picture, and leads back here
+      await page.setViewportSize({ width: 390, height: 844 })
       await page.tap('nav [data-do="school"]')
+      assert.ok(await page.locator('.ferryCard h3').evaluate((title) => {
+        const { left, top, width, height } = title.getBoundingClientRect()
+        const card = title.parentElement
+        return title.contains(document.elementFromPoint(left + width / 2, top + height / 2)) &&
+          card.previousElementSibling.matches('.chapter') && !card.previousElementSibling.previousElementSibling.matches('.chapter') &&
+          card.querySelector('svg').getBoundingClientRect().width > 200
+      }))
       await page.tap('dialog a')
       await page.waitForSelector('#app button')
       assert.match(await page.title(), /渡川/)
+      await page.getByRole('link', { name: '回到《照夜行》' }).tap()
+      await page.waitForSelector('nav [data-do="school"]')
+      assert.match(await page.title(), /照夜行/)
       assert.deepEqual(errors, [])
       await ctx.close()
       console.log(
         'PASS | ' +
           (development ? 'Vite dev' : 'Vite preview') +
-          ' | profile, PNG card, isolated tide, snow, city, marsh, wind, sand and rain previews, academy, touch, phone portrait/landscape, failed write, classic link',
+          ' | profile, PNG card, isolated tide, snow, city, marsh, wind, sand and rain previews, academy, touch, phone portrait/landscape, failed write, prequel card and the way back',
       )
     } finally {
       await server.close()
