@@ -142,6 +142,8 @@ const play = async () => {
   await click('fight')
   for (const move of [2, 8, 1, 2]) await cast(move)
   await heading('殘音')
+  // The first real progress is worth a copy: said once, next to the story, and never in its way.
+  assert.match(await page.locator('dialog [data-do="travelDesk"]:visible').innerText(), /備份/)
   await click('return')
   console.log('PASS | mobile seals, retreat, defeat, retry, joint strike, victory')
   await click('profile')

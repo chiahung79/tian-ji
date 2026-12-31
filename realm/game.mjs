@@ -1852,13 +1852,26 @@ function travelDesk() {
   if(official)return
   const state=blocked || (raw?'已存到此瀏覽器　·　第 '+s.revision+' 次寫入':'還沒有本機存檔')
   show('travelDesk','存檔與換機',`<div class="slot"><div><h3>${places[s.map]} · ${quest(s)[1]}</h3><small role="status">${state}</small></div></div>
+    <h3>留一份備份</h3><p>旅程只存在這個瀏覽器，這些情況會不見。</p>
+    ${rules(['太久沒來','用 Safari 上網滿七天，期間都沒回來玩，進度可能被清掉。'],
+      ['主畫面','加到主畫面後從圖示打開，可能是另一份空白旅程。先在這裡匯出，再到那邊匯入。'],['清除紀錄','清除網站資料或關閉無痕視窗，進度會一起消失。'])}
+    ${actions(['exportAll','匯出完整備份'],['import','匯入備份'])}
+    <small id="kept" role="status">已請瀏覽器盡量保留進度，等它回覆。</small>
     <h3>想回到某個抉擇前</h3><p>三格存檔留在此瀏覽器，讀取前會先備份目前旅程。</p>
     ${btn('slots','管理存檔與還原　›','line wide')}
-    <h3>換手機或電腦</h3>${rules(['加密轉移','信匣的加密檔只帶走目前旅程與修習。請分開保存通行碼。'],['完整備份','連手記與三格存檔一起帶走。請妥善保管明文檔。'])}
-    ${actions(['vault','加密轉移'],['exportAll','匯出完整備份'])}
+    <h3>換手機或電腦</h3>${rules(['完整備份','連手記與三格存檔一起帶走。請妥善保管明文檔。'],['加密轉移','信匣的加密檔只帶走目前旅程與修習。請分開保存通行碼。'])}
+    ${btn('vault','加密轉移　›','line wide')}
     ${btn('checkBackup','檢查明文備份　·　只讀不匯入','line wide')}
     <small>本機信匣只供同一台電腦手動交換。沒有自動雲端同步。《渡川》需另行備份。</small>
     ${actions(['profile','回會員中心'],['close','收起'])}`,'本機會員　／　旅程管理')
+  void askToKeep()
+}
+// Some browsers put this question to the player, so it is asked only on the page that explains it.
+// It covers 渡川 as well, and Safari does not promise that it stops the seven-day rule: a copy stays the advice.
+async function askToKeep() {
+  let kept=false
+  try { kept=await navigator.storage.persist() } catch { /* an old browser, or a page opened from a file */ }
+  if($('#kept'))$('#kept').textContent=kept?'瀏覽器已答應盡量保留進度。備份仍是最穩妥的。':'瀏覽器沒有答應長期保留，請留一份備份。'
 }
 function bridgeGate() {
   const p=s.bridge
@@ -4226,6 +4239,7 @@ function cast(id) {
           ['return', '帶殘音回村'],
           ['close', '再留一會兒'],
         )
+      if (!again && !official) $('.sheet .choices').insertAdjacentHTML('afterend', btn('travelDesk','替這段旅程留一份備份　›','line wide'))
   }
   const finish=()=>{
     animating=false
@@ -7273,6 +7287,8 @@ if (location.hash==='#spar') sparring()
 if (location.hash==='#scroll') scrollGallery()
 if (location.hash==='#mobile')mobile()
 if (location.hash==='#pilot') trialIntro()
+// On an iPhone the icon on the home screen may keep a journey of its own, so an empty one is no reason for alarm.
+if (navigator.standalone && raw===null) toast('這裡還沒有旅程。在 Safari 玩過的話，先到那邊匯出備份，再從這裡的會員中心匯入。',12000)
 // The place where the journey goes on is fetched while a visitor reads the cover.
 if (!location.hash) addEventListener('load', () => fetchAhead('actor a0', 'actor a' + petId(), terrainsCSS[s.map]))
 requestAnimationFrame(tick)

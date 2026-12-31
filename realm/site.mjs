@@ -117,6 +117,52 @@ const run=async(base)=>{
     }
   } finally {await host.stop()}
 }
+// Safari drops what a site keeps after seven days of use without a visit, and an icon on the home screen starts an empty journey.
+// A player hears of both before anything is lost, and the browser is asked to keep the journey only where that is explained.
+const keeping=async()=>{
+  const host=await serve(web,{proper:true,realmPolicy})
+  const open=async({answer,icon=false,save})=>{
+    const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce'}), page=await context.newPage()
+    page.setDefaultTimeout(8000)
+    await page.addInitScript(({answer,icon,save,saveKey})=>{
+      window.asked=0
+      StorageManager.prototype.persist=()=>{window.asked++;return answer===null?Promise.reject(new TypeError('no')):Promise.resolve(answer)}
+      if(icon)Object.defineProperty(navigator,'standalone',{value:true})
+      if(save)localStorage.setItem(saveKey,save)
+    },{answer,icon,save,saveKey})
+    await page.goto(host.url)
+    return {page,notice:()=>page.locator('#notice.visible').count(),asked:()=>page.evaluate(()=>window.asked),close:()=>context.close()}
+  }
+  try {
+    for(const [answer,words] of [[true,/已答應/],[false,/沒有答應/],[null,/沒有答應/]]) {
+      const a=await open({answer})
+      await a.page.tap('[data-do="profile"]:visible')
+      assert.equal(await a.asked(),0,'the browser is asked out of the blue')
+      await a.page.tap('dialog [data-do="travelDesk"]')
+      await a.page.locator('#kept').filter({hasText:words}).waitFor()
+      assert.equal(await a.asked(),1)
+      const said=await a.page.innerText('dialog')
+      for(const danger of [/Safari[^。]*七天/,/主畫面[^。]*。[^。]*匯出[^。]*匯入/,/清除網站資料/])assert.match(said,danger)
+      assert.equal(await a.page.locator('dialog [data-do="exportAll"]').count(),1)
+      assert.equal(await a.notice(),0)
+      await a.close()
+    }
+    const lost=await open({answer:true,icon:true})
+    assert.match(await lost.page.locator('#notice.visible').innerText(),/Safari[^。]*匯出[^。]*匯入/,'an empty home screen journey looks like a lost one')
+    for(const [width,height] of [[320,568],[390,844],[844,390]]) {
+      await lost.page.setViewportSize({width,height})
+      assert.equal(await lost.page.evaluate(()=>{
+        const [a,b]=['#notice','#start'].map(q=>document.querySelector(q).getBoundingClientRect())
+        return a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top
+      }),false,'the advice hides the way in at '+width)
+    }
+    await lost.close()
+    const known=await open({answer:true,icon:true,save:JSON.stringify({...fresh(),started:true})})
+    assert.equal(await known.notice(),0,'a journey that is there needs no advice')
+    await known.close()
+    console.log('PASS | '+engine+' warnings before progress is lost, and the browser asked to keep it')
+  } finally {await host.stop()}
+}
 // A slow connection brings the pictures seconds after the page. Here every picture waits until the test lets it through.
 const arriving=async()=>{
   const host=await serve(web,{proper:true,realmPolicy})
@@ -218,6 +264,7 @@ const arriving=async()=>{
 }
 try {
   for (const base of ['/','/tianji/']) await run(base)
+  await keeping()
   await arriving()
 }
 finally {

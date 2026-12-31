@@ -588,6 +588,10 @@ kbd {
   z-index: 1999;
   transition: 0.2s;
 }
+/* On the cover the button that starts the journey stays in sight. */
+#home:not([hidden]) ~ #notice {
+  bottom: 12px;
+}
 #notice.visible {
   opacity: 1;
   transform: translate(-50%, 0);
