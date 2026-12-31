@@ -697,6 +697,62 @@ dd {
   font-size: 15px;
   margin-top: 4px;
 }
+/* A note keeps its distance from the buttons and headings around it */
+.sheet > small {
+  display: block;
+  margin-block: 12px;
+}
+/* Rules: the name on the left, what it does on the right */
+.rules {
+  margin: 14px 0 20px;
+  border-top: 1px solid #bf9e6240;
+}
+.rules div {
+  display: grid;
+  grid-template-columns: 4.3em 1fr;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #bf9e6240;
+}
+.rules dt,
+.rules dd {
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: 0.03em;
+  text-wrap: pretty;
+  margin: 0;
+}
+.tactic {
+  border: 1px solid #bf9e6266;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+.tactic summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 16px;
+  color: var(--cream);
+  font: 700 17px/1.4 var(--serif);
+  letter-spacing: 0.06em;
+  list-style: none;
+  cursor: pointer;
+}
+.tactic summary::-webkit-details-marker {
+  display: none;
+}
+.tactic summary:after {
+  content: '＋';
+  color: var(--gold);
+}
+.tactic[open] summary:after {
+  content: '－';
+}
+.tactic .rules {
+  margin: 0 16px;
+}
+.tactic .rules div:last-child {
+  border: 0;
+}
 .gridmenu,
 .catalog,
 .maplist {
@@ -2693,6 +2749,7 @@ label:has(#observation) {display:block;margin-top:12px}
 .battleRose b,.battleRose span {color:#ffdf97;background:#132343}
 .battleRose span {display:grid;place-items:center;border-radius:50%;background:#9e5028}
 .pairScene {display:flex;justify-content:center;gap:6%;padding:10px;height:144px;border-radius:6px}
+.pairScene+h3 {margin-top:14px}
 .pairScene .actor {width:40%;height:100%;filter:drop-shadow(0 0 9px #fff4ad88)}
 .pairScene .actor:first-child {scale:-1 1}
 .pairRows {display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:14px auto}

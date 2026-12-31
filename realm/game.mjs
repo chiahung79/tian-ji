@@ -57,8 +57,9 @@ const icon = (name) =>
   `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`
 for (const n of document.querySelectorAll('[data-icon]'))
   n.insertAdjacentHTML('afterbegin', icon(n.dataset.icon))
+// A count such as 0 / 3 stays on one line.
 const btn = (act, label, cls = '', attrs = '') =>
-  `<button data-do="${act}" class="${cls}" ${attrs}>${label}</button>`
+  `<button data-do="${act}" class="${cls}" ${attrs}>${String(label).replace(/(\d) \/ (?=\d)/g, '$1\u00a0/\u00a0')}</button>`
 const avatar = (n, cls = '') => `<i class="actor a${n} ${cls}" aria-hidden="true"></i>`
 const escapeText = (str) => str.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -368,6 +369,13 @@ const actions = (...options) =>
   '<div class="choices">' +
   options.map(([cmd, text], i) => btn(cmd, text, i === 0 ? 'primary' : 'line')).join('') +
   '</div>'
+// Rules get read in the middle of a game, so each has its own line with its name in front.
+const rules = (...rows) => '<dl class="rules">' + rows.filter(Boolean)
+  .map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join('') + '</dl>'
+const stats = (...rows) => '<div class="stats">' + rows.map(([name, value]) => `<div><b>${value}</b>${name}</div>`).join('') + '</div>'
+const gearRows = (cmd, rows, p) => rows.map(([name, effect, place], i) => btn(cmd+'.'+i,
+  '<span>'+name+'<small>'+effect+'</small></span><b>'+(!(p.found & (1<<i))?place:p.gear===i+1?'已帶':'選用')+'</b>',
+  'sourceRow wide','aria-pressed="'+(p.gear===i+1)+'"'+(p.found & (1<<i)?'':' disabled'))).join('')
 let newAwakening = ''
 function talk(who, title, body, ...options) {
   if (newAwakening) {
@@ -415,19 +423,47 @@ function menu() {
       .join('')}</div>`,
   )
 }
+// Maps, title and rules of every place whose fights follow a rule of their own.
+const tactics = [
+  [[0,1],'卷一・墨狼',[['破招','炎甲用水，霜甲用火，蓄勢用雷。']]],
+  [[2],'卷二・潮音洲',[['破招','用相剋的招式解開五行鎖。'],['相剋','木剋土，土剋水，水剋火，火剋金，金剋木。'],['練習','蓮池與金鈴亭也用到五行，可以先到書院練習。']]],
+  [[3,4],'卷三・星落關',[['破招','和卷一相同，看甲選水、火、雷。'],['破勢','從這一卷開始，破招兩次就會破勢。']]],
+  [[5,6],'卷四・百工城',[['破招','看架勢上的時刻，選出對應的時辰。'],['碎鐘','晷明每四回合一次，用合擊或契技攔下。']]],
+  [[7,8],'卷五・霧隱澤',[['破招','選出缺的數，讓一線相加得十五。'],['照鏡','隔著中心的兩數，相加得十。'],['吞月','照影每五回合一次，用合擊或契技攔下。']]],
+  [[9,10],'卷六・棲風谷',[['破招','看風向，讓招式的落點與當前來風相同。'],['借風','破勢時可選下一道風，多 30 傷害再翻倍。這一招不蓄靈力。'],['斷線','望舒每六回合一次，用合擊或契技攔下。']]],
+  [[11,12],'卷七・流沙驛',[['破招','依後天八卦辨認方位，選出對應的卦。'],['轉向','順轉沿順時針走兩格，對向走四格。'],['日蝕','星砂每五回合一次，用合擊或契技攔下。']]],
+  [[13,14],'卷八・聽雨坪',[['破招','沿木、火、土、金、水循環找落點。'],['走法','生走一格，剋走兩格。逆則倒推。'],['斷弦','弦歌每六回合一次，用合擊或契技攔下。']]],
+  [[15,16],'卷九・望潮港',[['破招','看月盤，順時針進，逆時針退。'],['潮力','滿三層時合擊，多 40 傷害，護盾至少 20。'],['黑潮','澗墨每五回合一次，用合擊或契技攔下。']]],
+  [[17,18],'卷十・丹楓里',[['破招','將所有金線翻轉，選出結果的卦。'],['織梭','集滿兩梭可以補衣，或讓合擊多 46 傷害。'],['斷錦','緋梭每五回合一次，用合擊或契技攔下。']]],
+  [[20,21],'劍爐篇',[['破招','沿木、火、土、金、水，從右往左逆推。'],['走法','生退一位，剋退兩位。'],['劍雨','每四回合一次，用合擊或契技擋下。'],['重來','撤離後可以重新挑戰。']]],
+  [[24,25],'雪驛',[['驛印','從阿苓手裡接過，才能上路。'],['破招','對望走六格，順四、逆四各走四格。'],['爐火','答對加一火。兩火以上合擊，會燃盡爐火。'],['暴雪','結算前先加火。風雪將至時可以先留火。'],['習藝','找阿苓替同行靈獸改派技藝。']]],
+  [[26,27],'聽瓷',[['拼瓷','找阿岫接泥板。點瓷片順轉，拼成金邊圓盤。'],['火候','文火三層甲。武火兩層，但會灼傷。'],['露胎','單招破甲後有兩回合，趁機合擊。']]],
+  [[],'風鳶峽',[['入峽','與小白同行後，從選單進入。'],['放鳶','點亮圈或按方向鍵移動，拾取金色地標的燕尾。'],['風勢','破招兩次後，合擊俯衝或收線換盾。']]],
+]
 function help() {
   show(
     'help',
     '怎麼玩',
-    `<dl><dt>探索</dt><dd>點地面行走，點人物或上方名牌會自動走近調查。金色菱形指向主線，點任務可直接帶路。</dd>
-  <dt>操作</dt><dd>方向鍵或 WASD 移動，E 或空白鍵互動。M 開地圖，Esc 開選單或關閉視窗。手機也能用左下搖桿。</dd>
-  <dt>破印</dt><dd>從下往上看三條爻。點一下，就能把實線與斷線互換。想先練習，可去觀命閣。</dd>
-  <dt>渡海</dt><dd>卷一敲鐘後，前往村東南搭船。卷二的蓮池與金鈴亭用到五行，書院可以先練習。</dd>
-  <dt>靈獸</dt><dd>從隊伍進入靈獸閣，用潮珠培育同行夥伴。每場戰鬥勝利可獲得一顆潮珠。</dd>
-  <dt>風鳶</dt><dd>與小白同行後從選單入峽。點亮圈或按方向鍵移動，拾取金色地標的燕尾。破招兩次，合擊俯衝或收線換盾。</dd>
-  <dt>聽瓷</dt><dd>找阿岫接泥板。點瓷片順轉，拼成金邊圓盤。單招破甲後兩回合露胎，趁機合擊。文火三層甲，武火兩層但會灼傷。</dd>
-  <dt>雪驛</dt><dd>從阿苓手裡接過驛印。對望六格，順四、逆四各走四格。答對加一火，暴雪結算前先加火。兩火以上合擊會燃盡爐火，風雪將至時可以先留火。找阿苓替同行靈獸改派技藝。</dd>
-  <dt>戰鬥</dt><dd>觀察墨狼的架勢，或用相剋招式擊破五行鎖。普攻與破招能積蓄靈力，滿兩格可合擊。按 1 至 6 出招，靈獸升至一階後可用 7 施展契技，通常需等三回合。雪山戰中破招兩次，下一回合免傷且傷害加倍。後援可用 8 切換，特定搭檔會發動專技。五行、時辰、八方與月相的失誤會收進錯題簿，可以在戰鬥中訂正。卷四對準時辰破招，每第四回合晷明會敲碎鐘，以合擊或契技攔下。卷五落子補足十五，照鏡補十，吞月用合擊或契技。卷六看風向，讓招式的落點與當前來風相同，每六回合望舒會斷線，留合擊或契技。破勢時可選下一道風，額外增傷 30 再翻倍，這一招不蓄靈力。卷七依後天八卦辨方位。順轉沿順時針轉兩格，對向轉四格。日蝕用合擊或契技。卷八沿木火土金水循環，生走一格、剋走兩格，逆則倒推。每六回合擋斷弦。卷九看月盤順進逆退，三層潮力時合擊會強化，每五回合擋澗墨的黑潮。卷十將所有金線翻轉，選出結果卦。兩梭可補衣或合擊增傷。劍爐篇沿木火土金水從右往左逆推，生退一位，剋退兩位。每四回合用合擊或契技擋劍雨。撤離後可以重新挑戰。</dd></dl>${actions([play ? 'close' : 'start', play ? '回到旅途' : '進入遊戲'])}`,
+    `<h3>探索</h3>${rules(
+      ['走動','點地面行走。手機也能用左下搖桿。'],
+      ['調查','點人物或上方名牌，會自動走近。'],
+      ['找路','金色菱形指向主線，點任務可直接帶路。'],
+      ['破印','從下往上看三條爻，點一下就能互換實線與斷線。想先練習，可去觀命閣。'],
+      ['渡海','卷一敲鐘後，前往村東南搭船。'],
+      ['靈獸','從隊伍進入靈獸閣，用潮珠培育同行夥伴。每勝一場得一顆潮珠。'],
+      ['鍵盤','方向鍵或 WASD 移動，E 或空白鍵互動。M 開地圖，Esc 開選單或關閉視窗。'])}
+    <h3>戰鬥</h3>${rules(
+      ['破招','招式上方寫著對手的架勢。選能剋它的招式，這回合就不會受傷。'],
+      ['靈力','普攻和破招各積一格，最多兩格。'],
+      ['合擊','靈力滿兩格時，與靈獸一起出手。'],
+      ['契技','靈獸升至一階後可用。用過通常需等三回合。'],
+      ['破勢','卷三起，破招兩次後的下一回合免傷，傷害加倍。'],
+      ['換獸','後援每場可換上一次。特定搭檔會發動專技。'],
+      ['訂正','五行、時辰、八方與月相的失誤會收進錯題簿，戰鬥中就能訂正。'],
+      ['鍵盤','1 至 6 出招，7 契技，8 換獸。'])}
+    <h3>各卷戰法</h3><small>點開看那一卷怎麼破招。其他支線開戰前會說明。</small>
+    ${tactics.map(([maps,title,rows],i)=>`<details class="tactic"${(play?maps.includes(s.map):!i)?' open':''}><summary>${title}</summary>${rules(...rows)}</details>`).join('')}
+    ${actions([play ? 'close' : 'start', play ? '回到旅途' : '進入遊戲'])}`,
   )
 }
 const covers = ['#village','#tide','#stars','#clock','#mist','#wind','#sand','#rain','#moon','#silk']
@@ -1683,16 +1719,17 @@ function flyStep(to) {
 }
 function flightGear() {
   const p=s.flight
-  show('flightGear','繫上燕尾','<p>峽中一次繫一件。勝利時場上的夥伴馭風升一級，每級破招與合擊 ＋5，上限三級。</p>'+
-    tails.map(([,place,name,effect],i)=>btn('kiteWear.'+i,name+'　·　'+effect+'　'+(p.gear===i+1?'✓':p.found & (1<<i)?'繫上':place),p.gear===i+1?'primary wide':'line wide',p.found & (1<<i)?'':'disabled')).join('')+
+  show('flightGear','繫上燕尾',rules(['燕尾','峽中一次繫一件。'],['馭風','勝利時場上的夥伴升一級，上限三級。每級破招與合擊 ＋5。'])+
+    gearRows('kiteWear',tails.map(([,place,name,effect])=>[name,effect,place]),p)+
     actions(['flightMap','回峽谷'],['spirits','換夥伴'],['party','選結繩']),'放鳶記　／　'+allyName()+' 馭風 '+p.levels[pets.indexOf(s.companion)]+'/3')
 }
 function flightReady(hard) {
   const b=flightDuel(s,hard)
   if(!b)return flightMap()
   show('flightReady',b.enemyName,galeView+
-    '<p>風翎的爪子纏滿紅線。看亮起的來風，照指示選落點的卦。順轉九十度走兩格，對向走四格。半血後留心對向。</p>'+
-    '<p>破招兩次蓄滿風勢。選「收線」換 35 盾，或合擊俯衝多打 54 點。</p><small>'+tails[b.kite-1][2]+'　·　盾 '+b.shield+'　·　敵方氣血 '+b.total+(hard?'　·　限十回合':'')+'</small>'+
+    '<p>風翎的爪子纏滿紅線。</p>'+stats(['敵方氣血',b.total],['開場盾',b.shield],['器物',tails[b.kite-1][2]])+
+    rules(['破招','看亮起的來風，選落點的卦。順轉九十度走兩格，對向走四格。'],['半血後','留心對向。'],
+      ['風勢','破招兩次蓄滿。選「收線」換 35 盾，或合擊俯衝多打 54 點。'],hard && ['限時','十回合內擊敗。'])+
     actions(['flightFight.'+Number(hard),'解開紅線'],['flightGear','換裝'],['windStudy','練轉向'],['flightMap','回峽谷']),'風鳶峽　／　'+(hard?'逆風試煉':'雲端決鬥'))
 }
 function flightBook() {
@@ -1726,7 +1763,7 @@ function sourceList(filter='all') {
     if(filter==='pins' && !(p.pins & bit) || filter==='review' && !(p.review & bit))return ''
     return btn('sourceCard.'+i,'<span>'+(p.pins & bit?'★ ':'')+title+'<small>'+cite+'</small></span><b>'+(p.review & bit?'待訂正':p.study & bit?'✓':'試讀')+'</b>','sourceRow wide')
   }).join('')
-  show('sourceList','出處手札',`<p>校對八條記載，書樓開戰護盾 ＋20。已答對 ${countBits(p.study)} / 8</p>
+  show('sourceList','出處手札',`<p>校對八條記載，書樓開戰護盾 ＋20。已答對 ${countBits(p.study)}&nbsp;/&nbsp;8</p>
     <div class="choices">${[['all','全覽'],['pins','收藏 '+countBits(p.pins)],['review','待訂正 '+countBits(p.review)]].map(([id,label])=>btn('sourceList.'+id,label,id===filter?'primary':'line')).join('')}</div>
     ${list || '<p>'+(filter==='pins'?'翻開條目，點「收藏出處」便能留在這裡。':'目前沒有待訂正的題目。')+'</p>'}
     ${actions(['academy','傳承書院'],['towerGate','月汐書樓'],['towerBook','我的手札'])}`,'藏經閣　／　典籍與實證')
@@ -1775,7 +1812,7 @@ function pageSite(i,n=0,wrong=false) {
 }
 function towerGear() {
   const p=s.tower
-  show('towerGear','書樓三器',`<p>書樓內一次帶一件。取勝時，最後在場的靈獸習潮升一級。每級單招破招與合擊各加 4，最多三級。</p>
+  show('towerGear','書樓三器',`${rules(['器物','書樓內一次帶一件。'],['習潮','取勝時，最後在場的靈獸升一級，最多三級。每級單招破招與合擊各加 4。'])}
     ${towerSites.map(([place,,n,name,effect],i)=>btn('towerWear.'+i,moonDisc(n)+'<span>'+name+'<small>'+effect+'</small></span><b>'+(!(p.found & (1<<i))?place:p.gear===i+1?'已帶':'選用')+'</b>','sourceRow wide','aria-pressed="'+(p.gear===i+1)+'"'+(p.found & (1<<i)?'':' disabled'))).join('')}
     ${actions(['towerMap','回書樓'],['party','選結繩'],['spirits','選夥伴'])}`,'習潮　／　'+allyName()+' '+p.levels[pets.indexOf(s.companion)]+'/3')
 }
@@ -1783,14 +1820,15 @@ function towerReady(hard) {
   const b=towerDuel(s,hard)
   if(!b)return towerMap()
   show('towerReady',b.enemyName,`<div class="towerView">${avatar(20)}</div>
-    <p>從發亮的月相出發，依提示進退一至三格。半血後逆行。破勢時用合擊，三層潮力另加 40 傷害。也可花兩層護卷，補盾 32 並擋下本回合潮擊。</p>
-    <small>${hard?'限十回合，可先提升習潮等級，帶上潮聲硯。':'可隨時撤離。'}氣血 ${b.total}　／　開場盾 ${b.shield}　／　${towerSites[b.ink-1][3]}</small>
+    ${stats(['敵方氣血',b.total],['開場盾',b.shield],['器物',towerSites[b.ink-1][3]])}
+    ${rules(['破招','從發亮的月相出發，依提示進退一至三格。半血後逆行。'],['合擊','破勢時出手。三層潮力另加 40 傷害。'],
+      ['護卷','花兩層潮力，補盾 32 並擋下本回合潮擊。'],hard?['限時','十回合。可先提升習潮等級，帶上潮聲硯。']:['撤離','可隨時撤離。'])}
     ${actions(['towerFight.'+Number(hard),'翻開封頁'],['towerGear','更換器物'],['towerMap','回書樓'])}`,'書樓　／　'+(hard?'蝕月試煉':'守卷戰'))
 }
 function towerBook() {
   const p=s.tower
   show('towerBook','書樓紀行',`<div class="towerView">${avatar(20)}</div>
-    <h3>本輪勝場 ${p.wins}　·　殘頁 ${countBits(p.found)} / 3</h3>
+    <h3>本輪勝場 ${p.wins}　·　殘頁 ${countBits(p.found)}&nbsp;/&nbsp;3</h3>
     <small>最佳回合　守卷 ${p.best[0]||'—'}　／　蝕月 ${p.best[1]||'—'}</small>
     <p>習潮　${p.levels.map((n,i)=>n?petNames[i]+' '+n+'/3':'').filter(Boolean).join('　') || '與夥伴帶著器物贏得守卷戰。'}</p>
     ${Object.entries(towerEnds).map(([k,[title]])=>btn('towerRead.'+k,p.book.includes(k)?title+'　›':k==='名'?'尋齊三頁':'尚未收錄','line wide',p.book.includes(k)?'':'disabled')).join('')}
@@ -1813,7 +1851,7 @@ function travelDesk() {
   show('travelDesk','存檔與換機',`<div class="slot"><div><h3>${places[s.map]} · ${quest(s)[1]}</h3><small role="status">${state}</small></div></div>
     <h3>想回到某個抉擇前</h3><p>三格存檔留在此瀏覽器，讀取前會先備份目前旅程。</p>
     ${btn('slots','管理存檔與還原　›','line wide')}
-    <h3>換手機或電腦</h3><p>信匣的加密檔只帶走目前旅程與修習，請分開保存通行碼。若要連手記與三格存檔一起帶走，請匯出完整備份，妥善保管明文檔。</p>
+    <h3>換手機或電腦</h3>${rules(['加密轉移','信匣的加密檔只帶走目前旅程與修習。請分開保存通行碼。'],['完整備份','連手記與三格存檔一起帶走。請妥善保管明文檔。'])}
     ${actions(['vault','加密轉移'],['exportAll','匯出完整備份'])}
     ${btn('checkBackup','檢查明文備份　·　只讀不匯入','line wide')}
     <small>本機信匣只供同一台電腦手動交換。沒有自動雲端同步。《渡川》需另行備份。</small>
@@ -1859,8 +1897,8 @@ function bellGear() {
   const p=s.bridge,i=pets.indexOf(s.companion)
   const storm=!!p.end && p.found===7
   show('bellGear','三鈴擇一',`<div class="party">${avatar(petId())}<div><h3>${allyName()}　·　${bellTitle()}</h3><small>共鳴 ${countBits(p.marks[i])} / 3</small></div></div>
-    <p>鈴飾獨立於行裝，在墨狼戰與螢橋溪生效。佩鈴擊敗照溪，最後上場的夥伴學會該鈴音。再佩同鈴時，破招與合擊額外增傷 8。</p>
-    <small>${storm?'驟雨':'守橋'}試算　使用目前隊伍，單招都答對，破勢且靈力滿時合擊。可先選結繩或換夥伴再比較。</small>
+    ${rules(['生效','墨狼戰與螢橋溪。獨立於行裝。'],['共鳴','佩鈴擊敗照溪，最後上場的夥伴學會該鈴音。再佩同鈴時，破招與合擊額外增傷 8。'],
+      ['試算',`${storm?'驟雨':'守橋'}戰，使用目前隊伍，單招都答對，破勢且靈力滿時合擊。可先選結繩或換夥伴再比較。`])}
     <div class="bellOptions">${bells.map(([place,name,effect],n)=>btn('wearBell.'+n,bars(foe[n][2])+'<span>'+name+'<small>'+effect+'</small><small>'+bellEstimate(n+1,storm)+'</small></span><b>'+(!(p.found & (1<<n))?'到'+place:p.marks[i] & (1<<n)?'已共鳴':'待修習')+'</b>','','aria-pressed="'+(p.gear===n+1)+'"'+(p.found & (1<<n)?'':' disabled'))).join('')}</div>
     ${actions(['bridgeMap','回螢橋'],['party','選結繩'],['spirits','選擇夥伴'],['close','完成'])}`,'靈獸閣　／　點選即佩戴')
 }
@@ -1868,9 +1906,10 @@ function bridgeReady(storm) {
   const b=bridgeDuel(s,storm)
   if(!b)return bridgeMap()
   show('bridgeReady',b.enemyName,`<div class="bridgeVista">${avatar(25)}</div>
-    <p>${storm?'十回合內擊敗照溪。破招兩次後，用合擊趁破勢加倍。':'照溪張開翅膀。水裡的倒影卻還收著翅膀，像在護著什麼。半血之後，招式會倒著走。'}</p>
-    <small>氣血 ${b.total}　·　${allyName()}　·　${bellTitle()}　·　起手 ${stance(b)[0]}</small>
-    <small>破招後趁破勢合擊，預計${bellEstimate(s.bridge.gear,storm)}。${storm?'想搶快可佩驚雷鈴、繫金桂結。':''}</small>
+    ${storm?'':'<p>照溪張開翅膀。水裡的倒影卻還收著翅膀，像在護著什麼。</p>'}
+    ${stats(['敵方氣血',b.total],['對手起手',stance(b)[0]],['鈴飾',bellTitle()])}
+    ${rules(storm?['限時','十回合內擊敗照溪。']:['半血後','招式會倒著走。'],['破勢','破招兩次後，趁破勢用合擊加倍。'],
+      ['試算',`${allyName()}同行，預計 ${bellEstimate(s.bridge.gear,storm)}。`],storm && ['搶快','可佩驚雷鈴、繫金桂結。'])}
     ${actions(['bridgeFight.'+Number(storm),'踏上紅橋'],['bellGear','換鈴'],['bellLesson','學破招'],['bridgeMap','回螢橋'])}`,'螢橋溪　／　'+(storm?'驟雨試煉':'守橋戰'))
 }
 function bridgeChoice() {
@@ -1891,7 +1930,7 @@ function bellLesson(i=0) {
   const code=foe[i][2]
   show('bellLesson','水火雷・破招入門',`<div class="bellOptions">${foe.map(([armor,,n],j)=>btn('bellLesson.'+j,bars(n)+'<span>'+bellName(j)+'<small>破'+armor+'</small></span><b>'+(s.bellStudy & (1<<j)?'✓ 已修':'看卦')+'</b>','','aria-pressed="'+(i===j)+'"')).join('')}</div>
     <p>《周易・說卦》取象　${gua[code][0]}為${gua[code][1]}。${gua[code][2]}</p>
-    <small>遊戲用法　見${foe[i][0]}選「${bellName(i)}」。破招免受這次攻擊，靈力滿兩格後可合擊。答錯可在戰中訂正，不耗回合。</small>
+    ${rules(['破招',`見${foe[i][0]}選「${bellName(i)}」，免受這次攻擊。`],['合擊','靈力滿兩格後可用。'],['訂正','答錯可在戰中訂正，不耗回合。'])}
     ${actions(['bellQuiz.'+i,'試答一題'],['bridgeGate','到螢橋溪'],['studyPlan','修習清單'],['close','收起'])}`,'傳承書院　／　已修 '+countBits(s.bellStudy)+' / 3')
 }
 
@@ -1952,16 +1991,17 @@ function plotStars(i,tip='') {
 function orbitGear() {
   const p=s.orbit,j=pets.indexOf(s.companion),lv=p.levels[j],art=p.arts[j]
   show('orbitGear','星器與靈修',`<small>選一件星器，與行裝同用。</small>
-    ${constellations.map((c,i)=>btn('lens.'+i,c.gear+'　'+c.effect+'　'+(p.gear===i+1?'✓':p.found & (1<<i)?'裝備':c.name),p.gear===i+1?'primary wide':'line wide',p.found & (1<<i)?'':'disabled')).join('')}
-    <h3>${allyName()}　觀星 ${lv} / 3</h3><p>獲勝時在場的靈獸升一級，每級破招和合擊加 6。二級起可隨時改選一項專長，只在天衡臺生效。</p>
+    ${gearRows('lens',constellations.map(c=>[c.gear,c.effect,c.name]),p)}
+    <h3>${allyName()}　觀星 ${lv} / 3</h3>${rules(['觀星','獲勝時在場的靈獸升一級。每級破招和合擊加 6。'],['專長','二級起可隨時改選一項，只在天衡臺生效。'])}
     ${['攬月　截星反擊 ＋48','逐日　追星 ＋42 並留一星'].map((name,i)=>btn('orbitArt.'+(i+1),name+(art===i+1?'　✓':''),art===i+1?'primary wide':'line wide',lv<2?'disabled':'')).join('')}
     ${actions(['spirits','換夥伴'],['armory','行裝'],['track','追蹤任務'],['close','收起'])}`,'天衡臺　／　'+(art?art===1?'攬月':'逐日':'未選專長'))
 }
 function orbitReady(hard) {
   const b=starDuel(s,hard)
   if(!b)return
-  show('orbitReady',b.enemyName,skyView+'<p>看方位順時針數格，一格 45°。單招破招得一星。每三回合落星雨，消耗兩星「截星」可擋下並反擊 68。也可留滿三星，合擊時「追星」加 106。</p>'+
-    '<small>'+constellations[b.lens-1].gear+'　·　敵方氣血 '+b.total+'　·　星雨 '+(hard?'68　·　限十回合':'42')+'</small>'+
+  show('orbitReady',b.enemyName,skyView+stats(['敵方氣血',b.total],['星雨傷害',hard?68:42],['星器',constellations[b.lens-1].gear])+
+    rules(['破招','看方位順時針數格，一格 45°。單招破招得一星。'],['截星','每三回合落星雨。消耗兩星可擋下，並反擊 68。'],
+      ['追星','留滿三星再合擊，多 106 傷害。'],hard && ['限時','十回合內擊敗。'])+
     actions(['orbitFight.'+Number(hard),'迎戰吞辰'],...(hard?[['orbitReady.0','普通練習']]:[]),['orbitGear','星器與靈修'],['starStudy','星舟定向']),'星渡　／　'+(hard?'長夜試煉':'巡天戰'))
 }
 function orbitChoice() {
@@ -2045,16 +2085,17 @@ function canal(i,hint=false) {
 }
 function harvestGear() {
   const p=s.harvest
-  show('harvestGear','水車工坊',`<p>帶一件水利器物，能與行裝同用。勝利時場上的夥伴學會馭水，每級破招與合擊 ＋6，最高三級。</p>
-    ${canals.map((c,i)=>btn('grainWear.'+i,c.gear+'　'+c.effect+'　'+(p.gear===i+1?'✓':p.found & (1<<i)?'裝備':c.name),p.gear===i+1?'primary wide':'line wide',p.found & (1<<i)?'':'disabled')).join('')}
+  show('harvestGear','水車工坊',`${rules(['器物','帶一件水利器物，能與行裝同用。'],['馭水','勝利時場上的夥伴升一級，最高三級。每級破招與合擊 ＋6。'])}
+    ${gearRows('grainWear',canals.map(c=>[c.gear,c.effect,c.name]),p)}
     ${actions(...(s.map===28?[['track','前往任務']]:[]),['spirits','選夥伴'],...(s.forge.met?[['armory','行裝']]:[]),['close','收起'])}`,'千穗原　／　'+allyName()+' 馭水 '+p.levels[pets.indexOf(s.companion)]+'/3')
 }
 function harvestReady(hard) {
   const b=harvestDuel(s,hard)
   if(!b)return
-  show('harvestReady',b.enemyName,harvestView+'<p>沿木、火、土、金、水循環，生進一格、剋進兩格。'+(hard?'每招走兩步。':'半血後要連推兩步。')+'</p>'+
-    '<p>每回合水位升一格。兩格起可合擊放流多打 66，或分洪換 52 盾。滿三格仍不洩水，回合末溢堤受傷 '+(hard?72:40)+'。</p>'+
-    '<small>'+canals[b.tool-1].gear+'　·　開場盾 '+b.shield+'　·　敵方氣血 '+b.total+(hard?'　·　限十回合':'')+'</small>'+
+  show('harvestReady',b.enemyName,harvestView+stats(['敵方氣血',b.total],['開場盾',b.shield],['器物',canals[b.tool-1].gear])+
+    rules(['破招','沿木、火、土、金、水循環，生進一格、剋進兩格。'+(hard?'每招走兩步。':'半血後要連推兩步。')],
+      ['水位','每回合升一格。滿三格仍不洩水，回合末溢堤受傷 '+(hard?72:40)+'。'],['洩水','兩格起可合擊放流多打 66，或分洪換 52 盾。'],
+      hard && ['限時','十回合內擊敗。'])+
     actions(['grainFight.'+Number(hard),'迎戰禾伯'],...(hard?[['harvestReady','普通練習']]:[]),['harvestGear','換裝'],['grainStudy','五行推演']),'千穗原　／　'+(hard?'決堤試煉':'守倉戰'))
 }
 function grainChoice() {
@@ -2130,8 +2171,10 @@ function glazeInteraction(id) {
   const b=duel(s)
   show('glazeFight',b.enemyName,`<div class="pairScene ${b.palace?'palace':'pottery'}">${avatar(petId(),'form'+b.form)}${avatar(b.palace?24:10)}</div>
     <p>${b.refire?'窯口的灰裡，兩叢火各自亮起。挑一種火候，再聽一次瓷龍的回聲。':b.palace?'「我在等最後一個聲音。」龍攤開爪子。那是一片燒硬的泥，上面歪歪斜斜寫著「師父」。':'窯裡的火捲成一頭麒麟。牠低頭以角撥灰，露出三道忽明忽暗的爻紋。'}</p>
-    <small>氣血 ${b.total}　·　${b.refire?'復燒限 18 回合，每回合額外灼傷 3。':''}文火三層甲，武火兩層甲但每回合灼傷 9。有甲減傷兩成。單招答對去一層，破甲這一擊不減傷，接著兩回合露胎，傷害 ×1.75。陰陽互換改每一爻，上下倒讀只換首尾。</small>
-    <div class="kilnInfo"><b>${dyes[b.dye][0]}${b.dye && (b.mastery & (1<<(b.dye-1)))?'・精通':''}</b>　${b.layers} 層甲　·　每回灼傷 ${kilnBurn(b)}</div>
+    ${stats(['敵方氣血',b.total],['層甲',b.layers],['每回灼傷',kilnBurn(b)])}
+    ${rules(['火候','文火三層甲。武火兩層甲，但每回合灼傷 9。'],['破甲','單招答對去一層。有甲減傷兩成，破甲這一擊不減傷。'],
+      ['露胎','破甲後兩回合，傷害 ×1.75。'],['卦影','陰陽互換改每一爻，上下倒讀只換首尾。'],b.refire && ['復燒','限 18 回合，每回合額外灼傷 3。'])}
+    <div class="kilnInfo">釉色　<b>${dyes[b.dye][0]}${b.dye && (b.mastery & (1<<(b.dye-1)))?'・精通':''}</b></div>
     ${actions(['fight',fireName(p.hot)+'應戰'],['fireMode.'+Number(!p.hot),'換成'+fireName(!p.hot)],['glazeStudio','描釉'],['armory','行裝'],['reflectionLesson','卦影'])}`,'聽瓷　／　'+places[s.map])
 }
 // Each button shows one quadrant of the same porcelain design.
@@ -2217,7 +2260,7 @@ function reflectionLesson(i=0) {
   const {source,answer,label}=reflection(i)
   const next=Array.from({length:16},(_,j)=>j).find(j=>!(s.reflectionStudy & (1<<j)))
   show('reflectionLesson','雙面卦影',`<div class="mirrorLesson palace"><div>${bars(source)}${gua[source][0]+gua[source][1]}</div><b>${label} →</b><div>${bars(answer)}${gua[answer][0]}${gua[answer][1]}</div></div>
-    <p>陰陽互換，把每道實線改為斷線，斷線改為實線。上下倒讀，只交換最上和最下兩道。${source===answer?'這一卦上下對稱，倒讀仍是原卦。':''}</p>
+    ${rules(['陰陽互換','把每道實線改為斷線，斷線改為實線。'],['上下倒讀','只交換最上和最下兩道。'+(source===answer?'這一卦上下對稱，倒讀仍是原卦。':'')])}
     <div class="mirrorGrid">${Array.from({length:16},(_,j)=>btn('reflectionLesson.'+j,gua[j%8][0]+(j<8?'・換':'・倒')+(s.reflectionStudy & (1<<j)?' ✓':''),'line','aria-pressed="'+(j===i)+'"')).join('')}</div>
     <small>修完十六題，潮珠 ＋1，聽瓷開場盾 ＋18。答錯可在錯題簿訂正。</small>
     ${actions(['reflectionQuiz.'+i,'試答此題'],...(next===undefined?[]:[['reflectionQuiz.'+next,'接續修習']]),['studyPlan','修習清單'],['close','收起'])}`,'傳承書院　／　'+countBits(s.reflectionStudy)+' / 16')
@@ -2285,7 +2328,9 @@ function frostInteraction(id) {
   const b=duel(s)
   show('frostFight',b.enemyName,`<div class="pairScene ${b.lake?'aurora':'post'}">${avatar(petId(),'form'+b.form)}${avatar(b.lake?23:7)}</div>
     <p>${b.whiteout?'白夜裡，試著跟上銜鈴的腳步。天亮前再走一次那條驛路。':b.lake?'雪豹寸步不讓。牠用爪子在冰上寫下一個歪斜的「苓」。驛印上還留著同樣的字。':'雪狼咬住了鐘繩。每次銅鐘一響，對岸就有一聲小鈴回應。'}</p>
-    <small>氣血 ${b.total}　·　${b.whiteout?'限 16 回合，每三':'每四'}回合暴雪扣兩火，不足受傷 45。單招答對加一火，上限三火。合擊有兩火就會用盡爐火增傷 ${b.charm===6?128:80}。對望走六格，順四、逆四各走四格。</small>
+    ${stats(['敵方氣血',b.total],['開場盾',b.shield],['回合上限',b.whiteout?16:'不限'])}
+    ${rules(['破招','對望走六格，順四、逆四各走四格。'],['爐火',`單招答對加一火，上限三火。合擊有兩火就會用盡，增傷 ${b.charm===6?128:80}。`],
+      ['暴雪',`每${b.whiteout?'三':'四'}回合扣兩火，不足受傷 45。`])}
     ${actions(['fight','踏雪應戰'],['snowCamp','靈獸習藝'],['armory','行裝'],['watchLesson','十二更籌'])}`,b.whiteout?'雪驛　／　白夜試煉':places[s.map])
 }
 function frostWon(b) {
@@ -2303,8 +2348,8 @@ function frostWon(b) {
 function snowCamp() {
   const p=s.forge.frost
   if(!p.origin) return frostGate()
-  show('snowCamp','雪地習藝',`<div class="steelHero">${avatar(petId())}<div><b>${allyName()}　·　足印 ${p.tracks[pets.indexOf(s.companion)]} / 3</b>
-    <small>雪驛每勝一戰，最後在場的夥伴留一道足印，每道出招 ＋4。旅人各教一獸，可改派，僅雪驛生效。</small></div></div>
+  show('snowCamp','雪地習藝',`<div class="steelHero">${avatar(petId())}<div><b>${allyName()}　·　足印 ${p.tracks[pets.indexOf(s.companion)]} / 3</b></div></div>
+    ${rules(['足印','雪驛每勝一戰，最後在場的夥伴留一道。每道出招 ＋4。'],['技藝','旅人各教一獸，可改派，僅雪驛生效。'])}
     <div class="steelItems">${snowSkills.map(([name,desc],i)=>btn('trainSnow.'+i,`<b>${name}　·　${petNames[p.mentors[i]] || (p.saved & (1<<i)?'交給'+allyName():'待救援')}</b><small>${rescueSites[i]}　／　${desc}</small>`,'steelItem',
       'aria-pressed="'+(pets[p.mentors[i]]===s.companion)+'"'+(p.saved & (1<<i)?'':' disabled'))).join('')}</div>
     ${actions(['spirits','改換同行'],['armory','行裝'],['frostBook','名冊'],['close','完成'])}`,'靈獸閣　／　點選技藝交給同行夥伴')
@@ -2327,7 +2372,8 @@ function watchLesson(i=0,site=-1) {
     ${hours.map((t,j)=>btn('watchLesson.'+j+suffix,t,(j===i?'origin':j===answer?'target':'')+(s.watchStudy & (1<<j)?' done':''),'style="--a:'+j*30+'deg"')).join('')}
     <b>${hours[i]}　${label}　${hours[answer]}</b></div>
     <p>${hours[i]}時 ${range(i)} 時　→　${hours[answer]}時 ${range(answer)} 時</p>
-    <small>一天十二時辰，每格兩小時。雪驛的暗號「對望」取正對面，順四、逆四依鐘面方向前進、倒退四格。修完得一潮珠，雪驛開場多一火。</small>
+    ${rules(['時辰','一天十二時辰，每格兩小時。'],['對望','雪驛的暗號，取正對面。'],['順四逆四','依鐘面方向前進、倒退四格。'],
+      ['獎勵','修完得一潮珠，雪驛開場多一火。'])}
     ${site>=0?actions(['resumeRescue.'+site,'回到'+rescueSites[site]+'求援'],['close','收起']):actions(['watchQuiz.'+i,'試答此題'],...(next<0?[]:[['watchQuiz.'+next,'接續修習']]),['studyPlan','修習清單'],['close','收起'])}`,'傳承書院　／　'+countBits(s.watchStudy)+' / 12')
 }
 let watchTask
@@ -2428,7 +2474,9 @@ function springInteraction(id) {
   const b=duel(s)
   show('springFight',b.enemyName,`<div class="pairScene ${b.lotus?'lotus':'brook'}">${avatar(petId(),'form'+b.form)}${avatar(b.lotus?22:18)}</div>
     <p>${b.drought?'桃樹落盡最後一片葉。沒有水的時候，魚又要往哪裡游？':b.lotus?'「我把孩子托付給你了。」大魚開口說。「我替她留住了那天，可她再也不能長大了。把三十年從我身上取回去吧。」':'橋上浮起一頭玄龜的倒影。「我是她等不到的冬天。答得出夏天後面是什麼，我就讓你過。」'}</p>
-    <small>氣血 ${b.total}　·　每季六個節氣，按提示選同一位置的節氣。${b.drought?'限 18 回合，每回合灼傷 6，每四回合吞歲。':b.lotus?'半血後每四回合吞歲。':''}${b.lotus?'合擊或契技可擋吞歲。':''}</small>
+    ${stats(['敵方氣血',b.total],['開場盾',b.shield],['回合上限',b.drought?18:'不限'])}
+    ${rules(['破招','每季六個節氣，按提示選同一位置的節氣。'],b.lotus && ['吞歲',(b.drought?'':'半血後')+'每四回合一次，用合擊或契技擋下。'],
+      b.drought && ['枯水','每回合灼傷 6。'])}
     ${actions(['fight','應戰'],['koiHouse','育鯉'],['armory','行裝'],['springStudy','四時輪'])}`,'借春　／　'+(b.drought?'枯水試煉':places[s.map]))
 }
 function springChoice() {
@@ -2456,8 +2504,9 @@ function koiHouse() {
   if(!p.origin) return springGate()
   const rank=koiRank(p)
   show('koiHouse','歲鯉・小滿月',`<div class="koiPool lotus rank${rank}">${avatar(22)}<b>${['初遇','一階','二階','三階'][rank]}</b></div>
-    <p>由同行的${allyName()}餵食，一季一次。每枚歲籽讓餵養者的單招破招永久增加 3 傷害，本輪不能改派。</p>
-    <small>歲鯉在劍爐與借春戰鬥中助陣。單招破招兩次，可選逐浪（下次出招 ＋${20+12*rank}）或潤澤（盾 ＋${10+7*rank}、回血 ${6*rank}）。${rank?'':'餵一次即可啟用。'}</small>
+    ${rules(['餵食',`由同行的${allyName()}餵，一季一次。每枚歲籽讓餵養者的單招破招永久增加 3 傷害，本輪不能改派。`],
+      ['助陣',`劍爐、借春、雪驛與聽瓷的戰鬥中，單招破招兩次可選逐浪或潤澤。${rank?'':'餵一次即可啟用。'}`],
+      ['逐浪',`下次出招 ＋${20+12*rank}。`],['潤澤',`盾 ＋${10+7*rank}，回血 ${6*rank}。`])}
     <div class="seedRow">${p.care.map((n,i)=>btn('feedKoi.'+i,'<b>'+springScales[i]+'</b><small>'+(n>=0?petNames[n]+' ✓':p.seeds & (1<<i)?'餵歲籽':seedNames[i])+'</small>','line',n>=0 || !(p.seeds & (1<<i))?'disabled':'')).join('')}</div>
     ${actions(['spirits','換夥伴'],['armory','春水套裝'],p.seeds!==7?['goBrook','回村尋籽']:['springBook','手卷'],['close','完成'])}`,'靈獸閣　／　共養')
 }
@@ -2466,7 +2515,7 @@ function springBook() {
   show('springBook','借春手卷',`<div class="vista lotus"></div>
     <div class="stats"><div><b>${koiRank(p)} / 3</b>養成</div><div><b>${p.best[0]||'—'}</b>歲鯉最佳</div><div><b>${p.best[1]||'—'}</b>枯水最佳</div></div>
     <p>${p.origin?'來路・'+forgeEnds[p.origin][0]+'　／　'+seedNames.map((name,i)=>name+(p.seeds & (1<<i)?' ✓':' ◇')).join('　'):'桃花初開，等你帶一把舊劍來。'}</p>
-    <small>戰績以回合數計。三階歲鯉可銜起月下殘箋。結局後到桃樹改選，或找流年再戰枯水。</small>
+    ${rules(['戰績','以回合數計。'],['殘箋','三階歲鯉可銜起月下殘箋。'],['結局後','到桃樹改選，或找流年再戰枯水。'])}
     <div class="clockBook">${Object.entries(springEnds).map(([key,[title]])=>btn('springRead.'+key,p.book.includes(key)?title:'未收錄','line',p.book.includes(key)?'':'disabled')).join('')}</div>
     ${p.end?btn('frostGate','雪驛　·　赴白松驛　›','frostLink wide'):''}
     ${actions(p.stage?['goLotus','前往沉月臺']:['springGate','桃溪埠'],...(p.origin?[['koiHouse','共養紀錄']]:[]),['springStudy','四時輪'],['close','收起'])}`,'會員中心　／　借春')
@@ -2476,8 +2525,8 @@ function springStudy(i=0) {
   const next=terms.findIndex((_,j)=>!(s.termStudy & (1<<j)))
   show('springStudy','四時輪',`<div class="yearDial">${terms.map((t,j)=>btn('springStudy.'+j,t,(j===i?'origin':j===answer?'target':'')+(s.termStudy & (1<<j)?' done':''),'style="--a:'+j*15+'deg"')).join('')}
     <div><b>${terms[i]}</b><small>${label}</small><b>${terms[answer]}</b></div></div>
-    <p>點輪上的節氣看推移。順時針走六格是下一季，逆走六格是上一季。隔兩季走十二格，正好在對面。</p>
-    <small>${terms[i]} ${longitude(i)}°　→　${terms[answer]} ${longitude(answer)}°。金點為已答對，全修完獲潮珠與借春開場靈力一格。</small>
+    <small>${terms[i]} ${longitude(i)}°　→　${terms[answer]} ${longitude(answer)}°。點輪上的節氣看推移，金點為已答對。</small>
+    ${rules(['下一季','順時針走六格。'],['上一季','逆走六格。'],['隔兩季','走十二格，正好在對面。'],['獎勵','全修完獲潮珠與借春開場靈力一格。'])}
     ${actions(['termPuzzle.'+i,'挑戰這一題'],...(next<0?[]:[['termPuzzle.'+next,'接續修習']]),['terms.'+i,'看節氣圖'],['studyPlan','修習清單'])}`,'傳承書院　／　'+countBits(s.termStudy)+' / 24')
 }
 let termTask
@@ -2561,14 +2610,16 @@ function forgeInteraction(id) {
     if(f.clues & (1<<i)) return talk(0,forgeClues[i],forgeMemory[i],['armory','查看裝備'],['close','收起'])
     return forgeTest([4,7,3][i],i)
   }
-  if(id==='kilnGate') return talk(5,'地火門・冰下有聲','「三層三問，爐火熄滅前得回答。先看終點，再把生剋順序倒著推回去。」尋回遺物 '+countBits(f.clues)+' / 3，隨時可回山門拾遺。',
+  if(id==='kilnGate') return talk(5,'地火門・冰下有聲','「三層三問，爐火熄滅前得回答。先看終點，再把生剋順序倒著推回去。」尋回遺物 '+countBits(f.clues)+'&nbsp;/&nbsp;3，隨時可回山門拾遺。',
     ['enterKiln','下到逆火劍爐'],['armory','配裝與進化'],['forgeStudy','五行逆推'],['close','再找找'])
   if(id==='monument') return forgeRecord()
   if(f.floor===3) return f.end?forgeRecord():forgeChoice()
   const b=duel(s)
   show('keeper',floorNames[f.floor],`<div class="pairScene kiln">${avatar(petId(),'form'+b.form)}${avatar(forgeActors[f.floor])}</div>
     <p>${['銅傀守著一船未鑄成的釘。「只有一味火，猜出起點。」','炎麟咬住半截鏈條。「橋斷在正中間。再加一道火，又該怎麼走？」','吞鋒伏在那把劍上。「他要你們把劍架在兩岸。你們卻拿它分了兩岸。」'][f.floor]}</p>
-    <small>${b.total} 氣血　／　${b.limit} 回合內擊敗　·　${b.hard?'逆火每回合灼傷 6，從第一層開始雙步逆推。':'第二層半血後、第三層全程雙步逆推。'}每四回合用合擊或契技擋劍雨。</small>
+    ${stats(['敵方氣血',b.total],['開場盾',b.shield],['回合上限',b.limit])}
+    ${rules(['破招',b.hard?'從第一層開始雙步逆推。':'第二層半血後、第三層全程雙步逆推。'],['劍雨','每四回合一次，用合擊或契技擋下。'],
+      b.hard && ['逆火','每回合灼傷 6。'])}
     ${actions(['fight','迎戰'],['armory','整備'],['forgeStudy','五行逆推'],['close','離開'])}`,(f.hard?'逆火':'試劍')+'　／　第 '+(f.floor+1)+' 層')
 }
 function forgeChoice() {
@@ -2596,7 +2647,7 @@ function forgeRecord() {
   const f=s.forge
   show('forgeRecord','劍爐戰錄',`<div class="vista kiln"></div>
     <div class="stats"><div><b>${f.floor} / 3</b>${f.hard?'逆火':'試劍'}・${f.turns} 回</div><div><b>${f.best[0]||'—'}</b>試劍最佳</div><div><b>${f.best[1]||'—'}</b>逆火最佳</div></div>
-    <p>每層獨立補滿，敗退保留已過層數。總回合越低越好。${f.master?'已取得逆火珠。':'完成試劍結局解鎖逆火，三層全勝可得逆火珠。'}</p>
+    ${rules(['每層','獨立補滿，敗退保留已過層數。'],['戰績','總回合越低越好。'],['逆火',f.master?'已取得逆火珠。':'完成試劍結局解鎖，三層全勝可得逆火珠。'])}
     <div class="clockBook">${Object.entries(forgeEnds).map(([key,[title]])=>btn('readForge.'+key,f.book.includes(key)?title:'未收錄','line',f.book.includes(key)?'':'disabled')).join('')}</div>
     ${f.end?btn('springGate','新篇　·　借春　›','springLink wide'):''}
     ${f.end?actions(['runKiln.1','逆火挑戰'],['runKiln.0','重打試劍']):''}
@@ -2659,8 +2710,8 @@ function ascendPet(i) {
 }
 function forgeStudy() {
   show('forgeStudy','五行逆推',`<div class="steelCycle">${elements.map((n,i)=>'<span>'+n+'<small>生'+elements[relation(i)]+'<br>剋'+elements[relation(i+5)]+'</small></span>').join('')}</div>
-    <p>從結果倒著走。看「生剋 → 金」，先找出火剋金，再找出木生火。起點是木。兩步也可能相同，「剋剋 → 金」就從金退兩格到火，再退兩格到水。</p>
-    <small>前五題問誰生，後五題問誰剋。全對獲一枚潮珠，劍爐開場多一格靈力（上限兩格）。</small>
+    ${rules(['讀法','從結果倒著走。'],['生剋→金','先找出火剋金，再找出木生火。起點是木。'],['剋剋→金','從金退兩格到火，再退兩格到水。'],
+      ['題目','前五題問誰生，後五題問誰剋。'],['獎勵','全對獲一枚潮珠，劍爐開場多一格靈力（上限兩格）。'])}
     <div class="forgeGrid">${[2,4,1,0,3,8,6,9,7,5].map((n,i)=>btn('forgeTest.'+n,(i+1)+(s.forge.study & (1<<n)?' ✓':''),'line')).join('')}</div>
     ${actions(['phases','五行圖'],['studyPlan','修習清單'],['close','完成'])}`,'傳承書院　／　'+countBits(s.forge.study)+' / 10')
 }
@@ -2709,7 +2760,8 @@ const lampIntro={
 function lampGate() {
   const l=s.lamps
   show('lampGate','歸燈夜',`<div class="vista quay"></div>
-    <p>${lampIntro[s.silkEnd] || '小滿送來一張船票。船上只有一位乘客，卻有三個故人記得替他留燈。'}　渡鯨已繞城三百夜。今夜，牠銜著一枚啞鈴，等人叫出船夫的名字。</p>
+    <p>${lampIntro[s.silkEnd] || '小滿送來一張船票。船上只有一位乘客，卻有三個故人記得替他留燈。'}</p>
+    <p>渡鯨已繞城三百夜。今夜，牠銜著一枚啞鈴，等人叫出船夫的名字。</p>
     ${s.silkEnd?btn('quay','前往歸燈渡　·　已點 '+lampCount(l)+' / 3','primary wide'):official?btn('guide','接續旅程','primary wide'):
       '<small>選擇卷十的結局試玩。回首頁或重新整理即離開，不改寫正篇。</small>'+actions(['lampDemo.剪','剪斷紅線'],['lampDemo.留','留一寸白'],['lampDemo.織','織一扇門'])}
     ${actions(['lampLesson','引燈課'],['lampLog','我的燈簿'],['scrollGallery','十卷山河'])}`,'天機　／　卷十後日談')
@@ -2718,8 +2770,8 @@ function lampLog() {
   const l=s.lamps
   const i=pets.indexOf(s.companion)
   show('lampLog','我的歸燈簿',`<div class="vista quay"></div>
-    <p>點下方地點乘船。尋兩盞燈可挑戰渡鯨，集齊三燈另有去路。每盞亮燈讓破招多 4 傷害，每盞暖燈讓開場多 10 護盾。</p>
-    <small>同行・${allyName()}　守燈 ${countBits(l.marks[i])} / 3　·　每盞提供 12 護盾，另補一格靈力。每隻每戰一次。換獸可在同一地再修習。</small>
+    ${rules(['乘船','點下方地點。尋兩盞燈可挑戰渡鯨，集齊三燈另有去路。'],['亮燈','每盞讓破招多 4 傷害。'],['暖燈','每盞讓開場多 10 護盾。'],
+      ['守燈',`${allyName()} ${countBits(l.marks[i])} / 3。每盞提供 12 護盾，另補一格靈力，每隻每戰一次。換獸可在同一地再修習。`])}
     <div class="lampList">${lampSites.map((site,j)=>{
       const v=l.choices[j], lit=l.marks[i] & (1<<j)
       return btn('visitLamp.'+j,`<b>${places[lampMaps[j]]}・${site.name}　${lit?'◆':'◇'}</b>
@@ -2906,8 +2958,8 @@ function ribbonsHall() {
   const rows=pets.map((id,i)=>!s.ranks[i]?'':`<div class="tieRow">${avatar(sprites[i])}<b>${petNames[i]}</b>
     ${['解下','赤緯','青經'].map((text,k)=>btn('tieWeft.'+i+'.'+k,text,'line','aria-pressed="'+(s.wefts[i]===k)+'"'+(k>n?' disabled':''))).join('')}</div>`).join('')
   show('ribbonsHall','靈獸織坊',`<div class="pairScene loom">${avatar(18)}${avatar(19)}</div>
-    <p>修好一幅解鎖赤緯，單招破招加 8 傷害。兩幅解鎖青經，開場或接戰時護盾至少 18。</p>
-    <small>每隻一階以上靈獸可繫一條，自由更換。所有地區都有效。已繫 ${s.wefts.filter(Boolean).length} ／ 11</small>
+    ${rules(['赤緯','修好一幅解鎖。單招破招加 8 傷害。'],['青經','修好兩幅解鎖。開場或接戰時護盾至少 18。'],
+      ['繫法','每隻一階以上靈獸可繫一條，自由更換，所有地區都有效。'],['已繫',`${s.wefts.filter(Boolean).length} / 11`])}
     ${rows || '<p>先到靈獸閣培育一位夥伴。</p>'}
     ${actions(['spirits','靈獸閣'],s.moonEnd?['enterSilk','前往丹楓里']:official?['guide','接續旅程']:['previewSilk','體驗卷十'],['close','收起'])}`,'天機　／　同行與養成')
 }
@@ -2915,8 +2967,8 @@ function silkStudy(n=0) {
   const next=gua.findIndex((_,i)=>!(s.silkStudy & (1<<i)))
   show('silkStudy','一爻之變',`<div class="weaveBand lessonGua"><div>${bars(n)}${gua[n][0]}為${gua[n][1]}</div><div>
     ${[2,1,0].map(bit=>btn('silkStudy.'+(n^(1<<bit)),lineName(1<<bit)+'　'+(n & (1<<bit)?'陽 → 陰':'陰 → 陽'),'line')).join('')}</div></div>
-    <p>從下往上讀，依次是初、中、上爻。實線是陽，斷線是陰。試著動一爻，看看哪條線改變了。</p>
-    <small>取象沿用書院《說卦傳》課程。織錦變爻是本作的圖形練習。答對八題得一枚潮珠，卷十開戰靈力加一。</small>
+    ${rules(['讀法','從下往上，依次是初、中、上爻。'],['陰陽','實線是陽，斷線是陰。試著動一爻，看看哪條線改變了。'],['獎勵','答對八題得一枚潮珠，卷十開戰靈力加一。'])}
+    <small>取象沿用書院《說卦傳》課程。織錦變爻是本作的圖形練習。</small>
     <div class="silkQuiz">${gua.map((_,i)=>btn('silkQuiz.'+i,'第'+(i+1)+'題'+(s.silkStudy & (1<<i)?' ✓':''),'line')).join('')}</div>
     ${actions(['silkQuiz.'+Math.max(0,next),next<0?'重新練習':'繼續答題'],['practiceSilk.0','補錦練習'],['reviewList','錯題簿'])}`,'傳承書院　／　變爻 '+countBits(s.silkStudy)+' / 8')
 }
@@ -3354,8 +3406,8 @@ function directions() {
   show('directions','後天八卦・八方圖',`
     <small>此圖上北下南，左西右東。點任一方位看卦象。橘色為待複習，青色為已答對。</small>
     ${bearingRose(true)}
-    <p>從北方的坎開始，順時針每格 45°。例如震在東，轉兩格到南方的離，轉四格到西方的兌。</p>
-    <small>參考國家文化記憶庫〈前殿繪「後天八卦」〉。卷七戰鬥為創作。完成八方可得一顆潮珠，卷七開戰靈力 ＋1。</small>
+    ${rules(['轉向','從北方的坎開始，順時針每格 45°。'],['例','震在東，轉兩格到南方的離，轉四格到西方的兌。'],['獎勵','完成八方可得一顆潮珠，卷七開戰靈力 ＋1。'])}
+    <small>參考國家文化記憶庫〈前殿繪「後天八卦」〉。卷七戰鬥為創作。</small>
     ${actions(['quizBearing',s.review?'複習錯題 '+countBits(s.review)+' 題':s.compass===255?'再練八方':'辨認方位'],['academy','回書院'],['close','收起'])}`,
     '傳承書院　／　方位　'+countBits(s.compass)+' / 8')
 }
@@ -3528,7 +3580,8 @@ function partners() {
   show('duos','靈獸同行譜',`<div class="pairScene cavern">${s.fox?avatar(petId()):''}${s.reserve?avatar(sprites[pets.indexOf(s.reserve)]):''}</div>
     <h3>${s.fox ? allyName()+(s.reserve?' × '+petNames[pets.indexOf(s.reserve)]+'　'+s.links[current]+' 星':'・選擇後援') : '尚未結契'}</h3>
     ${active ? '<div class="giftBanner">'+active.name+'　·　換獸時'+active.effect+'</div>':''}
-    <small>卷七至十帶後援勝戰，搭檔默契升一星，交換位置也保留。每星在卷七至十攻擊 ＋3，破勢時合擊每星再加 8，三星換獸再回復 20 氣血。重玩會重設默契。</small>
+    ${rules(['升星','卷七至十帶後援勝戰，搭檔默契升一星。交換位置也保留。'],['每星','卷七至十攻擊 ＋3，破勢時合擊再加 8。'],
+      ['三星','換獸時再回復 20 氣血。'],['重玩','會重設默契。'])}
     ${s.fox?'<div class="pairRows">'+rows+'</div>':''}
     <h3>換獸專技</h3><small>每場限一次，前後援對調也能發動。後援需達一階。</small>
     ${pairArts.map(art=>'<div class="giftRow">'+art.pair.map(id=>avatar(sprites[pets.indexOf(id)])).join('')+
@@ -3555,7 +3608,7 @@ function calendarPage(i) {
     <div class="termView season${q}"><div class="sunRing" style="--angle:${longitude(i)}deg"><b>${longitude(i)}°</b></div>
     <div><h3>${terms[i]}　·　太陽黃經</h3>${fieldNotes[i]}</div></div>
     ${s.kites & (1<<q) || s.flights.length ? '<p class="letter">家書・第 '+(i+1)+' 年<br>'+kiteLetters[i]+'</p>' : ''}
-    <small>春分為 0°，每隔 15° 一個節氣。各地物候不同，試著記下自己的觀察。遊戲中修完可得一顆潮珠，卷六開戰靈力 ＋1。</small>
+    ${rules(['黃經','春分為 0°，每隔 15° 一個節氣。'],['觀察','各地物候不同，試著記下自己的觀察。'],['獎勵','遊戲中修完可得一顆潮珠，卷六開戰靈力 ＋1。'])}
     <label>風物手記<input id="observation" maxlength="80" placeholder="最多 80 字，自動儲存"></label><small id="fieldState" role="status">${official?'試玩草稿，離開即清除。':'輸入時會自動儲存。'}</small>
     <div class="clockBook">${btn('saveField','儲存手記','line')}${btn('pinTerm',s.pins.includes(i)?'取消收藏':'收藏節氣','line')}${btn('notebook','風物手帳','line')}</div>
     ${actions(['testTerm',done?'再練一次':'試答節氣'],['terms.'+((i+23)%24),'上一氣'],['terms.'+((i+1)%24),'下一氣'],
@@ -3600,8 +3653,9 @@ function answerTerm(j) {
 
 function squareLesson() {
   show('luo','洛書九宮',`<div class="jadeSample">${luo.map(n=>'<b>'+n+'</b>').join('')}</div>
-    <p>看最上一排，四、九、二相加得十五。沿著任何一行、一列或對角線讀，都是十五。中間固定為五，所以隔著中心相望的兩數，恰好湊成十。</p>
-    <small>這是傳統九宮圖的一種排法。旋轉或翻面仍可成陣。修完三陣可得潮珠，卷五開戰靈力 ＋1。</small>
+    ${rules(['成十五','最上一排四、九、二相加得十五。任何一行、一列或對角線都是十五。'],['成十','中間固定為五，隔著中心相望的兩數恰好湊成十。'],
+      ['獎勵','修完三陣可得潮珠，卷五開戰靈力 ＋1。'])}
+    <small>這是傳統九宮圖的一種排法。旋轉或翻面仍可成陣。</small>
     ${actions(...['辨行','觀列','合斜'].slice(0,Math.min(3,s.square+1)).map((name,i)=>['studySquare.'+i,(i<s.square?'✓ ':'')+name]),['academy','回書院'])}`,
     '傳承書院　／　數與象　' + s.square + ' / 3')
 }
@@ -3683,7 +3737,7 @@ function party() {
     `${s.forge.met?btn('armory','行裝　／　'+forgeStyles[s.forge.style][0]+'　›','forgeLink wide'):''}<div class="party">${avatar(0)}<div><h3>沈硯</h3><p>棲霞村的守鐘人弟子　·　氣血 100</p><small>${s.mirror ? '三爻鏡已裝備' : '尚未取得三爻鏡'}　／　回春散 × ${medicine(s)}</small></div></div>
     ${
       s.fox
-        ? `<div class="party">${avatar(petId())}<div><h3>${allyName()}　${rankOf(s)} 階</h3><p>${growth[pets.indexOf(s.companion)](rankOf(s))}</p><small>${s.reserve ? '後援・' + petNames[pets.indexOf(s.reserve)] + '　' : ''}選一枚結繩改變戰力。追螢 ${s.lights} / 3。${s.lights === 3 ? '開戰靈力 ＋1' : ''}</small></div></div>
+        ? `<div class="party">${avatar(petId())}<div><h3>${allyName()}　${rankOf(s)} 階</h3><p>${growth[pets.indexOf(s.companion)](rankOf(s))}</p><small>${s.reserve ? '後援・' + petNames[pets.indexOf(s.reserve)] + '　' : ''}選一枚結繩改變戰力。追螢 ${s.lights}&nbsp;/&nbsp;3。${s.lights === 3 ? '開戰靈力 ＋1' : ''}</small></div></div>
     <div class="bonds">${['月白', '金桂', '青竹'].map((b, i) => btn('bond.' + i, b + '<small>' + ['合擊回血 25', '合擊傷害 ＋8', '受傷減少 4'][i] + '</small>', s.bond === b ? 'primary' : 'line')).join('')}</div>`
         : '<p>泉眼下似乎有什麼正等著你。</p>'
     }
@@ -4348,8 +4402,9 @@ function spirits() {
     </div></div>`
   })
   show('spirits', '靈獸閣', `
-    <p>潮珠 × ${pearls(s)}　<small>勝戰、完成修習或尋回信羽、城中回聲都能獲得潮珠。一珠升一階，一階可施展契技，升階提高契技傷害。</small></p>
-    <small>一階可設為後援，戰鬥按 8 或點換獸，每場一次，補一格靈力並立即可用新契技。二階可自由切換銳鋒增傷或堅守減傷。</small>
+    <h3>潮珠 × ${pearls(s)}</h3>
+    ${rules(['潮珠','勝戰、完成修習或尋回信羽、城中回聲都能獲得。一珠升一階。'],['一階','可施展契技，也可設為後援。再升階會提高契技傷害。'],
+      ['後援','戰鬥按 8 或點換獸，每場一次。補一格靈力，並立即可用新契技。'],['二階','可自由切換銳鋒增傷或堅守減傷。'])}
     ${s.tower.found?btn('towerGear','書樓器物　·　'+allyName()+' 習潮 '+s.tower.levels[pets.indexOf(s.companion)]+'/3　›','towerLink wide'):''}
     ${s.fox?btn('bellGear','螢橋鈴飾　·　'+bellTitle()+'　›','bridgeLink wide'):''}
     ${s.forge.glaze.origin?btn('glazeStudio','描釉　·　'+allyName()+'　'+dyes[s.forge.glaze.dyes[pets.indexOf(s.companion)]][0]+'　›','glazeLink wide'):''}
@@ -4396,7 +4451,8 @@ function about() {
     ${btn('springGate','借春　·　桃溪埠　›','springLink wide')}
     ${btn('forgeGate','劍爐篇　·　寒鐵關　›','forgeLink wide')}
     ${btn('lampGate','外傳　／　歸燈夜　›','nightLink wide')}
-    <p>在傳承書院練習辨卦、五行、觀星、十二時辰、洛書九宮、二十四節氣與月相，把路上見到的卦象收進圖鑑，也可以把自己的理解寫進手記。</p>
+    <p>在傳承書院練習辨卦、五行、觀星、十二時辰、洛書九宮、二十四節氣與月相。</p>
+    <p>路上見到的卦象會收進圖鑑，也可以把自己的理解寫進手記。</p>
     <small>天機是單人冒險與傳統文化學習空間。故事借用八卦意象，不預測個人命運。進度預設留在此瀏覽器，可自行備份或以信匣轉移。</small>
     ${actions(['school', '挑選篇章'], ['academy', '進入書院'])}`, '天機　／　守鐘人的故事')
 }
@@ -4993,7 +5049,8 @@ function trialIntro() {
   if(official || play) return
   show('pilot','新手試走',`<div class="vista village"></div>
     <p>第一次來棲霞村？試著找回被偷走的鐘聲。想停時點首頁或選單裡的「試走紀錄」。</p>
-    <small>這趟從頭開始，不會動到正篇。只在本頁暫記秒數、觸控、方向、說明次數與所選難處。可另選 15 分鐘觀察模式，加記代號、提示及接續題。可自行下載，離開即清除，不會上傳。</small>
+    ${rules(['旅程','從頭開始，不會動到正篇。'],['暫記','只在本頁記秒數、觸控、方向、說明次數與所選難處。'],['觀察模式','可另選，15 分鐘，加記代號、提示及接續題。'],
+      ['紀錄','可自行下載。離開即清除，不會上傳。'])}
     ${actions(['pilotStart','同意並出發'],['pilotStudy','同意觀察試走'],['close','先不試走'])}`,'天機　／　體驗室')
 }
 function trialProgress() {
@@ -5062,7 +5119,8 @@ function profile() {
   <p class="marks">收藏　${s.marks.map((i) => btn('read.' + i, gua[i][0] + gua[i][1], 'line')).join('') || '在藏經閣可收藏卦象'}</p>
   <p class="marks">傳承箋　${s.cards.map((v,i) => v.trim() ? btn('card.'+i,gua[i][0]+gua[i][1],'line') : '').join('') || btn('library','到圖鑑選一卦製作','line')}</p>
   <h3>存檔與備份</h3>
-  <small>會員檔案預設存在此瀏覽器。信匣僅在你操作時轉移，沒有雲端同步。備份含稱號、傳承箋、手記、收藏、修習、靈獸與《照夜行》進度。換裝置前請先匯出。戰鬥中斷會回到開戰前。</small>
+  ${rules(['存放','會員檔案預設存在此瀏覽器，沒有雲端同步。信匣僅在你操作時轉移。'],['備份','含稱號、傳承箋、手記、收藏、修習、靈獸與《照夜行》進度。'],
+    ['換裝置','請先匯出。'],['戰鬥中斷','會回到開戰前。'])}
   ${blocked ? '<p class="warning">' + blocked + '。目前只暫存於記憶體。</p>' : ''}
   ${btn('exportAll','匯出完整備份　·　含三格手動存檔','line wide')}
   ${actions(['export', '匯出目前旅途'], ['import', '匯入'], ['journal', '手記'])}
@@ -5143,7 +5201,7 @@ function slots() {
         ${data ? btn('restoreSlot.' + n,n===3?'還原':'讀取','line') : ''}
         ${n!==3 && (data || value === null) ? btn('writeSlot.' + n,data ? '覆寫' : '存入','line') : ''}</div>`
     }).join('')}
-    <h3>存檔與版本</h3><small>目前格式 v23。舊版無法讀取新進度。回退前，請先另存本版完整備份，再把升級前原檔匯入另一份舊版離線檔。</small>
+    <h3>存檔與版本</h3>${rules(['格式','目前是 v23。舊版無法讀取新進度。'],['回退前','請先另存本版完整備份，再把升級前原檔匯入另一份舊版離線檔。'])}
     ${original.map(({version,rawCopy},i)=>{
       const data=readSnapshot(rawCopy)
       return btn('exportLegacy'+(i?'.'+version:''),data?'另存升級前原檔　·　v'+JSON.parse(rawCopy).schema+'　'+places[data.map]:'升級前原檔異常，已保留','line wide',data?'':'disabled')
@@ -6159,8 +6217,8 @@ function command(cmd) {
     }
     case 'lampLesson':
       show('lampLesson','八方引燈',`<div class="vista quay"></div>
-        <p>先認方位，再變爻。沿用八方圖的後天八卦，上北下南。每翻一條爻，實線變斷線、斷線變實線。例：北方坎卦的中爻由陽轉陰，變為坤卦，燈就落在西南。</p>
-        <small>引燈是遊戲練習。答對八題得一枚潮珠，迎戰渡鯨時多一格靈力。</small>
+        ${rules(['先認方位','沿用八方圖的後天八卦，上北下南。'],['再變爻','每翻一條爻，實線變斷線、斷線變實線。'],
+          ['例','北方坎卦的中爻由陽轉陰，變為坤卦，燈就落在西南。'],['獎勵','引燈是遊戲練習。答對八題得一枚潮珠，迎戰渡鯨時多一格靈力。'])}
         <div class="silkQuiz">${[6,1,4,3,7,0,5,2].map((n,i)=>btn('lampTest.'+n,'第'+(i+1)+'題'+(s.lamps.course & (1<<n)?' ✓':''),'line')).join('')}</div>
         ${actions(['directions','八方圖'],['silkStudy','變爻課'],['studyPlan','修習清單'])}`,'傳承書院　／　引燈 '+countBits(s.lamps.course)+' / 8')
       break
@@ -6964,9 +7022,11 @@ function command(cmd) {
         <h3>《天機》企劃與創作　Old Siao</h3>
         <p>Old Siao 構思了《天機》的世界與玩法方向，將東方玄學、靈獸養成與知識傳承融入單機冒險。</p>
         <h3>AI 輔助製作</h3>
-        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺、月汐書樓與《渡川》的卡片以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂和戰鬥音效由 Claude Code 協助製作，遊玩時以程式即時合成，未使用取樣。</p>
+        ${rules(['照夜行','Codex 協助程式、劇情與介面製作。'],['渡川','Claude Code 協助前傳的開發。'],['圖像','角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺、月汐書樓與《渡川》的卡片以 SVG 繪製。'],
+          ['錄音','流沙驛與千燈窟的配樂由 Sound 生成後剪輯。'],['合成音','首頁、戰鬥與其他地點的六首配樂和戰鬥音效由 Claude Code 協助製作，遊玩時以程式即時合成，未使用取樣。'])}
         <h3 lang="en">Copyright © ${year} Old Siao. All rights reserved.</h3>
-        <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
+        <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。</p>
+        <p>除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
         <small>第三方套件依各自授權條款使用。現為公開試玩版。</small>
         <h3>讀圖與讀書</h3><p>書院分開標示典籍取象、現代觀測和遊戲規則。可從出處手札查看篇名、圖表及白話說明。</p>
         ${actions(['sourceList','出處手札'],['about','回關於天機'])}`,'天機　／　版本說明')
@@ -7155,7 +7215,8 @@ function command(cmd) {
       show(
         'confirm',
         '從頭啟程？',
-        '<p>十卷故事、外傳、借春與歲鯉養成、裝備與配裝簿、靈獸進化、搭檔默契、靈獸、升階、覺醒、隊伍簿、拓印與當前稱號將重設。卷二至十及外傳、劍爐篇、借春的結局印記、最佳紀錄、封面設定和三個存檔欄位會保留。你的會員檔案、修習、傳承箋、手記、收藏和《渡川》存檔都會保留。</p>' +
+        '<h3>將重設</h3>' + rules(['故事','十卷故事、外傳、借春。'],['靈獸','靈獸、升階、進化、覺醒、搭檔默契與歲鯉養成。'],['隨身','裝備與配裝簿、隊伍簿、拓印、當前稱號。']) +
+        '<h3>會保留</h3>' + rules(['結局','卷二至十及外傳、劍爐篇、借春的結局印記。'],['紀錄','最佳紀錄、封面設定和三個存檔欄位。'],['會員','會員檔案、修習、傳承箋、手記、收藏。'],['渡川','《渡川》存檔。']) +
           actions(['profile', '先不要'], ['export', '先匯出'], ['erase', '確認重玩']),
       )
       break

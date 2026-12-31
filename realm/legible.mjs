@@ -6,16 +6,16 @@ import { duel, starDuel, harvestDuel, flightDuel, towerDuel, bridgeDuel, fresh }
 import { afterMoon } from './fixture.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
-const smallest=12
+const smallest=12, longest=3
 const save=map=>{
   const s={...afterMoon(fresh()),map,silk:3,silkEnd:'織',peak:6,companion:'stag',reserve:'crane'}
   s.ranks=s.ranks.map(()=>3)
   s.lamps.marks=s.lamps.marks.map(()=>7)
   Object.assign(s.lamps,{won:true,end:'同',choices:[1,1,2]})
-  Object.assign(s.forge,{end:'渡',gear:[4,4,5],style:1})
+  Object.assign(s.forge,{met:true,end:'渡',gear:[4,4,5],style:1})
   Object.assign(s.forge.spring,{origin:'渡',stage:2,care:[10,10,10],end:'歸'})
   Object.assign(s.forge.frost,{origin:'歸',saved:7,stage:2,end:'驛'})
-  Object.assign(s.forge.glaze,{origin:'驛',stage:2,end:'和'})
+  Object.assign(s.forge.glaze,{origin:'驛',stage:2,end:'和',tiles:s.forge.glaze.tiles.map(row=>row.map(()=>0))})
   for (const name of ['bridge','tower','flight','harvest','orbit']) Object.assign(s[name],{gear:1,found:7,end:'一'})
   return s
 }
@@ -32,13 +32,14 @@ for (const [name,,b] of fights) {
 // Every command the game knows. Those that write files, sign in or time a trial are other suites' work.
 const commands=[...new Set([...readFileSync(new URL('./game.mjs',import.meta.url),'utf8').matchAll(/^ +case '([a-zA-Z]+)'/gm)].map(m=>m[1]))]
   .filter(cmd=>!/export|backup|rescue|vault|pilot|share|print|reload|load|restore|reset|erase|import|home|full|classic|card/i.test(cmd))
+  .concat('reset','pilot') // These two only ask.
 const nights=['starwatch','harvest','flight','tower','bridge','glaze','frost','spring','forge',true]
 
 // The game keeps its functions to itself. The test page gets doors to its screens and nothing else.
 const door='function fight(encounter) {', html=readFileSync(new URL('./dist/index.html',import.meta.url),'utf8')
 assert.equal(html.split(door).length,2)
 const page=html.replace(door,'window.meet=(b,map)=>{s={...s,map,sound:false};play=true;fight(b)}\n'
-  +'window.at={command,cover,home,start,put(x){s=structuredClone(x);official=legacy=null},panel:()=>panel}\n'+door)
+  +'window.at={command(cmd){if(battle)leaveBattle();command(cmd)},points:()=>objects.map(o=>o.id),touch:interact,cover,home,start,put(x){s=structuredClone(x);official=legacy=null},panel:()=>panel}\n'+door)
 // All words on show under an element, each with the size it has on the glass once scaling is counted.
 const words=()=>{
   window.words=root=>{
@@ -53,7 +54,7 @@ const words=()=>{
         const m=new DOMMatrix(getComputedStyle(e).transform)
         scale*=Math.hypot(m.a,m.b)
       }
-      out.push({el,text,t,size:Math.round(parseFloat(style.fontSize)*scale*10)/10})
+      out.push({el,node:walk.currentNode,text,t,size:Math.round(parseFloat(style.fontSize)*scale*10)/10})
     }
     return out
   }
@@ -67,16 +68,34 @@ try {
     await p.route('**/*',route=>route.request().url().endsWith('/realm/')?route.fulfill({contentType:'text/html',body:page}):route.abort())
     await p.addInitScript(words)
     await p.goto('http://localhost/realm/')
-    const seen=await p.evaluate(({commands,nights,saves,smallest})=>{
+    const seen=await p.evaluate(({commands,nights,saves,smallest,longest})=>{
       const out=new Set(), panels=new Set(), $=q=>document.querySelector(q), box=el=>el.getBoundingClientRect()
       const cross=(a,c)=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>1 && Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1
       const read=(root,where)=>{
-        for (const {el,text,t,size} of window.words(root)) {
+        for (const {el,node,text,t,size} of window.words(root)) {
           if (size<smallest) out.add(`${where}: ${size}px "${text}"`)
+          for (const {0:count,index} of node.data.matchAll(/\d+\s\/\s\d+/g)) {
+            const r=document.createRange()
+            r.setStart(node,index)
+            r.setEnd(node,index+count.length)
+            if (box(r).height>size*1.9) out.add(`${where}: "${count}" is split over two lines`)
+          }
           if (!el.closest('#world') && (t.left<-1 || t.right>innerWidth+1)) out.add(`${where}: off screen "${text}"`)
         }
       }
       // Labels that share a row, a ring or a corner must stay inside their own button and clear of the next one.
+      // Stories may run on. A rule or a note that takes more than a few lines has to be broken up.
+      const crammed=where=>{
+        if (innerWidth!==390 || $('dialog').classList.contains('dialogue')) return
+        for (const el of $('dialog').querySelectorAll('p,small,dd,li,.sheet>div')) {
+          if (el.querySelector('p,small,dd,li,div,button,b,h3')) continue
+          const r=document.createRange(), style=getComputedStyle(el)
+          r.selectNodeContents(el)
+          const lines=Math.round(box(r).height/parseFloat(style.lineHeight))
+          // A short text beside a picture may wrap more often.
+          if (lines>longest && el.textContent.trim().length>60) out.add(`${where}: ${lines} lines in one block "${el.textContent.trim().slice(0,30)}"`)
+        }
+      }
       const apart=(root,q,where)=>{
         // The plate in the middle of the watch dial hides whatever lies under it, not just under its words.
         const labels=window.words(root).filter(({el})=>el.closest(q)).map(word=>word.el.matches('.watchDial b')?{...word,t:box(word.el)}:word)
@@ -94,13 +113,14 @@ try {
         if (seal.left<title.right) out.add(`${where}: the seal covers the title by ${Math.round(title.right-seal.left)}px`)
         for (const {text,t} of window.words($('#home'))) if (t.top<-1 || t.bottom>innerHeight+1) out.add(`${where}: off screen "${text}"`)
       }
-      const open=(cmd,where)=>{
+      const open=(cmd,where,go=window.at.command)=>{
         // Out of its place a command may have nothing to open. The count of panels below keeps this honest.
-        try { window.at.command(cmd) } catch { return }
+        try { go(cmd) } catch { return }
         if (!$('dialog').open || /undefined|NaN/.test($('dialog').innerText)) return
         const name=window.at.panel()
         panels.add(name)
         read($('dialog'),`${where} ${name}`)
+        crammed(`${where} ${name}`)
         apart($('dialog'),'.hourWheel button,.watchDial :is(b,button),.trailSteps span',`${where} ${name}`)
       }
       window.at.put(saves[0])
@@ -121,14 +141,20 @@ try {
         const parts=['.location','.tools','#task','#side','#pad'].map(q=>[q,box($(q))]).filter(([,r])=>r.width && r.height)
         parts.forEach(([q,a],i)=>parts.slice(i+1).forEach(([k,c])=>{ if (cross(a,c)) out.add(`${where}: ${q} and ${k} overlap`) }))
         if (box($('#pad')).width && [...document.querySelectorAll('#hud kbd')].some(key=>box(key).width)) out.add(`${where}: a keyboard hint beside the joystick`)
-        if (s.map%5===0) for (const cmd of commands.filter(c=>!c.startsWith('preview'))) {
+        for (const id of window.at.points()) {
+          window.at.home()
+          window.at.put(s)
+          window.at.start()
+          open(id,where+' '+id,window.at.touch)
+        }
+        if (s.map%5===0 || s.map>27) for (const cmd of commands.filter(c=>!c.startsWith('preview'))) {
           window.at.put(s)
           open(cmd,where)
         }
       }
       window.at.home()
       return {out:[...out],panels:[...panels]}
-    },{commands,nights,saves:Array.from({length:30},(_,map)=>save(map)),smallest})
+    },{commands,nights,saves:Array.from({length:30},(_,map)=>save(map)),smallest,longest})
     faults.push(...seen.out.map(f=>`${width}x${height} ${f}`))
     seen.panels.forEach(name=>opened.add(name))
     for (const [name,map,b] of fights) for (const [mood,extra] of [['fresh',{cooldown:0}],['resting',{cooldown:3,stagger:2}]]) {
@@ -158,5 +184,5 @@ try {
 } finally { await browser.close() }
 if (process.env.TIANJI_LIST) console.log(faults.join('\n'))
 assert.equal(faults.length,0,faults.length+' faults, first '+faults.slice(0,5).join(' | '))
-assert.ok(opened.size>=90,'only '+opened.size+' panels were opened')
+assert.ok(opened.size>=120,'only '+opened.size+' panels were opened')
 console.log(`PASS | ${engine} 20 covers, 30 maps, ${opened.size} panels and ${fights.length} kinds of fight can be read on ${sizes.length} phone sizes`)
