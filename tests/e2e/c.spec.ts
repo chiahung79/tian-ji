@@ -228,6 +228,8 @@ test('[T19-C4] By keyboard a wrong file is explained, a right one restored, and 
     }
     throw new Error(`Tab never reached ${name}`)
   }
+  // Kept on throughout: switched on only at the key press, a slow browser can get the key first and open its own window.
+  page.on('filechooser', () => {})
   const pick = async (content: string) => {
     await tabTo(/^匯入備份/)
     const chooser = page.waitForEvent('filechooser')
