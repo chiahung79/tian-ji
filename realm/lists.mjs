@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { constellations, courseIds, fresh, pets, usable } from './rules.mjs'
+import { constellations, courseIds, fresh, pets, towerSites, usable } from './rules.mjs'
 import { afterHarvest } from './fixture.mjs'
 
 const veteran=afterHarvest(fresh())
@@ -87,12 +87,18 @@ try {
   const {screens}=await open('journal')
   assert.ok(screens<=2,`the journal is ${screens.toFixed(1)} screens long`)
   assert.deepEqual((await p.locator('dialog summary').allInnerTexts()).map(t=>t.split('・')[0].trim()),
-    ['卷一','卷二','卷三','卷四','卷五','卷六','卷七','卷八','卷九','卷十','歸燈夜','劍爐篇','借春','雪驛','聽瓷','穗燈','星渡'])
+    ['卷一','螢橋溪','月汐書樓','風鳶峽','卷二','卷三','卷四','卷五','卷六','卷七','卷八','卷九','卷十','歸燈夜','劍爐篇','借春','雪驛','聽瓷','穗燈','星渡'])
   assert.equal(await p.locator('dialog details[open]').count(),1)
   assert.ok((await p.locator('#memo').boundingBox()).y<844,'the notes are below the first screen')
   const told=await p.locator('dialog details').allTextContents()
   assert.ok(told.every(text=>text.length>12),'an empty volume')
-  assert.match(told[8],/明天的信/)
+  const volume=name=>told.find(text=>text.startsWith(name))
+  assert.match(volume('卷九'),/明天的信/)
+  // The three roads that open beside the first volume: what was found there, and how each ended.
+  for (const [name,clue,end] of [['螢橋溪','濕透的紙船','岸邊的燈'],['月汐書樓',towerSites[0][0],'一船星火'],['風鳶峽','竹節刻下女兒的身高','逆風歸人']]) {
+    assert.match(volume(name),new RegExp(clue))
+    assert.match(volume(name),new RegExp(end))
+  }
   assert.deepEqual(errors,[])
   console.log('PASS | one home for every entry, a quiet first day, all books and courses, one spirit at a time, the journal in order')
 } finally { await browser.close() }

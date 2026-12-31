@@ -2930,7 +2930,9 @@ button.giftRow:hover {background:#144148}
 .tactic>small,.tactic .coverPrefs {margin-inline:16px}
 .tactic ul {margin:0 16px 14px;padding-left:18px}
 .tactic li b {display:block;color:var(--gold)}
-.sheet:has(#memo) .tactic {margin-top:6px}
+#memo {display:block}
+.sheet:has(#memo) .tactic {margin-top:4px}
+.sheet:has(#memo) summary {padding-block:9px}
 .volume {border-top:1px solid var(--edge);padding-top:9px}
 .volume small {margin-left:12px}
 .volume .clockBook {display:grid;grid-template-columns:repeat(3,1fr);margin:7px 0 12px}

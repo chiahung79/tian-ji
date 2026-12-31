@@ -4666,6 +4666,10 @@ function journal() {
       s.wolf && '墨狼交出了殘音。原來牠也在尋人。',
       s.lights === 3 && '三點螢光回到小白的鈴裡。',
       s.ending && {鈴:'雙聲　／　鐘鈴相和，兩岸都有回音。',山:'山鳴　／　我把鐘聲還給山林。',村:'歸渡　／　我留下了報時的鐘聲。'}[s.ending]],
+    // Three roads open once the fox is free, beside the first volume.
+    ['螢橋溪',...kept(s.bridge.found,bells.map(([place,,,story])=>place+'　／　'+story)),tell(bellEnds[s.bridge.end])],
+    ['月汐書樓',...kept(s.tower.found,towerSites.map(([place,,,,,story])=>place+'　／　'+story)),tell(towerEnds[s.tower.end])],
+    ['風鳶峽',...kept(s.flight.found,tails.map(([,place,,,story])=>place+'　／　'+story)),tell(kiteEnds[s.flight.end])],
     ['卷二・潮音洲',
       s.tide && '阿禾留了一封給下一個敲鐘人的信。',
       s.tide >= 3 && '映火蓮池與金鈴亭的鎖都開了。阿禾沒有在船簿上簽名。',
