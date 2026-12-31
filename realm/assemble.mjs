@@ -13,7 +13,7 @@ export function assemble(classic = './duchuan/', prefix = '') {
   const game = read('game.mjs').replace(/^import\s*\{[^}]*\}\s*from\s*['"]\.\/(rules|score|motion)\.mjs['"];?/gm, '')
   const scored = game.replace(/sound\/\w+\.mp3/g,
     src => classic ? prefix + src : 'data:audio/mpeg;base64,' + read(src,'base64'))
-  const js = `"use strict";(()=>{const classic=${JSON.stringify(classic)};\n${rules}\nconst {perform,tuneAt}=(()=>{\n${score}\nreturn {perform,tuneAt}})();\nconst {arena}=(()=>{\n${motion}\nreturn {arena}})();\n${scored}\n})();`.replace(
+  const js = `"use strict";(()=>{const classic=${JSON.stringify(classic)};\n${rules}\nconst {perform,tuneAt,effect,stage}=(()=>{\n${score}\nreturn {perform,tuneAt,effect,stage}})();\nconst {arena,voices}=(()=>{\n${motion}\nreturn {arena,voices}})();\n${scored}\n})();`.replace(
     /\r\n?/g,
     '\n',
   )

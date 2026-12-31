@@ -3,6 +3,8 @@ import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { fresh, usable } from './rules.mjs'
 import { afterMoon } from './fixture.mjs'
+import { effects } from './score.mjs'
+import { readFileSync } from 'node:fs'
 
 const browser=await ({chromium,firefox,webkit}[process.env.TIANJI_ENGINE || 'chromium']).launch()
 const errors=[], key='tianji.zhaoye.1'
@@ -149,7 +151,57 @@ const battle=async()=>{
   await g.close()
   console.log('PASS | battle tune starts with the fight and hands back to the place it came from')
 }
+const blows=async()=>{
+  // The switch in the menu covers the fight, and a fight is heard without music.
+  for (const sound of [true,false]) {
+    const g=await open({...afterMoon(fresh()),map:1,x:838,y:457,sound},'off')
+    await g.tap('start')
+    await g.page.locator('.poi[data-do="to.beast"]').dispatchEvent('click')
+    await g.page.locator('#fightHud [data-do="cast.5"]').waitFor()
+    await g.page.waitForTimeout(900)
+    await g.page.locator('#fightHud [data-do="cast.5"]').tap()
+    const peak=await g.loud(2)
+    if (sound) assert.ok(peak>.015 && peak<.6,'a blow reaches the speakers with '+peak)
+    else assert.ok(peak<.001,'a fight makes noise although effects are off')
+    await g.close()
+  }
+  console.log('PASS | blows are heard without music and obey the effects switch')
+}
+const softness=async()=>{
+  // Players hear these hundreds of times. They asked for soft sounds, so sharp highs and sudden clicks are measured.
+  const context=await browser.newContext(), page=await context.newPage()
+  await page.goto('about:blank')
+  await page.addScriptTag({type:'module',content:readFileSync(new URL('./score.mjs',import.meta.url),'utf8')+'\nwindow.effect=effect'})
+  await page.waitForFunction(()=>window.effect)
+  for (const name of Object.keys(effects)) {
+    const m=await page.evaluate(async name=>{
+      const rate=44100, ctx=new OfflineAudioContext(2,rate*3.5,rate)
+      window.effect(ctx,name)
+      const buffer=await ctx.startRendering(), wave=buffer.getChannelData(0), other=buffer.getChannelData(1)
+      let peak=0, sum=0, high=0, low=0, first=-1, tail=0
+      const a=1-Math.exp(-2*Math.PI*5000/rate)
+      for (let i=0;i<wave.length;i++) {
+        const v=(wave[i]+other[i])/2
+        peak=Math.max(peak,Math.abs(wave[i]),Math.abs(other[i]))
+        low+=(v-low)*a
+        sum+=v*v
+        high+=(v-low)**2
+        if (first<0 && Math.abs(v)>.004) first=i/rate
+        if (i>rate*3) tail=Math.max(tail,Math.abs(v))
+      }
+      return {peak,high:high/sum,first,tail}
+    },name)
+    assert.ok(m.peak>.03 && m.peak<.42,name+' has a peak of '+m.peak)
+    assert.ok(m.high<.12,name+' is sharp: '+m.high)
+    assert.ok(m.first>=0 && m.first<.07,name+' starts after '+m.first)
+    assert.ok(m.tail<.004,name+' never ends')
+    if (process.env.TIANJI_LEVELS) console.log(name.padEnd(8),'peak',m.peak.toFixed(3),'high',m.high.toFixed(3),'first',m.first.toFixed(3))
+  }
+  await context.close()
+  console.log('PASS | '+Object.keys(effects).length+' fight sounds are soft, prompt and end by themselves')
+}
 try {
   await Promise.all([newcomer(),earlier(),journey(),battle()])
+  await Promise.all([blows(),softness()])
   assert.deepEqual(errors,[])
 } finally { await browser.close() }

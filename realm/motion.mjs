@@ -1,5 +1,5 @@
-// Battle motion. The painted pictures stay as they are: a shader bends hair, cloth and tails, and each move is staged
-// with short keyframes. Without WebGL 2 or with reduced motion the still pictures and their old effects remain.
+// Motion in a fight and on the map. The painted pictures stay as they are: a shader bends hair, cloth and tails, and
+// each move is staged with short keyframes. Without WebGL 2 or with reduced motion the still pictures and their old effects remain.
 
 // Swaying parts: root x,y, tip x,y, half width, reach, waves along the part, speed. Fractions of the picture, reach and
 // widths in picture heights. chest: x, y, radius, depth of a breath. foot: where the picture touches the ground.
@@ -8,6 +8,7 @@ export const looks={
     [.42,.56,.31,.76,.1,.02,.5,1.9],[.63,.58,.7,.77,.06,.014,.5,2.2]]},
   1:{chest:[.6,.45,.2,.006],sway:[[.55,.12,.24,.4,.13,.03,.7,8],[.55,.12,.21,.28,.06,.035,1,10],[.5,.53,.16,.64,.13,.035,.8,9]]},
   2:{chest:[.6,.45,.2,.006],sway:[[.55,.12,.27,.4,.13,.03,.7,8],[.55,.12,.21,.28,.06,.035,1,10],[.52,.52,.2,.58,.13,.035,.8,9]]},
+  3:{chest:[.48,.44,.2,.006],sway:[[.5,.1,.48,.47,.12,.02,.6,7],[.49,.09,.32,.36,.06,.032,1,9],[.42,.5,.35,.72,.1,.02,.6,8],[.52,.52,.7,.73,.09,.026,.7,8]]},
   4:{foot:.87,chest:[.62,.6,.26,.014],sway:[[.44,.74,.24,.3,.27,.045,.35,1.7],[.62,.38,.595,.25,.05,.014,.1,3.7],
     [.77,.38,.76,.24,.045,.01,.1,2.9],[.775,.6,.775,.68,.035,.009,.1,2.6]]},
   7:{foot:.86,chest:[.45,.52,.26,.012],sway:[[.36,.36,.49,.24,.07,.014,.4,2.3],[.47,.45,.59,.26,.07,.016,.5,2],
@@ -65,8 +66,35 @@ export const gifts={
   18:{move:'slam',ink:'jade',mark:'shell',boons:['shield','break']},
   19:{move:'pounce',ink:'silk',mark:'web',boons:['heal','gather']},
 }
-const inkOf=id=>({1:'bolt',2:'water',5:'fire',9:'leaf'}[id] ??
-  (id>=10 && id<15 || id>=60 && id<65 || id>=100 && id<105 ? ['leaf','fire','gold','gold','water'][id%5] : 'gold'))
+// Both emblems of two companions that belong together and what their bond brings, in step with `pairArts` in rules.mjs.
+export const duets={
+  guard:{on:{4:'hero',13:'hero'},boons:['shield']},
+  break:{on:{7:'foe',11:'foe'},boons:['break']},
+  charge:{on:{8:'hero',10:'hero'},boons:['gather']},
+  mist:{on:{17:'hero',15:'foe'},boons:['shield','break']},
+  tide:{on:{8:'hero',18:'hero'},boons:['shield','gather']},
+  stitch:{on:{19:'hero',18:'foe'},boons:['break','heal']},
+}
+// Moves come in tens, one ten for each kind of fight (see `moves` in rules.mjs): the first number and the colours in turn.
+const five=['leaf','fire','gold','gold','water'], compass=['water','jade','bolt','spirit','fire','gold','water','star']
+const sets=[[160,['gold','bolt','water','water','jade','fire','spirit','star']],
+  [140,['water','gold','leaf','leaf','gold','fire','fire','gold','gold','gold','gold','water']],
+  [110,['leaf','fire','gold','water'].flatMap(season=>Array(6).fill(season))],
+  [100,five],[90,compass],[80,['silk']],[70,['moon']],[60,five],[50,compass],[40,['spirit']],[30,['jade']],[20,['water','leaf','fire','gold']],[10,five]]
+function inkOf(id) {
+  if (id<10) return {1:'bolt',2:'water',5:'fire',9:'leaf'}[id] ?? 'gold'
+  const [from,list]=sets.find(([from])=>id>=from)
+  return list[(id-from)%list.length]
+}
+// What is heard when somebody sets off, when the blow lands, when the opponent answers and at the end of a fight.
+// The names are those of `effects` in score.mjs.
+export function voices(id,b,ally,foe) {
+  const {ink,boons}=gifts[ally], joint=id===8, art=id===15, heal=id===9
+  return {start:heal?[]:[joint || art?'rise':'dash'],
+    hit:heal?['heal']:art?[ink,...boons]:joint?[...new Set(['spirit',ink])]:[inkOf(id)],
+    back:b.received?[{surge:'splash',slam:'quake'}[looks[foe].act] ?? 'blow']:[],
+    end:b.enemy?[]:['calm']}
+}
 
 const PARTS=8, PAD=.14 // Room around the picture so that a swaying tip is not cut off.
 const vertex=`#version 300 es
@@ -91,11 +119,18 @@ void main(){
   p-=move+k*near*b*chest.w*4.+vec2(0,-b*chest.w*near);
   vec2 uv=vec2(p.x/aspect,p.y);
   if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){c=vec4(0);return;}
-  c=texture(pic,uv);c.rgb=min(c.rgb+flash*c.a,vec3(c.a));
+  c=texture(pic,uv,-.7);c.rgb=min(c.rgb+flash*c.a,vec3(c.a));
 }`
 
-// One canvas and one graphics context per role, reused by every fight.
+// One canvas and one graphics context per role, shared by every fight and by the map.
 const cast={}
+const bare=f=>{
+  f.box?.classList.remove('live')
+  f.box?.style.removeProperty('background-image')
+  f.box?.style.removeProperty('animation')
+  f.canvas.remove()
+  f.shade.remove()
+}
 function figure(role) {
   const canvas=document.createElement('canvas'), g=canvas.getContext('webgl2',{antialias:false})
   if (!g) throw Error('WebGL 2 is not available')
@@ -117,7 +152,7 @@ function figure(role) {
   g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
   const at=Object.fromEntries(['line','how','chest','aspect','time','gust','flash'].map(n=>[n,g.getUniformLocation(program,n)]))
   let poses={}, clock=Math.random()*9
-  const f={canvas,box:null,look:plain,gust:1,flash:0,
+  const f={canvas,box:null,look:plain,gust:1,flash:0,zoom:1,
     wear(n,pictures) {
       for (const {texture} of Object.values(poses)) g.deleteTexture(texture)
       poses={}
@@ -139,6 +174,7 @@ function figure(role) {
         top:(100-f.tall)/2-f.tall*PAD+'%',height:f.tall*(1+PAD*2)+'%'})
     },
     pose(id) {
+      f.on=id
       const {sway,chest}={...plain,...looks[id]}, line=new Float32Array(PARTS*4), how=new Float32Array(PARTS*4)
       sway.forEach((part,i)=>{ line.set(part.slice(0,4),i*4); how.set(part.slice(4),i*4) })
       g.uniform4fv(at.line,line)
@@ -147,14 +183,18 @@ function figure(role) {
       g.uniform1f(at.aspect,poses[id].aspect)
       g.bindTexture(g.TEXTURE_2D,poses[id].texture)
     },
-    draw(dt) {
-      const r=Math.min(devicePixelRatio || 1,2), w=Math.round(canvas.offsetWidth*r), h=Math.round(canvas.offsetHeight*r)
-      if (!w || !h) return
+    // Finer than the screen: at the plain size of an ordinary monitor faces turn soft.
+    fit() {
+      const r=Math.min((devicePixelRatio || 1)*f.zoom*1.5,2), w=Math.round(canvas.offsetWidth*r), h=Math.round(canvas.offsetHeight*r)
+      if (!w || !h) return false // Not on screen yet.
       if (canvas.width!==w || canvas.height!==h) {
         canvas.width=w
         canvas.height=h
         g.viewport(0,0,w,h)
       }
+      return true
+    },
+    draw(dt) {
       clock+=dt*(.75+.25*f.gust)
       f.gust+=(1-f.gust)*Math.min(1,dt*3)
       f.flash*=Math.exp(-dt*14)
@@ -164,9 +204,7 @@ function figure(role) {
       g.drawArrays(g.TRIANGLE_STRIP,0,4)
     }}
   canvas.addEventListener('webglcontextlost',()=>{
-    f.box?.classList.remove('live')
-    canvas.remove()
-    f.shade.remove()
+    bare(f)
     cast[role]=null
   })
   f.shade=document.createElement('i')
@@ -178,8 +216,8 @@ async function pictures(n,url) {
   image.src=url
   await image.decode()
   if (n>7) return {[n]:image}
-  // The first eight figures share one sheet of four by two cells. The hero brings his two running poses.
-  return Object.fromEntries((n?[n]:[0,1,2]).map(i=>{
+  // The first eight figures share one sheet of four by two cells. The hero brings his running poses.
+  return Object.fromEntries((n?[n]:[0,1,2,3]).map(i=>{
     const cell=document.createElement('canvas'), size=cell.width=cell.height=Math.floor(image.width/4)
     cell.getContext('2d').drawImage(image,i%4*image.width/4,(i>>2)*image.height/2,image.width/4,image.height/2,0,0,size,size)
     return [i,cell]
@@ -198,20 +236,28 @@ function enter(el) {
   loop=requestAnimationFrame(frame)
   for (const role of roles) void join(role)
 }
-async function join(role) {
-  if (!scene) return
-  cast[role]?.canvas.remove()
-  const box=scene.querySelector('.'+role), n=Number(box.className.match(/\ba(\d+)/)[1])
+const picture=box=>Number(box.className.match(/\ba(\d+)/)[1])
+async function join(role,box=scene?.querySelector('.'+role)) {
+  if (!box) return
+  if (cast[role]) bare(cast[role])
+  const n=role==='fighter'?0:picture(box)
   try {
-    const f=cast[role] ??= figure(role), set=await pictures(n,getComputedStyle(box).backgroundImage.slice(5,-2))
-    if (box!==scene?.querySelector('.'+role) || !box.classList.contains('a'+n) || cast[role]!==f) return
+    const f=cast[role] ??= figure(role), turn=f.turn={}, set=await pictures(n,getComputedStyle(box).backgroundImage.slice(5,-2))
+    // Somebody else took this place, or the fight is over.
+    if (f.turn!==turn || cast[role]!==f) return
     f.wear(n,set)
     f.box=box
+    f.zoom=1
+    f.fitted=f.pace=0
     box.append(f.canvas)
-    scene.prepend(f.shade)
+    if (scene) scene.prepend(f.shade)
+    f.fit()
     f.draw(0)
+    f.canvas.style.transform=''
+    // Without its picture and its own animation the box costs nothing when it moves.
+    box.style.backgroundImage=box.style.animation='none'
     box.classList.add('live')
-    ground(f)
+    if (scene) ground(f)
   } catch {
     return // The still picture is already on screen.
   }
@@ -220,11 +266,52 @@ function leave() {
   skip(true)
   cancelAnimationFrame(loop)
   for (const role of roles) if (cast[role]) {
-    cast[role].box?.classList.remove('live')
-    cast[role].canvas.remove()
-    cast[role].shade.remove()
+    bare(cast[role])
+    cast[role].turn=null
   }
   scene=null
+  due={}
+}
+// On the map the hero and the companion follow the steps of the game. pace: 0 at rest to 1 at a run.
+// pose: picture of the hero. True once the figure is drawn here, so that its box needs no other picture.
+let due={}
+function stroll(role,box,pace,dt,zoom,pose) {
+  if (still()) {
+    if (due[role]!==undefined) leave()
+    return false
+  }
+  const f=cast[role], n=role==='fighter'?0:picture(box)
+  if (due[role]!==n) {
+    due[role]=n
+    void join(role,box)
+    return false
+  }
+  if (!f?.canvas.isConnected) return false
+  // At rest half the pictures are enough, as in a fight.
+  f.rest=(f.rest || 0)+dt
+  if (!pace && f.pace<.02 && f.rest<.03) return true
+  dt=f.rest
+  f.rest=0
+  if (!pace!==!f.goal) f.gust=1.9 // Hair and cloth swing on after a start and a stop.
+  f.goal=pace
+  f.pace+=(pace-f.pace)*Math.min(1,dt*10)
+  f.step=(f.step || 0)+dt*f.pace*12
+  f.zoom=zoom
+  if (f.fitted!==zoom && f.fit()) f.fitted=zoom
+  if (role==='fighter') {
+    if (f.on!==pose) f.pose(pose)
+    f.canvas.style.transform=`translateY(${(-Math.abs(Math.sin(f.step*1.69))*3.6*f.pace).toFixed(2)}%)` // One hop for each step.
+  } else {
+    // Dragon and birds glide, the others hop. All look to the left in their pictures, only the fox to the right.
+    // Fox and stag keep the lighter step that they earn with the old bells.
+    const p=f.pace, ahead=n===4?1:-1, {act}=f.look, light=box.parentNode.classList.contains('echo')
+    const glides=['surge','dive'].includes(act) || light && n===15, high=act==='slam'?4:light?13:8
+    const lift=glides?-3*p+Math.sin(f.step*.45)*3*p:-Math.abs(Math.sin(f.step))*high*p
+    const lean=glides?6*p:Math.sin(f.step*2)*high*.45*p
+    f.canvas.style.transform=`translateY(${lift.toFixed(2)}%) rotate(${(ahead*lean).toFixed(2)}deg)`
+  }
+  f.draw(dt)
+  return true
 }
 function ground(f) {
   const {offsetLeft:x,offsetTop:y,offsetWidth:w}=f.box, [dx=0,dy=0]=getComputedStyle(f.box).translate.split(' ').map(v=>parseFloat(v) || 0)
@@ -244,6 +331,7 @@ function frame(now) {
   if (ally) ally.canvas.style.transform=`translateY(${-Math.abs(Math.sin(t*1.6))*1.2}%)`
   if (foe) foe.canvas.style.transform=`translateY(${Math.sin(t*1.45)*1.7}%) rotate(${Math.sin(t*1.45+1.1)*1.1}deg)`
   for (const f of [hero,ally,foe]) if (f) {
+    f.fit()
     f.draw(dt)
     if (show) ground(f)
   }
@@ -418,11 +506,11 @@ function paint(dt) {
     for (const [x,y] of o.p) pen.lineTo(x,y)
     pen.stroke()
   }
-  for (const o of signs) {
+  for (const o of signs) if (o.t>0) {
     const q=o.t/o.life
     pen.save()
     pen.translate(o.x,o.y)
-    pen.scale(o.r*(.9+q*.2),o.r*(.9+q*.2))
+    pen.scale(o.r*(.9+q*.2)*(o.flip?-1:1),o.r*(.9+q*.2))
     pen.lineCap=pen.lineJoin='round'
     // A wide soft layer below a narrow bright one.
     for (const [width,alpha,color] of [[.13,.28,o.c[2]],[.04,.75,o.c[0]]]) {
@@ -455,21 +543,25 @@ const flights={
   cast:(dx,dy,k)=>[[230,4*k,-34*k,-6,1.14,1.14,'ease-in-out'],[430,10*k,-40*k,7,1.2,1.2,'ease-in-out'],[700]],
   slam:(dx,dy,k)=>[[230,6*k,-92*k,-9,1.1,1.1,'cubic-bezier(.7,0,1,.5)'],[330,6*k,0,0,1.24,.8,'ease-out'],[450,6*k,0,0,1.02,1],[650]],
 }
-// Plays one turn and resolves when both sides are back, or at once when the player taps. Null: show the still version.
-function play(id,b,strike) {
-  if (!ready() || show || still()) return null
+// How a new companion arrives, same steps.
+const arrivals={
+  leap:k=>[[0,-150*k,-46*k,-16,.96,1.08,'ease-out'],[130,-78*k,-112*k,-4,1,1,'ease-in'],[280,0,0,6,1.15,.8,'ease-out'],[400,0,-15*k,-3,.97,1.05,'ease-in-out'],[520]],
+  glide:k=>[[0,-170*k,-130*k,-20,1,1,'cubic-bezier(.2,.6,.4,1)'],[280,8*k,-12*k,7,1.06,.97,'ease-in-out'],[520]],
+  slam:k=>[[0,-34*k,-190*k,-9,.96,1.06,'cubic-bezier(.6,0,1,.6)'],[280,0,0,0,1.22,.78,'ease-out'],[400,0,0,0,.98,1.04,'ease-in-out'],[520]],
+}
+// Everything one performance needs. All times count from run().
+function stagehand(free=false) {
   // Added together with the change of classes: a new element later on would make slow phones restyle the page mid-blow.
   if (!sky) {
     sky=document.createElement('canvas')
     sky.className='sparks'
   }
   scene.append(sky)
-  const hero=cast.fighter, ally=cast.ally, foe=cast.monster
-  const k=Math.min(1.25,Math.max(.55,foe.box.offsetWidth/380)), art=id===15, joint=id===8, spirit=art || joint, heal=id===9
-  const gift=gifts[ally.n], ink=spirit?gift.ink:inkOf(id), won=!b.enemy
-  const hit=heal?80:spirit?430:300, blow=hit+150, home=blow+(foe.look.act==='slam'?610:700)
-  const tracks=new Map(roles.map(r=>[cast[r],[[0]]])), timers=[], moves=[]
+  const hero=cast.fighter, ally=cast.ally, foe=cast.monster, k=Math.min(1.25,Math.max(.55,foe.box.offsetWidth/380))
+  const tracks=new Map(roles.map(r=>[cast[r],[]])), timers=[], moves=[]
   const go=(f,...steps)=>tracks.get(f).push(...steps), cue=(at,fn)=>timers.push(setTimeout(fn,at))
+  let bow, resolve
+  const done=new Promise(r=>{ resolve=r })
   const say=(f,text,color,id='#damage')=>{
     const label=scene.querySelector(id), [x,y]=point(f,.45,f===foe?.27:.14) // Below the label that announces the next move.
     label.textContent=text
@@ -483,14 +575,62 @@ function play(id,b,strike) {
   const shake=n=>moves.push(scene.animate([[0,0,1],[-6*n,4*n,1.012],[5*n,-3*n,1.01],[-2*n,n,1.004],[0,0,1]].map(
     ([x,y,s])=>({transform:`translate(${x*k}px,${y*k}px) scale(${s})`})),{duration:240}))
   const trail=(f,from,to,color)=>{ for (let t=from;t<to;t+=38) cue(t,()=>ghost(f,color)) }
+  // What a move or a bond brings besides a blow.
+  const bless=(boons,ink)=>{
+    const heart=point(hero,.5,.55), [x,y]=point(foe,.34,.5)
+    if (boons.includes('heal')) mend()
+    if (boons.includes('shield')) rings.push({x:heart[0],y:heart[1],t:0,life:.6,c:inks[ink][0],r:115*k})
+    if (boons.includes('gather')) for (const [a,z] of around(20,130*k)) stream([heart[0]+a,heart[1]+z],heart,1,inks[ink],.45,4.5*k)
+    if (boons.includes('break')) {
+      rings.push({x,y,t:0,life:.5,c:inks.gold[0],r:210*k})
+      spray(x,y,26,inks.gold,{speed:520*k,fall:700,size:5*k,life:.6})
+      foe.flash=.36
+    }
+  }
+  const run=won=>{
+    const total=Math.max(...[...tracks.values()].map(list=>list.at(-1)?.[0] ?? 0))+20
+    for (const [f,list] of tracks) if (list.length) {
+      const down=won && f===foe, played=f.box.animate([...list[0][0]?[[0]]:[],...list,[total,...down?list.at(-1).slice(1):[]]].map(([t,x=0,y=0,turn=0,w=1,h=1,easing='linear'])=>
+      ({offset:t/total,translate:x+'px '+y+'px',rotate:turn+'deg',transform:`scale(${w},${h})`,easing})),{duration:total,fill:down?'forwards':'none'})
+      if (down) bow=played
+      else moves.push(played)
+    }
+    cue(total,()=>show?.end())
+    return done
+  }
+  // free: the next move may begin at any time and ends this one.
+  show={free,start:performance.now(),end() {
+    timers.forEach(clearTimeout)
+    moves.forEach(m=>m.cancel())
+    bow?.finish() // Stays down until the scene closes.
+    for (const el of scene.querySelectorAll('#damage,#gained')) el.removeAttribute('style')
+    scene.querySelector('.leaving')?.remove()
+    ally.box.style.removeProperty('opacity')
+    hero.pose(0)
+    show=null
+    for (const r of roles) if (cast[r]) ground(cast[r])
+    resolve()
+  }}
+  return {hero,ally,foe,k,go,cue,moves,say,mend,shake,trail,bless,run}
+}
+// Plays one turn and resolves when both sides are back, or at once when the player taps. Null: show the still version.
+// hear(part): plays that part of `voices`.
+function play(id,b,hear) {
+  if (show?.free) show.end()
+  if (!ready() || show || still()) return null
+  const {hero,ally,foe,k,go,cue,say,mend,shake,trail,bless,run}=stagehand()
+  const art=id===15, joint=id===8, spirit=art || joint, heal=id===9
+  const gift=gifts[ally.n], ink=spirit?gift.ink:inkOf(id), won=!b.enemy
+  const hit=heal?80:spirit?430:300, blow=hit+150, home=blow+(foe.look.act==='slam'?610:700)
 
   if (heal) {
     go(hero,[140,0,-9*k,0,.98,1.03,'ease-in-out'],[330])
-    cue(0,strike)
     mend()
+    cue(0,()=>hear('hit'))
     cue(hit,()=>say(hero,'＋'+b.gain,'#b9ffd9'))
   } else {
     const target=point(foe,.36,.45), way=(f,[x,y],[a,z])=>[x-point(f,a,z)[0],y-point(f,a,z)[1]]
+    cue(spirit?60:20,()=>hear('start'))
     if (spirit) {
       const move=joint?'leap':gift.move, away=move!=='cast' && move!=='slam'
       go(ally,...flights[move](...way(ally,target,[.5,.5]),k))
@@ -506,44 +646,38 @@ function play(id,b,strike) {
     }
     if (!spirit || joint) {
       const at=hit-300, dx=way(hero,point(foe,.2,0),[.92,0])[0], dy=-18*k
-      go(hero,[at],[at+110,-12*k,3*k,0,1.05,.94,'cubic-bezier(.4,0,.9,.6)'],[hit,dx,dy,11,1.05,1.05],[at+360,dx,dy,11,1.05,1.05,'ease-in-out'],
+      if (at) go(hero,[at])
+      go(hero,[at+110,-12*k,3*k,0,1.05,.94,'cubic-bezier(.4,0,.9,.6)'],[hit,dx,dy,11,1.05,1.05],[at+360,dx,dy,11,1.05,1.05,'ease-in-out'],
         [at+480,dx*.42,-50*k,-7],[at+600,0,0,0,1.06,.91],[at+670])
       cue(at+110,()=>{ hero.pose(1); hero.gust=1.6 })
       cue(at+205,()=>hero.pose(2))
       cue(at+360,()=>hero.pose(0))
       trail(hero,at+130,hit,inks[ink][0])
     }
-    if (joint) cue(0,strike)
-    cue(hit,()=>strike(joint))
+    cue(hit,()=>hear('hit'))
     go(foe,[hit],[hit+70,28*k,-6*k,4.5,1,1,'ease-out'],[blow,8*k,0,1,1,1,'ease-in-out'])
     // Stories end with a creature that calms down, not with one that dies: it lowers its head and light drifts off.
     if (won) {
       const rest=[2*k,(foe.look.act==='dive'?26:4)*k,-12,1.05,.85]
       go(foe,[blow+380,...rest],[blow+600,...rest])
+      cue(blow+60,()=>hear('end'))
       for (let t=blow;t<blow+520;t+=34) cue(t,()=>{
         foe.gust=.35
         spray(...point(foe,between(.15,.9),between(.25,.85)),5,inks.spirit,{speed:40,up:95,fall:-80,size:5*k,life:.9})
       })
     } else if (!b.received) go(foe,[hit+260])
     cue(hit,()=>{
-      const [x,y]=point(foe,.34,.5), boons=art?gift.boons:[], heart=point(hero,.5,.55)
+      const [x,y]=point(foe,.34,.5), boons=art?gift.boons:[]
       if (joint) burst('spirit',x,y,k*1.15)
       burst(ink,x,y,k,!spirit)
       foe.flash=.3
       foe.gust=1.8
       shake(spirit?1.2:.8)
       if (art) {
-        const own=boons.includes('heal') || boons.includes('shield'), [a,z]=own?heart:point(foe,.4,.5)
+        const own=boons.includes('heal') || boons.includes('shield'), [a,z]=own?point(hero,.5,.55):point(foe,.4,.5)
         signs.push({mark:gift.mark,c:inks[ink],x:a,y:z,t:0,life:.75,r:(own?122:125)*k})
       }
-      if (boons.includes('heal')) mend()
-      if (boons.includes('shield')) rings.push({x:heart[0],y:heart[1],t:0,life:.6,c:inks[ink][0],r:115*k})
-      if (boons.includes('gather')) for (const [a,z] of around(20,130*k)) stream([heart[0]+a,heart[1]+z],heart,1,inks[ink],.45,4.5*k)
-      if (boons.includes('break')) {
-        rings.push({x,y,t:0,life:.5,c:inks.gold[0],r:210*k})
-        spray(x,y,26,inks.gold,{speed:520*k,fall:700,size:5*k,life:.6})
-        foe.flash=.36
-      }
+      bless(boons,ink)
       if (b.damage) say(foe,'−'+b.damage,'#fff3cf')
       if (b.gain) say(hero,'＋'+b.gain,'#b9ffd9','#gained')
     })
@@ -566,34 +700,69 @@ function play(id,b,strike) {
       hero.flash=.3
       hero.gust=ally.gust=1.8
       shake(1.2)
-      strike(true)
+      hear('back')
       say(hero,'−'+b.received,'#ffb59a')
     })
   }
-  const total=Math.max(...[...tracks.values()].map(list=>list.at(-1)[0]))+20
-  let bow
-  for (const [f,list] of tracks) if (list.length>1) {
-    const down=won && f===foe, played=f.box.animate([...list,[total,...down?list.at(-1).slice(1):[]]].map(([t,x=0,y=0,turn=0,w=1,h=1,easing='linear'])=>
-    ({offset:t/total,translate:x+'px '+y+'px',rotate:turn+'deg',transform:`scale(${w},${h})`,easing})),{duration:total,fill:down?'forwards':'none'})
-    if (down) bow=played
-    else moves.push(played)
+  return run(won)
+}
+// One companion leaves and the other leaps in with the bond of the two. change(): puts the new one in place.
+// type: the entry of `duets`, if they have one. gain: health it brings. hear(names): sounds of score.mjs.
+async function swap(change,type,gain,hear) {
+  const {on={},boons=[]}=duets[type] ?? {}
+  if (!ready() || show || still()) {
+    change()
+    void join('ally')
+    hear(['relay',...boons])
+    return
   }
-  return new Promise(done=>{
-    show={start:performance.now(),end() {
-      timers.forEach(clearTimeout)
-      moves.forEach(m=>m.cancel())
-      bow?.finish() // Stays down until the scene closes.
-      for (const el of scene.querySelectorAll('#damage,#gained')) el.removeAttribute('style')
-      hero.pose(0)
-      show=null
-      for (const r of roles) if (cast[r]) ground(cast[r])
-      done()
-    }}
-    cue(total,()=>show?.end())
+  const {hero,ally,foe,k,go,cue,moves,say,shake,bless,run}=stagehand(true), mine=show
+  const {offsetLeft:x,offsetTop:y,offsetWidth:w}=ally.box, scale=getComputedStyle(ally.box).scale, old=document.createElement('canvas'), ink=inks[gifts[ally.n].ink]
+  // From here on the old one is a picture that goes its own way.
+  ally.draw(0)
+  old.width=ally.canvas.width
+  old.height=ally.canvas.height
+  old.getContext('2d').drawImage(ally.canvas,0,0)
+  old.className='leaving'
+  Object.assign(old.style,{left:x+w*(-PAD)+'px',width:w*(1+PAD*2)+'px',top:y+w*((100-ally.tall)/2-ally.tall*PAD)/100+'px',height:w*ally.tall*(1+PAD*2)/100+'px'})
+  const away=scale.startsWith('-')?'1 1':'-1 1' // Turns round before it goes.
+  scene.append(old)
+  old.animate([{translate:'0 0',rotate:'0deg',scale,opacity:1,easing:'ease-in-out'},
+    {translate:`0 ${5*k}px`,rotate:'0deg',scale:away,opacity:1,offset:.32,easing:'cubic-bezier(.4,0,.8,.7)'},
+    {translate:`${-70*k}px ${-54*k}px`,rotate:'-7deg',scale:away,opacity:.9,offset:.66,easing:'linear'},
+    {translate:`${-180*k}px ${-40*k}px`,rotate:'-14deg',scale:away,opacity:0}],{duration:380,fill:'forwards'})
+  for (let t=60;t<330;t+=30) cue(t,()=>spray(x+w*(between(.2,.8)-t/700),y+w*between(.3,.8),3,ink,{speed:50,up:40,fall:-50,size:3*k}))
+  hero.gust=1.5
+  hear(['relay'])
+  change()
+  ally.box.style.opacity=0
+  await Promise.all([join('ally'),new Promise(done=>{ cue(200,done) })])
+  if (show!==mine) return
+  if (!ready()) return show.end()
+  const {act}=ally.look, kind=act==='slam'?act:act?'glide':'leap', land=280, bright=inks[gifts[ally.n].ink]
+  moves.push(ally.box.animate([{opacity:0},{opacity:1}],{duration:110}))
+  ally.gust=1.9
+  go(ally,...arrivals[kind](k),...type?[[land+660]]:[])
+  cue(land,()=>{
+    const [a,z]=point(ally,.5,.86)
+    spray(a,z,18,bright,{speed:150*k,up:50,fall:240,size:3.4*k,life:.45})
+    if (kind!=='glide') rings.push({x:a,y:z,t:0,life:.4,c:bright[0],r:(kind==='slam'?230:110)*k,flat:true})
+    if (kind==='slam') shake(.7)
+    hear(['land',...boons])
+    if (!type) return
+    // Two emblems at one place: the second one lies inside the first or crosses it.
+    Object.entries(on).forEach(([n,who],i,all)=>{
+      const {mark,ink}=gifts[n], [a,z]=who==='hero'?point(hero,.5,.55):point(foe,.4,.5), both=i && who===all[0][1]
+      signs.push({mark,c:inks[ink],x:a,y:z,t:-.1*i,life:.8,r:(both && who==='hero'?88:125)*k,flip:both})
+    })
+    bless(boons,gifts[ally.n].ink)
+    hero.gust=1.8
+    if (gain) say(hero,'＋'+gain,'#b9ffd9','#gained')
   })
+  void run()
 }
 // The tap that starts a move often comes in pairs, so the first moments cannot be skipped.
 function skip(now) {
   if (show && (now || performance.now()-show.start>180)) show.end()
 }
-export const arena={enter,join,play,skip,leave}
+export const arena={enter,play,swap,stroll,skip,leave}

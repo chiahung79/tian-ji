@@ -34,8 +34,8 @@ import {
   stance,
   turn,
 } from './rules.mjs'
-import { perform, tuneAt } from './score.mjs'
-import { arena } from './motion.mjs'
+import { perform, tuneAt, effect, stage } from './score.mjs'
+import { arena, voices } from './motion.mjs'
 const $ = (s) => document.querySelector(s)
 const icons = {
   gamepad: 'M7 6h10c3 0 4 5 5 10s-4 4-6 0H8c-2 4-7 5-6 0S4 6 7 6ZM6 11h5M8.5 8.5v5M16 10h.4M18 13h.4',
@@ -158,7 +158,7 @@ window.addEventListener('storage', (e) => {
     toast(blocked, 6000)
   }
 })
-// Short synthesized interface and impact effects. No external audio.
+// Short synthesized interface effects. No external audio.
 function sound(type = 'tap') {
   if (!s.sound || !window.AudioContext) return
   try {
@@ -168,7 +168,6 @@ function sound(type = 'tap') {
       drop: [1160, 780, 0.45], breeze: [340, 480, 0.8], chuckle: [720, 1030, 0.32],
       bell: [820, 812, 1.7],
       wind: [160, 700, 0.46],
-      hit: [185, 42, 0.32],
       tap: [510, 385, 0.065],
       bad: [148, 88, 0.23],
     }[type]
@@ -176,7 +175,7 @@ function sound(type = 'tap') {
     for (const factor of type === 'bell' ? [1, 1.51, 2.47] : [1]) {
       const o = ctx.createOscillator(),
         gain = ctx.createGain()
-      o.type = type === 'hit' ? 'triangle' : 'sine'
+      o.type = 'sine'
       o.frequency.setValueAtTime(from * factor, time)
       o.frequency.exponentialRampToValueAtTime(to * factor, time + duration)
       gain.gain.setValueAtTime(0.001, time)
@@ -186,6 +185,18 @@ function sound(type = 'tap') {
       o.start()
       o.stop(time + duration)
     }
+  } catch {
+    return
+  }
+}
+// Sounds of a fight, by the names in score.mjs. An empty list only gets everything ready.
+function hear(names, late = 0) {
+  if (!s.sound || !window.AudioContext) return
+  try {
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') void ctx.resume()
+    stage(ctx)
+    for (const name of names) effect(ctx, name, late)
   } catch {
     return
   }
@@ -813,6 +824,7 @@ function refresh() {
     (s.map === 2 && s.finale ? (s.finale === '燈' ? ' lanterns' : ' moonlit') : '')
   $('#pet').hidden = !s.fox
   $('#pet i').className = 'actor a' + petId()+' form'+s.forge.forms[pets.indexOf(s.companion)]
+  stride(0)
   $('#pet').className = 'entity pet' + ['月白', '金桂', '青竹'].indexOf(s.bond)
   $('#pet').classList.toggle('echo',!!(s.ties & ({fox:1,stag:2}[s.companion] || 0)))
   $('#place').textContent = (s.lamps.trip?'歸燈夜・':'')+places[s.map] + (s.map === 9 ? '・'+seasons[s.season] : s.map === 5 ? '・' + hours[s.hour] : '')
@@ -875,11 +887,20 @@ function near() {
     .filter((p) => Math.hypot(s.x - p.px, s.y - p.py) < 92 || distance(p, s) < 125)
     .sort((a, b) => distance(a, s) - distance(b, s))[0]
 }
+let nearLabel = ''
 function updateNearby() {
   const o = near(),
     el = $('#action')
-  el.hidden = !o || path.length > 0
-  if (o) el.innerHTML = '<kbd>E</kbd> ' + o.label + '　›'
+  // Runs in every step, so it leaves the page alone unless something else is near.
+  const label = o && !path.length ? '<kbd>E</kbd> ' + o.label + '　›' : ''
+  if (label === nearLabel && el.hidden === !label) return
+  nearLabel = label
+  el.hidden = !label
+  if (label) el.innerHTML = label
+}
+// Sets a style variable only when it changes: even the same value makes the browser restyle the element.
+function vary(el, name, value) {
+  if (el.style.getPropertyValue(name) !== String(value)) el.style.setProperty(name, value)
 }
 function camera() {
   const w = field.clientWidth,
@@ -887,8 +908,8 @@ function camera() {
   zoom = Math.max(w / 1672, h / 941, Math.min(0.78, Math.max(0.61, h / 1100)))
   const dx = Math.min(0, Math.max(w - 1672 * zoom, w * 0.5 - s.x * zoom))
   const dy = Math.min(0, Math.max(h - 941 * zoom, h * 0.56 - s.y * zoom))
-  world.style.transform = `translate(${dx}px,${dy}px) scale(${zoom})`
-  world.style.setProperty('--ui', Math.max(0.85, Math.min(1.75, 0.9 / zoom)))
+  $('#view').style.transform = `translate(${dx}px,${dy}px) scale(${zoom})`
+  vary(world, '--ui', Math.max(0.85, Math.min(1.75, 0.9 / zoom)))
   for (const [el, p] of [
     [$('#hero'), s],
     [$('#pet'), pet],
@@ -899,6 +920,13 @@ function camera() {
 }
 function axis(a, b) {
   return Number(keys.has(a) || keys.has(b))
+}
+// The two figures on the map move with the steps of the game. pose: picture of the hero; spirit: 0 at rest, 1 at a run.
+let drawn = false
+function stride(dt, pose = 0, spirit = 0) {
+  if (!play || battle) return
+  drawn = arena.stroll('fighter', $('#hero i'), Number(pose > 0), dt, zoom, pose)
+  if (s.fox) arena.stroll('ally', $('#pet i'), spirit, dt, zoom)
 }
 let last = 0,
   frame = ''
@@ -925,7 +953,7 @@ function tick(now) {
     (!s.fox || distance(s, pet) <= 85) &&
     !s.chase
   )
-    return
+    return stride(dt)
   const step = dt * 365
   let dx = axis('d', 'arrowright') - axis('a', 'arrowleft') + stick[0],
     dy = axis('s', 'arrowdown') - axis('w', 'arrowup') + stick[1]
@@ -934,7 +962,7 @@ function tick(now) {
   if (dx || dy) {
     path = []
     target = ''
-    $('#ring').hidden = true
+    if (!$('#ring').hidden) $('#ring').hidden = true
     const len = Math.hypot(dx, dy)
     dx *= step / len
     dy *= step / len
@@ -955,34 +983,35 @@ function tick(now) {
   dx = s.x - startX
   dy = s.y - startY
   const moving = !!(dx || dy)
+  const pose = !moving ? 0 : dy < -Math.abs(dx) * 1.6 ? 3 : 1 + (Math.floor(now / 155) % 2)
   if (moving || walked || target) {
     const hero = $('#hero i')
-    const next = moving
-      ? 'actor running a' + (dy < -Math.abs(dx) * 1.6 ? 3 : 1 + (Math.floor(now / 155) % 2))
-      : 'actor a0'
+    const next = moving ? 'actor running a' + (drawn ? 1 : pose) : 'actor a0'
     if (next !== frame || hero.className !== next) {
       hero.className = next
       frame = next
     }
-    hero.style.setProperty('--flip', dx < 0 ? '-1' : '1')
+    vary(hero, '--flip', dx < 0 ? '-1' : '1')
     walked = walked || moving
     if (!path.length && !keys.size && !stick[0] && !stick[1]) {
       const id = target
       stop()
       if (id) interact(id)
     }
-    camera()
     updateNearby()
   }
   const gap = distance(s, pet)
   if (!battle && !modal.open && s.chase && distance(light, s) < 73) catchLight()
-  if (s.fox && gap > 85 && dt > 0) {
-    const speed = Math.min((gap - 84) / gap, dt * 6)
+  const trails = s.fox && gap > 85 && dt > 0
+  if (trails) {
+    // Falls back a little at a run and catches up gently.
+    const speed = ((gap - 84) / gap) * (1 - Math.exp(-dt * 7))
     pet.x += (s.x - pet.x) * speed
     pet.y += (s.y - pet.y) * speed
-    $('#pet i').style.setProperty('--flip', (s.x < pet.x) !== (s.companion !== 'fox') ? '-1' : '1')
-    camera()
+    vary($('#pet i'), '--flip', (s.x < pet.x) !== (s.companion !== 'fox') ? '-1' : '1')
   }
+  if (moving || trails) camera()
+  stride(dt, pose, trails ? Math.min(1, (gap - 84) / 52) : 0)
 }
 $('#camera').addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || e.target.closest('button')) return
@@ -3710,15 +3739,17 @@ function fight(encounter) {
   $('#duel').innerHTML =
     `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally form'+battle.form)}${avatar(battle.orbit?9:battle.harvest?10:battle.flight?9:battle.tower?20:battle.bridge?25:battle.glaze?(battle.palace?24:10):battle.frost?(battle.lake?23:7):battle.spring?(battle.lotus?22:18):battle.furnace?forgeActors[battle.level]:battle.quay?20:battle.silk ? 19 : battle.lunar ? 18 : battle.rain ? 17 : battle.sand ? 15 : battle.wind ? 13 : battle.marsh ? 11 : battle.machine ? 10 : s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b><b id="gained"></b></div><div id="fightHud"></div>`
   arena.enter($('.combatScene'))
+  hear([])
   fightHud()
 }
 function switchSpirit() {
   const next = relay(battle)
   if (!next) return
+  const bond = pairArt(battle.companion, next.companion), gain = next.hp - battle.hp
   battle = next
-  $('.combatScene .ally').className = 'actor ally a' + sprites[pets.indexOf(next.companion)]+' form'+next.form
-  void arena.join('ally')
-  sound('wind')
+  void arena.swap(() => {
+    $('.combatScene .ally').className = 'actor ally a' + sprites[pets.indexOf(next.companion)]+' form'+next.form
+  }, bond?.type, gain, hear)
   fightHud()
 }
 function battleSquare(b,weak) {
@@ -3844,12 +3875,14 @@ function cast(id) {
   animating = true
   battle = b
   const el = $('.combatScene')
-  const strike = received => sound(received ? 'hit' : id === 9 ? 'bell' : id === 8 ? 'wind' : 'hit')
-  const staged = arena.play(id, b, strike)
+  const shown = role => Number(el.querySelector('.' + role).className.match(/\ba(\d+)/)[1])
+  const heard = voices(id, b, shown('ally'), shown('monster'))
+  const staged = arena.play(id, b, part => hear(heard[part]))
   el.className = 'combatScene fx fx' + id + (b.received ? ' counter' : '') + (staged ? ' staged' : '')
   if (!staged) {
     $('#damage').textContent = b.damage ? '−' + b.damage : '＋' + b.gain
-    strike()
+    hear(heard.hit)
+    hear([...heard.back, ...heard.end], 0.35)
   }
   function settle() {
       if (b.enemy && b.hp) {
@@ -6865,7 +6898,7 @@ function command(cmd) {
         <h3>《天機》企劃與創作　Old Siao</h3>
         <p>Old Siao 構思了《天機》的世界與玩法方向，將東方玄學、靈獸養成與知識傳承融入單機冒險。</p>
         <h3>AI 輔助製作</h3>
-        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂由 Claude Code 協助作曲，遊玩時以程式即時合成，未使用取樣。</p>
+        <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂和戰鬥音效由 Claude Code 協助製作，遊玩時以程式即時合成，未使用取樣。</p>
         <h3 lang="en">Copyright © ${year} Old Siao. All rights reserved.</h3>
         <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
         <small>第三方套件依各自授權條款使用。現為公開試玩版。</small>

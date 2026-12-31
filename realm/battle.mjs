@@ -1,4 +1,4 @@
-// Isolated browser contexts, the save-free sparring match and one synthetic save. Checks how a fight moves, never what it scores.
+// Isolated browser contexts, the save-free sparring match and one synthetic save. Checks how figures move, never what a fight scores.
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { fresh, usable } from './rules.mjs'
@@ -130,6 +130,108 @@ const skipping=async()=>{
   await g.close()
   console.log('PASS | one tap skips to the result without spending another turn')
 }
+// The companions change places in front of the player, who does not have to wait for it.
+const swapping=async()=>{
+  const g=await open()
+  await g.tap('sparPair.0')
+  await g.alive(3)
+  const seen=await g.page.evaluate(async()=>{
+    const q=s=>document.querySelector('.combatScene '+s), pause=()=>new Promise(requestAnimationFrame), start=performance.now()
+    const before=q('.ally').className, place=q('.ally').offsetLeft
+    document.querySelector('[data-do="relay"]').click()
+    const seen={changed:q('.ally').className!==before,left:q('.leaving')?.getAnimations().length ?? 0,from:0,emblem:false}
+    while (performance.now()-start<15000 && !(seen.from && seen.emblem && !q('.leaving') && !q('.ally').getAnimations().length)) {
+      await pause()
+      seen.from ||= Math.hypot(...(q('.ally').getAnimations().find(a=>a.effect.getKeyframes()[0].translate)?.effect.getKeyframes()[0].translate ?? '0').split(' ').map(parseFloat))
+      // The bond shows on the hero, in the layer that holds the effects.
+      const sky=q('.sparks'), hero=q('.fighter'), r=sky?.width/sky?.offsetWidth
+      if (seen.from && sky && !seen.emblem) seen.emblem=sky.getContext('2d')
+        .getImageData((hero.offsetLeft+hero.offsetWidth*.1)*r,(hero.offsetTop-sky.offsetTop)*r,hero.offsetWidth*.8*r,hero.offsetHeight*.8*r).data.filter((v,i)=>i%4===3 && v>60).length>150
+    }
+    return {...seen,over:!q('.leaving') && getComputedStyle(q('.ally')).opacity==='1' && q('.ally').offsetLeft===place}
+  })
+  assert.ok(seen.changed)
+  assert.ok(seen.left,'the old companion vanishes without leaving')
+  assert.ok(seen.from>40,'the new companion is suddenly there')
+  assert.ok(seen.emblem,'the bond of the two is only a line of text')
+  assert.ok(seen.over,'something of the change stays behind')
+  await g.tap('endSpar')
+  await g.tap('sparPair.3')
+  await g.alive(3)
+  const before=await g.round()
+  await g.page.evaluate(()=>document.querySelector('[data-do="relay"]').click())
+  await g.play(0)
+  if (await g.page.locator('dialog[open]').count()) await g.tap('close')
+  assert.equal(await g.round(),before+1,'the change makes the player wait')
+  assert.equal(await g.page.locator('.leaving').count(),0)
+  assert.equal(await g.page.locator('.combatScene .ally').evaluate(el=>getComputedStyle(el).opacity),'1')
+  await g.close()
+  console.log('PASS | one companion leaves, the other leaps in with their bond, and the next move need not wait')
+}
+// On the map only the hero and the companion come alive.
+const walking=async()=>{
+  const save={...afterMoon(fresh()),map:1,x:838,y:457}, g=await open('no-preference',true,save)
+  await g.tap('start')
+  const figures=n=>g.page.waitForFunction(n=>[...document.querySelectorAll('#world canvas')].filter(c=>c.closest('#hero,#pet')).length===n,n)
+  await figures(2)
+  assert.ok(await g.page.locator('#hero i,#pet i').evaluateAll(list=>list.every(el=>getComputedStyle(el).backgroundImage==='none')),'the still picture shows through')
+  const draws=()=>g.page.evaluate(()=>window.draws), standing=await draws()
+  await g.page.waitForTimeout(500)
+  assert.ok(await draws()>standing,'hair and tail hang still while they wait')
+  const walk=await g.page.evaluate(async()=>{
+    const at=q=>document.querySelector(q).style.transform.match(/-?[\d.]+/g).map(Number)
+    const gap=()=>Math.hypot(at('#hero')[0]-at('#pet')[0],at('#hero')[1]-at('#pet')[1])
+    const press=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'a',bubbles:true})), steps=new Set, from=at('#hero')[0]
+    // The offline edition holds its pictures in the styles, so a slow phone needs a tenth of a second for each touch of the backdrop.
+    let touched=0
+    const watch=new MutationObserver(list=>{ touched+=list.length })
+    watch.observe(document.querySelector('#world'),{attributes:true})
+    press('keydown')
+    for (let i=0;i<400 && from-at('#hero')[0]<330;i++) {
+      await new Promise(requestAnimationFrame)
+      steps.add(document.querySelector('#pet canvas').style.transform)
+    }
+    press('keyup')
+    const far=gap(), way=from-at('#hero')[0]
+    let frames=0
+    while (gap()>86 && frames<600) { await new Promise(requestAnimationFrame); frames++ }
+    watch.disconnect()
+    return {way,far,frames,touched,steps:steps.size,rest:gap()}
+  })
+  assert.ok(walk.way>200,'the hero is stuck')
+  assert.equal(walk.touched,0,'the backdrop is restyled in every step')
+  assert.ok(walk.steps>5,'the companion slides over the ground')
+  assert.ok(walk.far>100 && walk.far<200,'the companion hangs on a stick of '+walk.far)
+  assert.ok(walk.frames>3 && walk.rest<=86,'the companion stops dead or never arrives')
+  await g.tap('menu')
+  const covered=await draws()
+  await g.page.waitForTimeout(400)
+  assert.equal(await draws(),covered,'figures are drawn behind a dialog')
+  await g.tap('close')
+  await g.page.locator('.poi[data-do="to.beast"]').dispatchEvent('click')
+  await g.alive(3)
+  await figures(0)
+  assert.ok(await g.page.evaluate(()=>window.contexts.size)<=3,'the map needs its own graphics memory')
+  await g.tap('retreat')
+  await figures(2)
+  await g.page.emulateMedia({reducedMotion:'reduce'})
+  await figures(0)
+  assert.ok(await g.page.locator('#hero i,#pet i').evaluateAll(list=>list.every(el=>getComputedStyle(el).backgroundImage!=='none')),'nobody is left on the map')
+  const poses=await g.page.evaluate(async()=>{
+    const press=type=>window.dispatchEvent(new KeyboardEvent(type,{key:'d',bubbles:true})), seen=new Set
+    press('keydown')
+    for (let i=0;i<200 && seen.size<2;i++) {
+      await new Promise(requestAnimationFrame)
+      seen.add(document.querySelector('#hero i').className.match(/running a\d/)?.[0])
+      seen.delete(undefined)
+    }
+    press('keyup')
+    return seen.size
+  })
+  assert.equal(poses,2,'the still hero slides on one leg')
+  await g.close()
+  console.log('PASS | hero and companion move on the map, rest behind dialogs and share their canvases with the fight')
+}
 // The two of them strike together, and a beaten opponent lowers its head before the story goes on.
 const ending=async()=>{
   const g=await open('reduce',true,{...afterMoon(fresh()),map:1,x:838,y:457})
@@ -200,7 +302,7 @@ const still=async()=>{
 }
 try {
   // One page at a time: drawing without a graphics card is slow enough on its own.
-  for (const part of [moving,skipping,ending,lasting,still]) await part()
+  for (const part of [moving,skipping,swapping,walking,ending,lasting,still]) await part()
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()

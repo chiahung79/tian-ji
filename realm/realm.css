@@ -163,12 +163,17 @@ svg.ico {
 #duel {
   touch-action: none;
 }
-#world {
+/* The view moves in every frame of a walk, so it is not the element that carries the backdrop: the offline edition
+   holds its pictures in the styles, and restyling one of those takes a slow phone a tenth of a second. */
+#view {
   position: absolute;
-  width: 1672px;
-  height: 941px;
   transform-origin: 0 0;
   will-change: transform;
+}
+#world {
+  position: relative;
+  width: 1672px;
+  height: 941px;
   isolation: isolate;
 }
 .village {
@@ -2847,6 +2852,7 @@ button.giftRow:hover {background:#144148}
 @media(prefers-reduced-motion:no-preference){
   #world:has(#hero .running) #pet.echo .a4 {animation:bound .48s ease-in-out infinite}
   #world:has(#hero .running) #pet.echo .a15 {animation:glide 1.2s ease-in-out infinite}
+  #world:has(#hero .running) #pet.echo .a15>canvas {filter:drop-shadow(0 0 10px #ffbd66)}
 }
 @keyframes bound {50%{translate:0 -14px;rotate:-6deg}}
 @keyframes glide {50%{translate:0 -9px;filter:drop-shadow(0 0 10px #ffbd66)}}
@@ -3757,10 +3763,11 @@ dialog.bridgePanel {width:min(860px,96vw)}
 body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none}
 #home:has(~ #storageWarning:not([hidden])) {padding-bottom:calc(50px + env(safe-area-inset-bottom))}
 
-/* Battle motion: motion.mjs draws the figures, the still pictures return without it. */
+/* Motion: motion.mjs draws the figures, the still pictures return without it. */
 .combatScene .actor.live {background-image:none;animation:none!important}
 .combatScene .monster.live {transform-origin:66% 84%}
-.combatScene .actor>canvas {position:absolute;display:block}
+.actor>canvas {position:absolute;display:block}
+.combatScene>.leaving {position:absolute;z-index:2;pointer-events:none}
 .combatScene>.shade {position:absolute;border-radius:50%;background:radial-gradient(closest-side,#020a12c9,transparent);pointer-events:none}
 .combatScene>.sparks {position:absolute;left:0;top:-32%;width:100%;height:146%;z-index:4;pointer-events:none}
 .combatScene.staged #impact {display:none}

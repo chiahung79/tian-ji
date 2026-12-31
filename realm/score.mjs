@@ -252,3 +252,82 @@ export function perform(ctx,id) {
     setTimeout(()=>r.door.disconnect(),1500)
   }
 }
+// Sounds of a fight, made like the tunes and soft on top. They answer at once, end within about a second and take their
+// notes from the scale of 《鏡鋒》, so they fit any bar of it. at, d: seconds; v: loudness; f to g: a gliding pitch in Hz.
+const air=(at,d,v,f,g,a=.04,type='bandpass')=>({i:'air',at,d,v,f,g,a,type})
+const thump=(at,d,v,f,g)=>({i:'tone',at,d,v,f,g,a:.008})
+const drop=(at,v,f)=>({i:'tone',at,d:.09,v,f,g:f*1.7,a:.012})
+const chime=(at,d,v,name,stone=false)=>({i:'chime',at,d,v,m:midi(name),stone})
+const row=(names,at,gap,d,v,stone)=>names.split(' ').map((n,k)=>chime(at+k*gap,d,v*(1-k*.08),n,stone))
+export const effects={
+  // Setting off, and the change of companions.
+  dash:[air(0,.24,.3,380,1100,.07)],
+  rise:[air(0,.4,.26,260,1000,.16),chime(.02,.5,.05,'A4'),chime(.14,.5,.05,'E5')],
+  relay:[air(0,.3,.3,900,280,.05),air(.2,.34,.26,300,1000,.14),chime(.02,.6,.07,'E5'),chime(.2,.7,.08,'A5')],
+  land:[thump(0,.16,.26,150,70),thump(0,.09,.09,380,220),air(0,.24,.3,700,380,.015)],
+  // One for each colour in `inks` in motion.mjs.
+  fire:[air(0,.75,.75,240,620,.07,'lowpass'),air(.05,.6,.24,700,1500,.12),thump(0,.35,.42,120,48),
+    ...[.12,.19,.27,.33,.44].map((at,k)=>air(at,.035,.3-k*.04,1500+k%3*300,1200,.006))],
+  water:[air(0,.5,.6,1300,420,.02),air(.03,.7,.3,500,260,.08,'lowpass'),thump(0,.2,.34,140,66),
+    ...[[.07,520],[.14,690],[.2,440],[.29,800],[.38,590]].map(([at,f],k)=>drop(at,.13-k*.015,f))],
+  bolt:[...[0,.028,.05,.085,.13,.19].map((at,k)=>air(at,.05,.62-k*.08,1900-k*150,1100,.004)),
+    air(.02,.95,.8,170,80,.03,'lowpass'),thump(0,.4,.42,130,42)],
+  leaf:[air(0,.42,.36,1700,900,.05),...row('E5 G5 A5',.01,.07,.5,.13),thump(0,.16,.26,140,70)],
+  gold:[thump(0,.26,.46,150,58),air(0,.16,.4,900,400,.008),chime(.01,.9,.17,'A4',true),chime(.02,.8,.1,'E5',true)],
+  spirit:[thump(0,.3,.38,130,52),air(0,.6,.24,500,1400,.14),...row('A4 C5 E5 A5',0,.045,.95,.12)],
+  star:[...[0,.075,.15].map((at,k)=>air(at,.15,.6-k*.06,1250-k*130,480,.02)),thump(.01,.28,.44,135,50),chime(.16,.8,.09,'D5',true)],
+  blossom:[thump(0,.18,.28,140,66),air(0,.5,.16,1100,1700,.12),...row('E6 D6 C6 A5 G5',0,.065,.6,.13)],
+  moon:[thump(0,.26,.3,110,52),air(0,.8,.14,420,700,.25),chime(0,1.2,.16,'A4'),chime(.09,1.15,.14,'E5'),chime(.18,1.05,.11,'A5')],
+  silk:[air(0,.36,.34,800,1900,.05),thump(.02,.2,.34,140,62),...row('A4 C5 D5 E5 G5 A5',0,.034,.5,.12)],
+  jade:[thump(0,.42,.52,105,44),air(0,.3,.4,420,180,.012,'lowpass'),chime(.01,.9,.17,'G4',true),chime(.05,.8,.11,'D5',true)],
+  // What a move brings besides the blow.
+  heal:[air(0,.8,.1,600,1200,.25),...row('C5 E5 G5 C6 E6',.01,.1,.75,.17)],
+  gather:[air(0,.6,.24,300,1300,.3),...row('A4 D5 A5',.02,.13,.7,.11)],
+  break:[thump(0,.3,.42,170,46),air(0,.12,.5,1500,600,.005),...row('G5 E5 C5 D5',.03,.05,.4,.12,true)],
+  shield:[chime(.01,1.15,.17,'E4',true),chime(.03,1.1,.13,'A4',true),chime(.08,1.05,.09,'E5',true),air(0,.5,.12,500,800,.2)],
+  // The answer of the opponent, and its rest.
+  blow:[thump(0,.3,.5,145,46),thump(0,.14,.2,420,190),air(0,.26,.62,820,360,.012)],
+  splash:[air(0,.55,.62,1000,320,.02),thump(0,.3,.44,125,48),...[[.09,430],[.17,610],[.26,500]].map(([at,f])=>drop(at,.1,f))],
+  quake:[thump(0,.6,.44,92,36),thump(.01,.2,.2,330,150),air(0,.8,.6,170,80,.02,'lowpass'),air(.02,.5,.5,640,260,.02)],
+  calm:[air(0,1.4,.12,900,350,.4),...row('A5 G5 E5 D5 C5 A4',.02,.15,1.3,.15)],
+}
+const strikes={
+  air(r,t,p) { const b=hiss(r,t,p.d,p.type,p.f,.7); b.frequency.setValueAtTime(p.f,t); b.frequency.exponentialRampToValueAtTime(p.g,t+p.d); return b },
+  tone(r,t,p) {
+    const w=r.ctx.createOscillator()
+    w.frequency.setValueAtTime(p.f,t)
+    w.frequency.exponentialRampToValueAtTime(p.g,t+p.d*.6)
+    w.start(t)
+    w.stop(t+p.d+.05)
+    return w
+  },
+}
+// The hall takes a moment to build, so a fight does it before the first blow.
+const halls=new WeakMap
+export function stage(ctx) {
+  if (!halls.has(ctx)) halls.set(ctx,rig(ctx,3))
+  return halls.get(ctx)
+}
+export function effect(ctx,name,late=0) {
+  const r=stage(ctx), start=ctx.currentTime+.005+late
+  const swell=(node,t,a,d,v,wet,breath)=>{
+    const g=ctx.createGain()
+    g.gain.setValueAtTime(.0001,t)
+    g.gain.linearRampToValueAtTime(v,t+a)
+    // Wind and water thin out evenly, everything struck fades like a bell.
+    if (breath) g.gain.linearRampToValueAtTime(v*.3,t+a+(d-a)*.5).linearRampToValueAtTime(.0001,t+d)
+    else g.gain.exponentialRampToValueAtTime(.0001,t+d)
+    node.connect(g)
+    send(r,g,0,wet)
+  }
+  for (const p of effects[name]) {
+    const t=start+p.at
+    if (p.i==='chime') for (const [k,v,d] of p.stone?[[1,1,1],[2.76,.3,.45],[5.4,.07,.2]]:[[1,1,1],[2,.22,.6],[3,.06,.35]]) {
+      const w=ctx.createOscillator()
+      w.frequency.value=hz(p.m)*k
+      w.start(t)
+      w.stop(t+p.d*d+.05)
+      swell(w,t,.007,p.d*d,p.v*v,.5)
+    } else swell(strikes[p.i](r,t,p),t,p.a,p.d,p.v,.22,p.i==='air')
+  }
+}
