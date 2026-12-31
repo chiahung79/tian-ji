@@ -146,7 +146,7 @@ try{
   const best=await get()
   assert.equal(best.tower.best[1],9)
   assert.equal(best.tower.levels[0],2)
-  await steps('close','profile','towerBook')
+  await steps('close','profile','record','towerBook')
   await snap('log')
   await steps('towerRead.名','close','profile','reset','erase')
   const again=await get()

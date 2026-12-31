@@ -159,7 +159,7 @@ try {
   await steps('close','map','to.exit')
   await page.locator('#place').filter({hasText:'千穗原'}).waitFor()
   await page.reload()
-  await steps('profile','orbitBook','starRead.橋','close','profile','slots','restoreSlot.0','loadSlot.0')
+  await steps('profile','record','orbitBook','starRead.橋','close','profile','slots','restoreSlot.0','loadSlot.0')
   assert.equal((await get()).orbit.wins,0)
   await page.reload()
   await steps('profile','slots','restoreSlot.3','loadSlot.3')

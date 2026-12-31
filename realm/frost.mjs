@@ -209,6 +209,7 @@ try {
   await fight('銜鈴')
   await click('close')
   await click('profile')
+  await click('record')
   await click('frostBook')
   await snap('records')
   const p=(await get()).forge.frost

@@ -224,6 +224,7 @@ try {
     await click('close')
   }
   await click('profile')
+  await click('record')
   await click('glazeBook')
   await snap('records')
   const p=(await get()).forge.glaze

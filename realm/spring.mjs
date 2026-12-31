@@ -207,6 +207,7 @@ try {
   await heading('明年見')
   await click('close')
   await click('profile')
+  await click('record')
   await click('springBook')
   await snap('springBest')
   await click('close')

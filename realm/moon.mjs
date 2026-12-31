@@ -132,6 +132,7 @@ try {
   await click('track')
   await click('moonEnd.渡')
   await click('spirits')
+  await click('beast.9')
   await click('invite.turtle')
   await click('spirits')
   await click('train')

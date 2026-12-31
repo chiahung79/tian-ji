@@ -16,7 +16,9 @@ const save=map=>{
   Object.assign(s.forge.spring,{origin:'渡',stage:2,care:[10,10,10],end:'歸'})
   Object.assign(s.forge.frost,{origin:'歸',saved:7,stage:2,end:'驛'})
   Object.assign(s.forge.glaze,{origin:'驛',stage:2,end:'和',tiles:s.forge.glaze.tiles.map(row=>row.map(()=>0))})
-  for (const name of ['bridge','tower','flight','harvest','orbit']) Object.assign(s[name],{gear:1,found:7,end:'一'})
+  for (const [name,end] of Object.entries({bridge:'岸',tower:'舟',flight:'家',harvest:'留',orbit:'守'})) Object.assign(s[name],{gear:1,found:7,end,book:[end]})
+  s.harvest.origin='和'
+  s.orbit.origin='留'
   return s
 }
 const guests={bridge:[1,bridgeDuel],tower:[0,towerDuel],flight:[0,flightDuel],harvest:[28,harvestDuel],orbit:[29,starDuel]}
@@ -119,9 +121,10 @@ try {
         if (!$('dialog').open || /undefined|NaN/.test($('dialog').innerText)) return
         const name=window.at.panel()
         panels.add(name)
+        $('dialog').querySelectorAll('details').forEach(fold=>{ fold.open=true }) // Folded words get read as well.
         read($('dialog'),`${where} ${name}`)
         crammed(`${where} ${name}`)
-        apart($('dialog'),'.hourWheel button,.watchDial :is(b,button),.trailSteps span',`${where} ${name}`)
+        apart($('dialog'),'.hourWheel button,.watchDial :is(b,button),.trailSteps span,.beasts button',`${where} ${name}`)
       }
       window.at.put(saves[0])
       for (let i=0;i<10;i++) { window.at.cover(i); home('cover '+(i+1)) }

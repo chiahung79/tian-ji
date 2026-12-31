@@ -53,6 +53,7 @@ try {
   await click('pickBearing.2')
   await page.reload()
   await click('journey')
+  await click('academy')
   await click('reviewList')
   assert.equal(await page.locator('.pending button').count(),3)
   await snap('review')

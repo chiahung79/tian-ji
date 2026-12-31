@@ -177,6 +177,7 @@ try {
   await click('track')
   await click('rainEnd.續')
   await click('spirits')
+  await click('beast.8')
   await click('invite.crane')
   await click('spirits')
   await click('train')
