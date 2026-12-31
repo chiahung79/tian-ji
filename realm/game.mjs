@@ -3708,7 +3708,7 @@ function fight(encounter) {
   $('#duel').hidden = false
   $('#duel').className = battle.orbit?'sandDuel towerDuel flightDuel orbitDuel':battle.harvest?'towerDuel harvestDuel':battle.flight?'sandDuel towerDuel flightDuel':battle.tower?'harborDuel towerDuel':battle.bridge?'bridgeDuel':battle.peak ? terrainsCSS[s.map] + 'Duel' : battle.sea ? 'seaDuel' : ''
   $('#duel').innerHTML =
-    `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally form'+battle.form)}${avatar(battle.orbit?9:battle.harvest?10:battle.flight?9:battle.tower?20:battle.bridge?25:battle.glaze?(battle.palace?24:10):battle.frost?(battle.lake?23:7):battle.spring?(battle.lotus?22:18):battle.furnace?forgeActors[battle.level]:battle.quay?20:battle.silk ? 19 : battle.lunar ? 18 : battle.rain ? 17 : battle.sand ? 15 : battle.wind ? 13 : battle.marsh ? 11 : battle.machine ? 10 : s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b></div><div id="fightHud"></div>`
+    `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally form'+battle.form)}${avatar(battle.orbit?9:battle.harvest?10:battle.flight?9:battle.tower?20:battle.bridge?25:battle.glaze?(battle.palace?24:10):battle.frost?(battle.lake?23:7):battle.spring?(battle.lotus?22:18):battle.furnace?forgeActors[battle.level]:battle.quay?20:battle.silk ? 19 : battle.lunar ? 18 : battle.rain ? 17 : battle.sand ? 15 : battle.wind ? 13 : battle.marsh ? 11 : battle.machine ? 10 : s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b><b id="gained"></b></div><div id="fightHud"></div>`
   arena.enter($('.combatScene'))
   fightHud()
 }
@@ -6868,7 +6868,7 @@ function command(cmd) {
         <p>Codex 協助《照夜行》的程式、劇情與介面製作。Claude Code 協助前傳《渡川》的開發。角色圖集、場景與靈獸共 51 張圖由 OpenAI 圖像工具生成。懸琴臺與月汐書樓以 SVG 繪製。流沙驛與千燈窟的配樂由 Sound 生成後剪輯。首頁、戰鬥與其他地點的六首配樂由 Claude Code 協助作曲，遊玩時以程式即時合成，未使用取樣。</p>
         <h3 lang="en">Copyright © ${year} Old Siao. All rights reserved.</h3>
         <p>《天機》保留依法享有的著作權。免費遊玩僅供個人體驗。除法律允許的使用外，轉載、改作或散布受保護內容前，請先取得權利人同意。引用時請標明《天機》與創作署名。</p>
-        <small>第三方套件依各自授權條款使用。現為本機試玩版。</small>
+        <small>第三方套件依各自授權條款使用。現為公開試玩版。</small>
         <h3>讀圖與讀書</h3><p>書院分開標示典籍取象、現代觀測和遊戲規則。可從出處手札查看篇名、圖表及白話說明。</p>
         ${actions(['sourceList','出處手札'],['about','回關於天機'])}`,'天機　／　版本說明')
       break

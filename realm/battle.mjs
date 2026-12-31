@@ -1,17 +1,21 @@
-// Isolated browser contexts and the save-free sparring match. Checks how a fight moves, never what it scores.
+// Isolated browser contexts, the save-free sparring match and one synthetic save. Checks how a fight moves, never what it scores.
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
+import { fresh, usable } from './rules.mjs'
+import { afterMoon } from './fixture.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
 const browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{args:['--enable-unsafe-swiftshader']}:{})
 const errors=[]
-const open=async(reducedMotion='no-preference',webgl=true)=>{
+const open=async(reducedMotion='no-preference',webgl=true,save=null)=>{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion})
   const page=await context.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{ if (/^https?:/.test(r.url())) errors.push(r.url()) })
   page.setDefaultTimeout(30000)
-  await page.addInitScript(webgl=>{
+  if (save) assert.ok(usable(save))
+  await page.addInitScript(([webgl,save])=>{
+    if (save) localStorage.setItem('tianji.zhaoye.1',JSON.stringify(save))
     const get=HTMLCanvasElement.prototype.getContext
     window.contexts=new Set
     window.draws=0
@@ -29,8 +33,8 @@ const open=async(reducedMotion='no-preference',webgl=true)=>{
       }
       return g
     }
-  },webgl)
-  await page.goto(new URL('./dist/TianJi-RPG.html#spar',import.meta.url).href)
+  },[webgl,save])
+  await page.goto(new URL('./dist/TianJi-RPG.html'+(save?'':'#spar'),import.meta.url).href)
   const tap=async(...ids)=>{
     for (const id of ids) {
       const root=await page.locator('dialog[open]').count()?'dialog ':''
@@ -47,8 +51,10 @@ const open=async(reducedMotion='no-preference',webgl=true)=>{
     const reach=(q,way)=>Math.max(0,...scene().querySelector(q).getAnimations().flatMap(a=>a.effect.getKeyframes()).map(k=>way*parseFloat(k.translate) || 0))
     const spells=[...document.querySelectorAll('.spellbar [data-do^="cast."]:not(:disabled)')].filter(b=>!/\.(8|9)$/.test(b.dataset.do))
     const hero=left('.fighter'), foe=left('.monster'), start=performance.now()
-    spells[want % spells.length].click()
-    const seen={counter:scene().classList.contains('counter'),hero:reach('.fighter',1),foe:reach('.monster',-1),
+    ;(typeof want==='string'?document.querySelector(`#fightHud [data-do="${want}"]`):spells[want % spells.length]).click()
+    const frames=q=>scene().querySelector(q).getAnimations().flatMap(a=>a.effect.getKeyframes())
+    const seen={counter:scene().classList.contains('counter'),hero:reach('.fighter',1),foe:reach('.monster',-1),ally:reach('.ally',1),
+      bow:-parseFloat(frames('.monster').at(-1)?.rotate) || 0, // Degrees the head is lowered at the end.
       length:Math.max(0,...scene().querySelector('.monster').getAnimations().map(a=>a.effect.getTiming().duration).filter(Number.isFinite))}
     if (skipAt) {
       await pause(skipAt)
@@ -56,11 +62,12 @@ const open=async(reducedMotion='no-preference',webgl=true)=>{
       await pause(0)
       seen.skipped=!scene().classList.contains('fx')
     }
-    while (scene().classList.contains('fx')) {
+    while (scene()?.classList.contains('fx')) {
       await pause(20)
       if (performance.now()-start>20000) throw Error('the fight never handed control back')
     }
     seen.took=performance.now()-start
+    if (document.querySelector('#duel').hidden) return seen
     await new Promise(requestAnimationFrame)
     return {...seen,home:Math.abs(left('.fighter')-hero)+Math.abs(left('.monster')-foe),
       hidden:getComputedStyle(document.querySelector('#damage')).opacity}
@@ -123,6 +130,28 @@ const skipping=async()=>{
   await g.close()
   console.log('PASS | one tap skips to the result without spending another turn')
 }
+// The two of them strike together, and a beaten opponent lowers its head before the story goes on.
+const ending=async()=>{
+  const g=await open('reduce',true,{...afterMoon(fresh()),map:1,x:838,y:457})
+  await g.tap('start')
+  await g.page.emulateMedia({reducedMotion:'no-preference'})
+  await g.page.locator('.poi[data-do="to.beast"]').dispatchEvent('click')
+  await g.alive(3)
+  let joint, last
+  for (let i=0;i<14 && await g.page.locator('#duel:visible').count();i++) {
+    const hint=await g.page.locator('.intent em').innerText()
+    const both=!joint && await g.page.locator('#fightHud [data-do="cast.8"]:not(:disabled)').count()
+    last=await g.play(both?'cast.8':'cast.'+(hint.includes('火')?5:hint.includes('水')?2:1),220)
+    if (both) joint=last
+    else if (await g.page.locator('#duel:visible').count()) assert.equal(last.bow,0,'an opponent that is still fighting gives up')
+    if (await g.page.locator('dialog[open]').count()) break
+  }
+  assert.ok(joint,'the joint attack was never ready')
+  assert.ok(joint.hero>20 && joint.ally>20,'the joint attack leaves one of them standing')
+  assert.ok(last.bow>5,'the beaten opponent vanishes without a reaction')
+  await g.close()
+  console.log('PASS | hero and spirit strike together, a beaten opponent lowers its head')
+}
 const lasting=async()=>{
   // Loops per displayed frame, so a slow machine gives the same answer as a fast one.
   const g=await open(), loops=()=>g.page.evaluate(async()=>{
@@ -171,7 +200,7 @@ const still=async()=>{
 }
 try {
   // One page at a time: drawing without a graphics card is slow enough on its own.
-  for (const part of [moving,skipping,lasting,still]) await part()
+  for (const part of [moving,skipping,ending,lasting,still]) await part()
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()
