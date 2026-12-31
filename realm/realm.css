@@ -989,11 +989,13 @@ li::marker {
   bottom: 27%;
   overflow: visible;
 }
+.combatScene .actor:where(:not(.live)) {
+  filter: drop-shadow(0 16px 7px #091828a3);
+}
 .combatScene .actor {
   position: absolute;
   bottom: 10%;
   transform-origin: bottom center;
-  filter: drop-shadow(0 16px 7px #091828a3);
   animation: breath 2.5s ease-in-out infinite;
 }
 @keyframes breath {
@@ -3753,3 +3755,12 @@ dialog.bridgePanel {width:min(860px,96vw)}
 #storageWarning button {border:1px solid #ffcd95;background:#5e2314;color:#fff6d2;border-radius:5px;min-height:40px;font-size:13px;padding:6px 10px}
 body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none}
 #home:has(~ #storageWarning:not([hidden])) {padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+
+/* Battle motion: motion.mjs draws the figures, the still pictures return without it. */
+.combatScene .actor.live {background-image:none;animation:none!important}
+.combatScene .monster.live {transform-origin:66% 84%}
+.combatScene .actor>canvas {position:absolute;display:block}
+.combatScene>.shade {position:absolute;border-radius:50%;background:radial-gradient(closest-side,#020a12c9,transparent);pointer-events:none}
+.combatScene>.sparks {position:absolute;left:0;top:-32%;width:100%;height:146%;z-index:4;pointer-events:none}
+.combatScene.staged #impact {display:none}
+.combatScene.staged #damage {animation:none;text-shadow:0 0 3px #2a0f05,0 0 3px #2a0f05,0 0 7px #2a0f05,0 3px 9px #2a0f05}

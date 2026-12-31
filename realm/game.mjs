@@ -35,6 +35,7 @@ import {
   turn,
 } from './rules.mjs'
 import { perform, tuneAt } from './score.mjs'
+import { arena } from './motion.mjs'
 const $ = (s) => document.querySelector(s)
 const icons = {
   gamepad: 'M7 6h10c3 0 4 5 5 10s-4 4-6 0H8c-2 4-7 5-6 0S4 6 7 6ZM6 11h5M8.5 8.5v5M16 10h.4M18 13h.4',
@@ -3708,6 +3709,7 @@ function fight(encounter) {
   $('#duel').className = battle.orbit?'sandDuel towerDuel flightDuel orbitDuel':battle.harvest?'towerDuel harvestDuel':battle.flight?'sandDuel towerDuel flightDuel':battle.tower?'harborDuel towerDuel':battle.bridge?'bridgeDuel':battle.peak ? terrainsCSS[s.map] + 'Duel' : battle.sea ? 'seaDuel' : ''
   $('#duel').innerHTML =
     `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally form'+battle.form)}${avatar(battle.orbit?9:battle.harvest?10:battle.flight?9:battle.tower?20:battle.bridge?25:battle.glaze?(battle.palace?24:10):battle.frost?(battle.lake?23:7):battle.spring?(battle.lotus?22:18):battle.furnace?forgeActors[battle.level]:battle.quay?20:battle.silk ? 19 : battle.lunar ? 18 : battle.rain ? 17 : battle.sand ? 15 : battle.wind ? 13 : battle.marsh ? 11 : battle.machine ? 10 : s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b></div><div id="fightHud"></div>`
+  arena.enter($('.combatScene'))
   fightHud()
 }
 function switchSpirit() {
@@ -3715,6 +3717,7 @@ function switchSpirit() {
   if (!next) return
   battle = next
   $('.combatScene .ally').className = 'actor ally a' + sprites[pets.indexOf(next.companion)]+' form'+next.form
+  void arena.join('ally')
   sound('wind')
   fightHud()
 }
@@ -3821,6 +3824,7 @@ function fightHud() {
 }
 function leaveBattle() {
   battle = null
+  arena.leave()
   landscape()
   $('#duel').hidden = true
   field.hidden = false
@@ -3840,9 +3844,13 @@ function cast(id) {
   animating = true
   battle = b
   const el = $('.combatScene')
-  el.className = 'combatScene fx fx' + id + (b.received ? ' counter' : '')
-  $('#damage').textContent = b.damage ? '−' + b.damage : '＋' + b.gain
-  sound(id === 9 ? 'bell' : id === 8 ? 'wind' : 'hit')
+  const strike = received => sound(received ? 'hit' : id === 9 ? 'bell' : id === 8 ? 'wind' : 'hit')
+  const staged = arena.play(id, b, strike)
+  el.className = 'combatScene fx fx' + id + (b.received ? ' counter' : '') + (staged ? ' staged' : '')
+  if (!staged) {
+    $('#damage').textContent = b.damage ? '−' + b.damage : '＋' + b.gain
+    strike()
+  }
   function settle() {
       if (b.enemy && b.hp) {
         fightHud()
@@ -4086,14 +4094,16 @@ function cast(id) {
           ['close', '再留一會兒'],
         )
   }
-  setTimeout(()=>{
+  const finish=()=>{
     animating=false
     el.className='combatScene'
     if (miss?.field==='review') {
       afterReplay=settle
       replay()
     } else settle()
-  },reduced.matches ? 90 : 740)
+  }
+  if (staged) void staged.then(finish)
+  else setTimeout(finish,reduced.matches ? 90 : 740)
 }
 
 const lessons = [
@@ -7065,6 +7075,7 @@ function command(cmd) {
   }
 }
 document.addEventListener('click', (e) => {
+  if (animating) return arena.skip()
   const button = e.target.closest('[data-do]')
   if (button && !button.disabled) {
     button.focus({ preventScroll: true })
@@ -7090,7 +7101,11 @@ window.addEventListener('keydown', (e) => {
   }
   const k = e.key.toLowerCase()
   if (battle) {
-    if (!e.repeat && !animating && k === '8') switchSpirit()
+    if (animating) {
+      if (!e.repeat && /^[1-8]$/.test(k)) arena.skip()
+      return
+    }
+    if (!e.repeat && k === '8') switchSpirit()
     if (!e.repeat && k === '7') cast(15)
     if (!e.repeat && /^[1-6]$/.test(k)) cast(moves(battle)[Number(k) - 1][2])
     return
