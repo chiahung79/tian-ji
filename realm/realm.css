@@ -1253,6 +1253,9 @@ li::marker {
   }
 }
 @media (pointer: coarse), (max-width: 800px) {
+  #action kbd {
+    display: none;
+  }
   #pad {
     display: grid;
   }
@@ -1337,9 +1340,6 @@ li::marker {
     font-size: 14px;
     min-height: 48px;
     bottom: 45px;
-  }
-  #action kbd {
-    display: none;
   }
   #notice {
     font-size: 13px;
@@ -1539,7 +1539,7 @@ li::marker {
     padding: 5px 8px;
   }
   .commands {
-    padding: 7px 10px;
+    padding: 5px 10px;
     bottom: 3%;
     width: 96%;
   }
@@ -1923,10 +1923,10 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .brand {font-size:25px}
   .account {height:38px;gap:6px}
   article {align-self:end;margin:clamp(160px,30svh,540px) 0 4vh 1%}
-  .eyebrow {font-size:clamp(11px,2.9vw,16px);gap:.75em}
+  .eyebrow {font-size:clamp(12px,2.9vw,16px);gap:.75em}
   .eyebrow i {width:2em}
   h1 {width:min(59vw,33vh);margin:1.5vh 0 1.5vh -2%}
-  h1 span {font-size:min(2.65vw,1.4vh)}
+  h1 span {left:103%;right:auto;font-size:max(12px,min(2.65vw,1.4vh))}
   article p {font-size:clamp(14px,3.65vw,21px);letter-spacing:.04em;line-height:1.85}
   .launch {margin-top:2.6vh;gap:5vw}
   #start {font-size:clamp(16px,4.4vw,24px);height:52px;gap:.5em;padding:0 1.42em}
@@ -1947,9 +1947,9 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .account span {display:none}
   article {margin:2vh 0 2vh 4%;align-self:center}
   h1 {width:52vh;margin:2vh 0 2vh -3%}
-  h1 span {font-size:2.4vh}
+  h1 span {left:103%;right:auto;font-size:max(12px,2.4vh)}
   article p,.how {font-size:13px;line-height:1.6}
-  .eyebrow {font-size:10px}
+  .eyebrow {font-size:12px}
   .launch {margin-top:3vh}
   #start {font-size:15px;height:40px}
   aside {padding:2vh 0}
@@ -2359,7 +2359,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   font:bold clamp(16px,5vw,22px) var(--serif);border-radius:50%;
 }
 .hourWheel button:hover,.hourWheel button.lit {background:#914129;box-shadow:inset 0 0 0 1px #ffdc93}
-.hourWheel small {display:block;font:11px sans-serif;color:#fff1d7}
+.hourWheel small {display:block;margin:0 -6px;white-space:nowrap;letter-spacing:-.03em;font:12px sans-serif;color:#fff1d7}
 #clockHint {color:var(--gold);font-size:14px;text-align:center}
 .talents,.coverPrefs,.courseList,.clockBook {display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 19px}
 .talents .line,.coverPrefs .line,.clockBook .line {font-size:14px;padding:8px 10px}
@@ -2369,7 +2369,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 .courseList small {display:block;margin:5px 0;color:var(--gold)}
 .courseList i {position:absolute;height:3px;background:var(--gold);bottom:0;left:0}
 @media(max-width:960px) {
-  .eyebrow button {letter-spacing:0;font-size:clamp(11px,3.25vw,14px)}
+  .eyebrow button {letter-spacing:0;font-size:clamp(12px,3.25vw,14px)}
   .eyebrow {gap:1vw}
   .eyebrow span {display:none}
   .eyebrow button+span+button {margin-left:.45em}
@@ -2390,11 +2390,10 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   .eyebrow {gap:.55vw}
   .eyebrow button+span+button {margin-left:.18em}
   .artbar button span {display:none}
-  .hourWheel small {font-size:10px}
 }
 @media(max-height:620px) and (orientation:landscape) {
   .fourth .coverDragon {width:62vh;top:46%}
-  .eyebrow button {font-size:11px}
+  .eyebrow button {font-size:12px}
   .eyebrow {gap:3px}
   .artbar button span {display:none}
 }
@@ -2464,12 +2463,12 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
 }
 @media(max-height:620px) and (orientation:landscape) {
   :is(.fifth,.sixth,.seventh,.eighth,.ninth,.tenth) .coverDragon {width:75vh;top:45%}
-  .eyebrow button {font-size:11px}
+  .eyebrow button {font-size:12px}
 }
 @media(max-width:720px) and (orientation:landscape) {
   header {white-space:nowrap}
   header nav {gap:1.6vw}
-  header nav button {font-size:clamp(10px,2.1vw,13px);letter-spacing:0}
+  header nav button {font-size:clamp(12px,2.1vw,13px);letter-spacing:0}
   .brand {font-size:16px;letter-spacing:0}
   .member {gap:2px}
   .member [data-do=sound] {width:30px;height:32px}
@@ -2596,7 +2595,7 @@ label:has(#observation) {display:block;margin-top:12px}
 @media(max-width:379px) {
   .location {gap:0;max-width:calc(100vw - 176px)}
   .location button {flex:none}
-  .location b {padding:0 3px;font-size:13px;letter-spacing:0;text-align:center}
+  .location b {padding:0 2px;font-size:13px;letter-spacing:0;text-align:center;white-space:nowrap}
   .tools button {min-width:35px}
 }
 @media(max-width:540px) and (orientation:portrait) {
@@ -2781,7 +2780,7 @@ button.giftRow:hover {background:#144148}
   .traceLine {padding:6px;margin:8px 0;font-size:14px}
 }
 @media(max-width:500px) {
-  :is(.seventh,.eighth,.ninth,.tenth) #coverLinks:not(:empty) {gap:2.5vw;font-size:clamp(11px,3vw,14px)}
+  :is(.seventh,.eighth,.ninth,.tenth) #coverLinks:not(:empty) {gap:2.5vw;font-size:clamp(12px,3vw,14px)}
 }
 
 /* 卷八 */
@@ -2841,7 +2840,7 @@ button.giftRow:hover {background:#144148}
 .memberNav .line {font-size:15px;padding:10px 3px}
 @media(max-width:1050px){.eyebrow button[aria-pressed=false] b{display:none}}
 @media(max-width:550px){
-  .eyebrow button {font-size:clamp(11px,3.25vw,14px)}
+  .eyebrow button {font-size:clamp(12px,3.25vw,14px)}
   #waterway button {width:min(10vw,40px);height:min(10vw,40px)}
   #waterway div {height:46px}
   .rainDuel .intent,.stringsDuel .intent {font-size:clamp(12px,3.5vw,14px)}
@@ -2946,7 +2945,7 @@ button.giftRow:hover {background:#144148}
 .vaultList {display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:26vh;overflow:auto}
 .pilotTimes b {float:right;color:var(--gold)}
 @media(max-width:650px) and (orientation:landscape) {
-  .eyebrow button {font-size:clamp(11px,2.1vw,13px);min-height:26px}
+  .eyebrow button {font-size:clamp(12px,2.1vw,13px);min-height:26px}
   .eyebrow {gap:1vw}
   .eyebrow button+span+button {margin:0}
 }
@@ -3033,7 +3032,7 @@ button.giftRow:hover {background:#144148}
 @media(max-width:1450px){.eyebrow button[aria-pressed=false] b{display:none}}
 @media(orientation:portrait) {
   #home.tenth .coverDragon {width:min(70vw,33svh);left:51%;top:28svh}
-  .eyebrow button {font-size:clamp(11px,3.3vw,15px);letter-spacing:0}
+  .eyebrow button {font-size:clamp(12px,3.3vw,15px);letter-spacing:0}
   .eyebrow button+span+button {margin-left:.1em}
   .eyebrow {gap:1vw}
 }
@@ -3042,7 +3041,7 @@ button.giftRow:hover {background:#144148}
 }
 @media(max-height:620px) and (orientation:landscape) {
   #home.tenth .coverDragon {width:min(42vw,63vh);left:75%;top:47%}
-  .eyebrow button {font-size:clamp(10px,1.85vw,12px)}
+  .eyebrow button {font-size:12px}
   .eyebrow {gap:.8vw}
 }
 @media(max-width:660px){
@@ -3243,7 +3242,7 @@ button.giftRow:hover {background:#144148}
 .yearDial button {
   position:absolute;left:50%;top:50%;width:10cqw;height:17cqw;
   transform:translate(-50%,-50%) rotate(var(--a)) translateY(-41cqw);
-  font-size:clamp(11px,4cqw,15px);padding:0;writing-mode:vertical-rl;display:grid;place-items:center;
+  font-size:clamp(12px,4cqw,15px);padding:0;writing-mode:vertical-rl;display:grid;place-items:center;
   color:#f9e7c9;letter-spacing:1px;border-radius:16px
 }
 .yearDial button:nth-child(n+8):nth-child(-n+18) {transform:translate(-50%,-50%) rotate(var(--a)) translateY(-41cqw) rotate(180deg)}
@@ -3327,10 +3326,10 @@ button.giftRow:hover {background:#144148}
 .watchDial b,.watchDial button {
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffe4ac
 }
-.watchDial b {z-index:1;background:#11293b;border:1px solid #bbc9be88;white-space:nowrap;padding:7px;border-radius:5px}
+.watchDial b {z-index:1;background:#11293b;border:1px solid #bbc9be88;white-space:nowrap;padding:7px;border-radius:5px;font-size:clamp(12px,8cqw,1em)}
 .watchDial button {
   transform:translate(-50%,-50%) rotate(var(--a)) translateY(-40cqw) rotate(calc(-1 * var(--a)));
-  width:14cqw;height:14cqw;border-radius:50%;font:700 6cqw serif;border:1px solid #b1ccca77
+  width:14cqw;height:14cqw;border-radius:50%;font:700 max(12px,6cqw) serif;border:1px solid #b1ccca77
 }
 .watchDial button.done {border-color:#80e4c7}
 .watchDial .origin {background:#ffdb8e;color:#202638}
@@ -3414,8 +3413,8 @@ button.giftRow:hover {background:#144148}
 .bridgeLink {text-align:left;border-radius:6px;color:#fff2c8;padding:15px;border:1px solid #a3ccba;background:linear-gradient(95deg,#072635f2,#1d554569),var(--creek) center 38%/cover}
 .bridgeVista {height:clamp(110px,22svh,185px);background:var(--creek) center 39%/cover;border-radius:6px;margin:14px 0;overflow:hidden}
 .bridgeVista .actor {height:100%;width:54%;margin-left:41%;filter:drop-shadow(0 5px 6px #181923b3)}
-.trailSteps {display:flex;justify-content:space-between;gap:4px;margin:18px auto 22px;color:#e9d2aa;font-size:clamp(11px,3vw,15px)}
-.trailSteps span {flex:1;border-top:3px solid #94aeac44;padding-top:6px;text-align:center}
+.trailSteps {display:flex;justify-content:space-between;gap:4px;margin:18px auto 22px;color:#e9d2aa;font-size:clamp(12px,3vw,15px)}
+.trailSteps span {flex:1;white-space:nowrap;letter-spacing:0;border-top:3px solid #94aeac44;padding-top:6px;text-align:center}
 .trailSteps .done {color:var(--sea);border-color:currentColor}
 dialog.bridgePanel {width:min(860px,96vw)}
 .bridgePanel .sheet {padding:20px clamp(15px,4vw,30px)}
@@ -3815,4 +3814,11 @@ body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none
 /* Between the hint and the buttons of the smallest phones lie 75 pixels. */
 @media(max-width:620px) and (max-height:350px) and (orientation:landscape) {
   #fightHud .sealGrid:not(.bellSeal) {top:41.5%;width:70px;min-width:0}
+}
+/* Phones on their side show the map bar at 79 per cent. Its words are drawn larger so that they end up at twelve pixels. */
+@media(max-height:620px) and (orientation:landscape) {
+  .tools button,#task small,#side {font-size:calc(12px / .79)}
+}
+@media(max-width:720px) and (max-height:620px) and (orientation:landscape) {
+  .location b,#task b {font-size:17px}
 }

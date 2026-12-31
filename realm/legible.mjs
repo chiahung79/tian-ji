@@ -1,4 +1,4 @@
-// Opens every kind of fight on phone-sized screens. Checks that its words can be read, never what a fight scores.
+// Opens the covers, the maps, the panels and every kind of fight on phone-sized screens. Checks that the words can be read, never what a fight scores.
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -29,32 +29,116 @@ for (const [name,,b] of fights) {
   Object.assign(b,{shield:88,round:9,hp:87,chi:2,stagger:1})
 }
 
-// The game keeps its functions to itself. The test page gets one door to the fight screen and nothing else.
+// Every command the game knows. Those that write files, sign in or time a trial are other suites' work.
+const commands=[...new Set([...readFileSync(new URL('./game.mjs',import.meta.url),'utf8').matchAll(/^ +case '([a-zA-Z]+)'/gm)].map(m=>m[1]))]
+  .filter(cmd=>!/export|backup|rescue|vault|pilot|share|print|reload|load|restore|reset|erase|import|home|full|classic|card/i.test(cmd))
+const nights=['starwatch','harvest','flight','tower','bridge','glaze','frost','spring','forge',true]
+
+// The game keeps its functions to itself. The test page gets doors to its screens and nothing else.
 const door='function fight(encounter) {', html=readFileSync(new URL('./dist/index.html',import.meta.url),'utf8')
 assert.equal(html.split(door).length,2)
-const page=html.replace(door,'window.meet=(b,map)=>{s={...s,map,sound:false};play=true;fight(b)}\n'+door)
-const browser=await ({chromium,firefox,webkit}[engine]).launch(), faults=[]
+const page=html.replace(door,'window.meet=(b,map)=>{s={...s,map,sound:false};play=true;fight(b)}\n'
+  +'window.at={command,cover,home,start,put(x){s=structuredClone(x);official=legacy=null},panel:()=>panel}\n'+door)
+// All words on show under an element, each with the size it has on the glass once scaling is counted.
+const words=()=>{
+  window.words=root=>{
+    const out=[], walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+    while (walk.nextNode()) {
+      const el=walk.currentNode.parentElement, r=document.createRange(), style=getComputedStyle(el)
+      r.selectNodeContents(walk.currentNode)
+      const t=r.getBoundingClientRect(), text=walk.currentNode.data.trim(), svg=el.closest('svg')
+      if (!text || !t.width || style.visibility==='hidden') continue
+      let scale=svg?svg.getScreenCTM().a:1
+      if (!svg) for (let e=el;e;e=e.parentElement) {
+        const m=new DOMMatrix(getComputedStyle(e).transform)
+        scale*=Math.hypot(m.a,m.b)
+      }
+      out.push({el,text,t,size:Math.round(parseFloat(style.fontSize)*scale*10)/10})
+    }
+    return out
+  }
+}
+const browser=await ({chromium,firefox,webkit}[engine]).launch(), faults=[], opened=new Set()
 const sizes=[[320,568],[360,740],[390,844],[430,932],[568,320],[740,360],[844,390]]
 try {
   await Promise.all(sizes.map(async([width,height])=>{
     const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',bypassCSP:true}), p=await context.newPage()
     p.on('pageerror',e=>faults.push(e.message))
     await p.route('**/*',route=>route.request().url().endsWith('/realm/')?route.fulfill({contentType:'text/html',body:page}):route.abort())
+    await p.addInitScript(words)
     await p.goto('http://localhost/realm/')
+    const seen=await p.evaluate(({commands,nights,saves,smallest})=>{
+      const out=new Set(), panels=new Set(), $=q=>document.querySelector(q), box=el=>el.getBoundingClientRect()
+      const cross=(a,c)=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>1 && Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1
+      const read=(root,where)=>{
+        for (const {el,text,t,size} of window.words(root)) {
+          if (size<smallest) out.add(`${where}: ${size}px "${text}"`)
+          if (!el.closest('#world') && (t.left<-1 || t.right>innerWidth+1)) out.add(`${where}: off screen "${text}"`)
+        }
+      }
+      // Labels that share a row, a ring or a corner must stay inside their own button and clear of the next one.
+      const apart=(root,q,where)=>{
+        // The plate in the middle of the watch dial hides whatever lies under it, not just under its words.
+        const labels=window.words(root).filter(({el})=>el.closest(q)).map(word=>word.el.matches('.watchDial b')?{...word,t:box(word.el)}:word)
+        labels.forEach(({el,text,t,size},i)=>{
+          const b=box(el.closest(q))
+          if (t.left<b.left-1 || t.right>b.right+1 || t.top<b.top-2 || t.bottom>b.bottom+2) out.add(`${where}: "${text}" leaves its button`)
+          if (!el.matches('.watchDial b') && t.height>size*1.9 && getComputedStyle(el).writingMode==='horizontal-tb') out.add(`${where}: "${text}" breaks its line`)
+          for (const other of labels.slice(i+1)) if (other.el.closest(q)!==el.closest(q) && cross(t,other.t)) out.add(`${where}: "${text}" runs into "${other.text}"`)
+        })
+      }
+      const home=where=>{
+        read($('#home'),where)
+        apart($('#home'),'button',where)
+        const title=box($('h1 .brush')), seal=box($('h1 span'))
+        if (seal.left<title.right) out.add(`${where}: the seal covers the title by ${Math.round(title.right-seal.left)}px`)
+        for (const {text,t} of window.words($('#home'))) if (t.top<-1 || t.bottom>innerHeight+1) out.add(`${where}: off screen "${text}"`)
+      }
+      const open=(cmd,where)=>{
+        // Out of its place a command may have nothing to open. The count of panels below keeps this honest.
+        try { window.at.command(cmd) } catch { return }
+        if (!$('dialog').open || /undefined|NaN/.test($('dialog').innerText)) return
+        const name=window.at.panel()
+        panels.add(name)
+        read($('dialog'),`${where} ${name}`)
+        apart($('dialog'),'.hourWheel button,.watchDial :is(b,button),.trailSteps span',`${where} ${name}`)
+      }
+      window.at.put(saves[0])
+      for (let i=0;i<10;i++) { window.at.cover(i); home('cover '+(i+1)) }
+      for (const night of nights) { window.at.cover(9,night); home('cover '+night) }
+      for (const cmd of commands) for (const arg of ['','.0','.1']) {
+        window.at.home()
+        window.at.put(saves[0])
+        open(cmd+arg,'home')
+      }
+      for (const s of saves) {
+        window.at.home()
+        window.at.put(s)
+        window.at.start()
+        const where='map '+s.map
+        read(document.body,where)
+        apart($('#hud'),'button,.location',where)
+        const parts=['.location','.tools','#task','#side','#pad'].map(q=>[q,box($(q))]).filter(([,r])=>r.width && r.height)
+        parts.forEach(([q,a],i)=>parts.slice(i+1).forEach(([k,c])=>{ if (cross(a,c)) out.add(`${where}: ${q} and ${k} overlap`) }))
+        if (box($('#pad')).width && [...document.querySelectorAll('#hud kbd')].some(key=>box(key).width)) out.add(`${where}: a keyboard hint beside the joystick`)
+        if (s.map%5===0) for (const cmd of commands.filter(c=>!c.startsWith('preview'))) {
+          window.at.put(s)
+          open(cmd,where)
+        }
+      }
+      window.at.home()
+      return {out:[...out],panels:[...panels]}
+    },{commands,nights,saves:Array.from({length:30},(_,map)=>save(map)),smallest})
+    faults.push(...seen.out.map(f=>`${width}x${height} ${f}`))
+    seen.panels.forEach(name=>opened.add(name))
     for (const [name,map,b] of fights) for (const [mood,extra] of [['fresh',{cooldown:0}],['resting',{cooldown:3,stagger:2}]]) {
       const found=await p.evaluate(([b,map,smallest])=>{
         window.meet(b,map)
         const hud=document.querySelector('#fightHud'), out=[], box=el=>el.getBoundingClientRect(), id=el=>(el.closest('[data-do]')?.dataset.do.replace(/\d+/,'#') ?? '')+' '+el.tagName.toLowerCase()+(el.classList[0]?'.'+el.classList[0]:'')+' in '+(el.parentElement.classList[0] ?? el.parentElement.id)
-        const walk=document.createTreeWalker(hud,NodeFilter.SHOW_TEXT)
-        while (walk.nextNode()) {
-          const el=walk.currentNode.parentElement, r=document.createRange()
-          r.selectNodeContents(walk.currentNode)
-          const t=r.getBoundingClientRect(), text=walk.currentNode.data.trim()
-          if (!text || !t.width || getComputedStyle(el).visibility==='hidden') continue
-          const size=parseFloat(getComputedStyle(el).fontSize)
+        for (const {el,text,t,size} of window.words(hud)) {
           if (size<smallest) out.push(`${size}px ${id(el)}`)
           if (t.left<-1 || t.right>innerWidth+1 || t.top<-1 || t.bottom>innerHeight+1) out.push(`off screen ${id(el)} "${text}"`)
-          if (el.matches('.life>span,.health b,.health small') && r.getClientRects().length && t.height>size*1.9) out.push(`broken line ${id(el)} "${text}"`)
+          if (el.matches('.life>span,.health b,.health small') && t.height>size*1.9) out.push(`broken line ${id(el)} "${text}"`)
           const b=el.closest('button,.intent,.health,.sealGrid')
           if (b && (t.left<box(b).left-1 || t.right>box(b).right+1 || t.top<box(b).top-2 || t.bottom>box(b).bottom+2)) out.push(`spills ${id(el)} "${text}"`)
         }
@@ -64,7 +148,7 @@ try {
           if (x>2 && y>2) out.push(`${q} and ${k} overlap ${Math.round(y)}px`)
         }))
         const hidden=box(document.querySelector('.ally')).bottom-box(hud.querySelector('.commands')).top
-        if (hidden>4) out.push(`the panel covers ${Math.round(hidden)}px of the companion`)
+        if (hidden>2) out.push(`the panel covers ${Math.round(hidden)}px of the companion`)
         return out
       },[{...b,...extra},map,smallest])
       faults.push(...found.map(f=>`${width}x${height} ${name} ${mood}: ${f}`))
@@ -74,4 +158,5 @@ try {
 } finally { await browser.close() }
 if (process.env.TIANJI_LIST) console.log(faults.join('\n'))
 assert.equal(faults.length,0,faults.length+' faults, first '+faults.slice(0,5).join(' | '))
-console.log(`PASS | ${engine} ${fights.length} kinds of fight can be read on ${sizes.length} phone sizes`)
+assert.ok(opened.size>=90,'only '+opened.size+' panels were opened')
+console.log(`PASS | ${engine} 20 covers, 30 maps, ${opened.size} panels and ${fights.length} kinds of fight can be read on ${sizes.length} phone sizes`)
