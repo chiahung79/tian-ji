@@ -12,6 +12,8 @@ const TYPES: Record<string, RegExp> = {
   '.css': /^text\/css\b/,
   '.json': /^application\/json\b/,
   '.webp': /^image\/webp\b/,
+  '.jpg': /^image\/jpeg\b/,
+  '.png': /^image\/png\b/,
   '.mp3': /^audio\/mpeg\b/,
   '.svg': /^image\/svg\+xml\b/,
 }

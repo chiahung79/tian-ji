@@ -52,6 +52,19 @@ const run=async(base)=>{
         })
       }),false,'overlap at '+width)
     }
+    // A shared link is read from the head alone: whole addresses, and a picture that is really there.
+    const head=Object.fromEntries(await page.locator('meta[property^="og:"],meta[name^="twitter:"]')
+      .evaluateAll(tags=>tags.map(tag=>[tag.getAttribute('property') ?? tag.name,tag.content])))
+    const home='https://tianji.oldsiao.com/'
+    assert.equal(head['og:url'],home)
+    assert.equal(head['og:title'],await page.title())
+    assert.equal(head['twitter:card'],'summary_large_image')
+    assert.ok(head['og:description'].length>20 && head['og:image:alt'].length>5)
+    assert.ok(head['og:image'].startsWith(home))
+    const touch=await page.getAttribute('link[rel="apple-touch-icon"]','href')
+    const size=src=>page.evaluate(async src=>{const image=new Image;image.src=src;await image.decode();return [image.naturalWidth,image.naturalHeight]},src)
+    assert.deepEqual(await size(head['og:image'].slice(home.length)),[head['og:image:width'],head['og:image:height']].map(Number))
+    assert.deepEqual(await size(touch),[180,180])
     await page.setViewportSize({width:390,height:844})
     await tap('sideShelf')
     const cards=page.locator('.sideShelf button')
@@ -96,7 +109,7 @@ const run=async(base)=>{
     assert.equal(page.url(),host.url+'duchuan/')
     assert.deepEqual(errors,[])
     await context.close()
-    console.log('PASS | '+engine+' '+base+' site headers, covers, backup checks, concurrent tabs, quota rescue and classic')
+    console.log('PASS | '+engine+' '+base+' site headers, covers, link preview, backup checks, concurrent tabs, quota rescue and classic')
     if (base==='/') {
       host.gone=/^\/art\/lake\.webp$/
       await assert.rejects(inspect(host.url),error=>error.code===1 && /lake\.webp: status 404/.test(error.stderr))

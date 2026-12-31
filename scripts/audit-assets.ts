@@ -14,7 +14,7 @@ const FORBIDDEN: [string, RegExp][] = [
   ['credential', /passw(or)?d|secret|api[_-]?key|private key/i],
   ['local path', /\/(Users|home)\/|[A-Z]:\\\\/],
   ['stored save', /"revision"\s*:\s*\d/],
-  ['remote address', /https?:\/\/(?!www\.w3\.org\/|vuejs\.org\/error-reference\/)/],
+  ['remote address', /https?:\/\/(?!www\.w3\.org\/|vuejs\.org\/error-reference\/|tianji\.oldsiao\.com\/)/],
 ]
 
 /** What a public release needs, and what a grant must therefore say, word for word. */

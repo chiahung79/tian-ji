@@ -31,11 +31,14 @@ describe('[T23] The asset register must account for everything that ships', () =
     ['a local path', 'at /Users/someone/project/file.ts'],
     ['a stored save', '{"schema":1,"chapter":"duchuan-v1","moves":[{"turn":1,"choice":"A"}],"revision":4}'],
     ['a remote address', 'fetch("https://cdn.example.com/font.woff2")'],
+    ['an address that only looks like the site', '"https://tianji.oldsiao.com.example.com/a.js"'],
   ])('flags %s inside a built file', (_name, text) => {
     expect(auditContent('assets/index.js', text)).not.toEqual([])
   })
 
-  test('allows XML namespaces and the framework error link', () => {
+  test('allows XML namespaces, the framework error link and the site itself', () => {
     expect(auditContent('a.js', '"http://www.w3.org/2000/svg" `https://vuejs.org/error-reference/#runtime-1`')).toEqual([])
+    // Link previews need the site's own whole address.
+    expect(auditContent('index.html', '<meta content="https://tianji.oldsiao.com/art/share.jpg">')).toEqual([])
   })
 })

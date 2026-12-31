@@ -2661,7 +2661,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   position:absolute;left:94%;top:44%;transform-origin:-367% 50%;rotate:calc(-1 * var(--angle))
 }
 label:has(#observation) {display:block;margin-top:12px}
-#observation {display:block;width:100%;padding:10px;color:inherit;background:#031d27;border:1px solid #f1d1978c;margin-top:6px;font-size:16px}
+#observation,#query {display:block;width:100%;padding:10px;color:inherit;background:#031d27;border:1px solid #f1d1978c;margin-top:6px;font-size:16px}
 .fieldEntry {overflow-wrap:anywhere;white-space:normal}
 .tracks>div {display:grid;grid-template-columns:repeat(5,1fr);text-align:center;padding:8px 0;border-bottom:1px solid #ffffff24}
 .tracks span {opacity:.55}
@@ -2926,10 +2926,16 @@ button.giftRow:hover {background:#144148}
 .tiles:not(:has(small)) {grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
 .tiles:not(:has(small)) button {align-items:center;padding-inline:2px;letter-spacing:0}
 .tactic .tiles {margin:0 12px 14px}
+.tactic summary small {margin:0 12px 0 auto;font:400 13px/1.8 sans-serif;letter-spacing:0;color:var(--sea)}
+.tactic .chapter {margin:0;border-width:1px 0 0}
+.tactic .chapter h3 {display:none}
+.sideLinks {padding:0 12px 12px}
+.sideLinks button {margin:6px 0 0;padding-left:15px;text-align:left;justify-content:flex-start}
 .tactic + h3 {margin-top:18px}
 .tactic>small,.tactic .coverPrefs {margin-inline:16px}
 .tactic ul {margin:0 16px 14px;padding-left:18px}
 .tactic li b {display:block;color:var(--gold)}
+.goals li b {display:inline;margin-right:12px}
 #memo {display:block}
 .sheet:has(#memo) .tactic {margin-top:4px}
 .sheet:has(#memo) summary {padding-block:9px}

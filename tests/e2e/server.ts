@@ -10,6 +10,8 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',
 }

@@ -19,6 +19,8 @@ export function assemble(classic = './duchuan/', prefix = '') {
   )
   const digest = createHash('sha256').update(js).digest('base64')
   return read('shell.html')
+    // A file on somebody's disk has no address to share and no icon beside it.
+    .replace(/^<(?:meta property="og:|meta name="(?:twitter:|apple-)|link rel="apple-).*\n/gm, (tag) => classic ? tag.replace('href="', 'href="' + prefix) : '')
     .replace('TRIAL_BUILD',createHash('sha256').update(js).update(css).update(read('shell.html')).digest('hex').slice(0,16))
     .replace('SCRIPT_HASH', digest)
     .replace("base-uri 'none'", classic ? "connect-src 'self'; base-uri 'none'" : "base-uri 'none'")

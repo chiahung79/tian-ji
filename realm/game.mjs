@@ -4414,10 +4414,15 @@ function spirits(i = Math.max(0,pets.indexOf(s.companion))) {
     ${actions(s.fox ? ['party','選擇結繩'] : ['start','尋找小白'],['phases','修習五行'])}`, '天機　／　山靈契約')
 }
 function medals() {
-  show('medals', '旅人印記', '<p>點選已獲得的印記，把稱號掛在會員檔案上。再點一次可卸下。</p>' +
-    badges(s).map(([name,earned,hint],i) => btn('title.' + i, icon(earned ? 'star':'pin') +
-      '<span>' + name + '<small>' + hint + '</small></span>' + (s.title === name ? '佩戴中' : earned ? '佩戴' : '未取得'),
-      'course', earned ? '' : 'disabled')).join('') + actions(['profile','回會員中心']), '會員中心　／　印記簿')
+  const all=badges(s).map(([name,earned,hint,kind='正篇'],i)=>({name,earned,hint,kind,i})), won=all.filter(b=>b.earned)
+  const left=['正篇','修習','靈獸','支線'].map(kind=>[kind,all.filter(b=>b.kind===kind && !b.earned)]).filter(([,list])=>list.length)
+  show('medals','旅人印記',(won.length
+    ? '<p>已得 '+won.length+' / '+all.length+'。點一枚印記，把稱號掛在會員檔案上。再點一次可卸下。</p>'+
+      tiles(...won.map(({name,hint,i})=>['title.'+i,'<b>'+name+'</b>',s.title===name?'佩戴中':hint,0,'aria-pressed="'+(s.title===name)+'"']))
+    : '<p>還沒有印記。每一枚的取得方法都寫在下面。</p>')+
+    left.map(([kind,list],i)=>`<details class="tactic goals"${!won.length && !i?' open':''}><summary>${kind}<small>尚缺 ${list.length} 枚</small></summary><ul>${
+      list.map(({name,hint})=>'<li><b>'+name+'</b>'+hint+'</li>').join('')}</ul></details>`).join('')+
+    actions(['profile','回會員中心']),'會員中心　／　印記簿')
 }
 function about() {
   show('about', '關於天機', `
@@ -4489,37 +4494,36 @@ const ferryCard = () => `<div class="ferryCard">${ferryArt}<h3>渡川・前傳</
   <p>鐘聲尚在的年代。化身渡口的鐘，聽三代人的心願，六次抉擇改寫兩岸風景。獨立雙卷存檔。</p>
   ${classic ? `<a href="${classic}" class="asbtn primary">進入《渡川》</a>` : '<small>單檔版僅收錄《照夜行》。完整專案保留《渡川》入口。</small>'}
   ${btn('river', '尋找三代人的手札', 'line')}</div>`
+// The side stories in the order they are told.
+const sideLinks=()=>bridgeLink()+towerLink()+flightLink()+
+  btn('lampGate','歸燈夜　·　三地重遊　›','nightLink wide')+btn('forgeGate','劍爐篇　·　寒鐵關　›','forgeLink wide')+
+  btn('springGate','借春　·　桃溪埠　›','springLink wide')+btn('frostGate','雪驛　·　白松驛尋人　›','frostLink wide')+
+  btn('glazeGate','聽瓷　·　柿雨窯　›','glazeLink wide')+harvestLink()+orbitLink()
 function school() {
-  show(
-    'school',
-    '冒險篇章',
-    `${!play?btn('sideShelf','山河別卷　·　選擇封面　›','line wide'):''}${btn('scrollGallery','十卷山河　·　看全景地圖　›','line wide')}${orbitLink()}${harvestLink()}${flightLink()}<div class="chapter">${avatar(4)}<h3>照夜行・卷一</h3><p>與白狐同行，習得坎、離、震三道卦術。</p>${btn('start', s.started ? '繼續旅途' : '啟程入谷', 'primary')}</div>
-  ${ferryCard()}
-  <div class="chapter isleChapter">${avatar(8)}<h3>卷二・潮音洲</h3><p>循信渡海，為潮龍解開五行鎖。通關卷一後從村東南搭船。</p>
-    ${s.ending ? btn('guide','接續旅程','primary') : btn('preview','獨立試玩','primary')}</div>
-  <div class="chapter skyChapter">${avatar(9)}<h3>卷三・星落關</h3><p>循羽入雪，連星辨北。卷二落幕後，前往歸潮盤。</p>
-    ${s.finale || official ? btn('guide','接續旅程','primary') : btn('previewStars','獨立試玩','primary')}</div>
-  <div class="chapter cityChapter">${avatar(10)}<h3>卷四・百工城</h3><p>燈節重演，回聲藏在三個時辰。卷三落幕後從渾儀出發。</p>
-    ${s.skyEnding || official ? btn('guide','接續旅程','primary') : btn('previewCity','獨立試玩','primary')}</div>
-  <div class="chapter mistChapter">${avatar(11)}<h3>卷五・霧隱澤</h3><p>跟著斷槳修補九宮，去水下找守橋人。卷四後從百工鐘進入。</p>
-    ${s.cityEnd || official ? btn('guide','接續旅程','primary') : btn('previewMarsh','獨立試玩','primary')}</div>
-  <div class="chapter windChapter">${avatar(13)}<h3>卷六・棲風谷</h3><p>轉動風標收回四季家書，越過雲橋。卷五後從月門出發。</p>
-    ${s.marshEnd || official ? btn('guide','接續旅程','primary') : btn('previewWind','獨立試玩','primary')}</div>
-  <div class="chapter sandChapter">${avatar(15)}<h3>卷七・流沙驛</h3><p>引光入鏡，找回岑絮的影子。卷六後從天輪出發。</p>
-    ${s.windEnd || official ? btn('guide','接續旅程','primary') : btn('previewSand','獨立試玩','primary')}</div>
-  <div class="chapter rainChapter">${avatar(17)}<h3>卷八・聽雨坪</h3><p>循日輪裡的雨聲入山。引水入弦，尋回岑絮的舊鈴。</p>
-    ${s.sandEnd ? btn('enterRain','前往聽雨坪','primary') : official?btn('guide','接續旅程','primary'):btn('previewRain','獨立試玩','primary')}</div>
-  <div class="chapter moonChapter">${avatar(18)}<h3>卷九・望潮港</h3><p>從留聲琴追到海港，赴一場明天的約。</p>
-    ${s.rainEnd ? btn('enterMoon','前往望潮港','primary') : official?btn('guide','接續旅程','primary'):btn('previewMoon','獨立試玩','primary')}</div>
-  <div class="chapter silkChapter">${avatar(19)}<h3>卷十・丹楓里</h3><p>循紅線上雲錦臺，幫阿織找回妹妹。</p>
-    ${s.moonEnd ? btn('enterSilk','前往丹楓里','primary') : official?btn('guide','接續旅程','primary'):btn('previewSilk','獨立試玩','primary')}</div>
-  ${btn('glazeGate','新篇　·　柿雨窯聽瓷　›','glazeLink wide')}
-    ${btn('frostGate','雪驛　·　白松驛尋人　›','frostLink wide')}
-    ${btn('springGate','借春　·　桃溪埠　›','springLink wide')}
-    ${btn('forgeGate','劍爐篇　·　寒鐵關　›','forgeLink wide')}
-    ${btn('lampGate','卷十後日談　·　歸燈夜　›','line wide')}`,
-    '天機　／　冒險與傳承',
-  )
+  const done=decisions().map(([end])=>!!end), ahead=done.indexOf(false), now=ahead<0?9:ahead
+  const chapters=[
+    ['',4,'卷一・棲霞村','與白狐同行，習得坎、離、震三道卦術。'],
+    ['isleChapter',8,'卷二・潮音洲','循信渡海，為潮龍解開五行鎖。通關卷一後從村東南搭船。','preview'],
+    ['skyChapter',9,'卷三・星落關','循羽入雪，連星辨北。卷二落幕後，前往歸潮盤。','previewStars'],
+    ['cityChapter',10,'卷四・百工城','燈節重演，回聲藏在三個時辰。卷三落幕後從渾儀出發。','previewCity'],
+    ['mistChapter',11,'卷五・霧隱澤','跟著斷槳修補九宮，去水下找守橋人。卷四後從百工鐘進入。','previewMarsh'],
+    ['windChapter',13,'卷六・棲風谷','轉動風標收回四季家書，越過雲橋。卷五後從月門出發。','previewWind'],
+    ['sandChapter',15,'卷七・流沙驛','引光入鏡，找回岑絮的影子。卷六後從天輪出發。','previewSand'],
+    ['rainChapter',17,'卷八・聽雨坪','循日輪裡的雨聲入山。引水入弦，尋回岑絮的舊鈴。','previewRain','enterRain'],
+    ['moonChapter',18,'卷九・望潮港','從留聲琴追到海港，赴一場明天的約。','previewMoon','enterMoon'],
+    ['silkChapter',19,'卷十・丹楓里','循紅線上雲錦臺，幫阿織找回妹妹。','previewSilk','enterSilk'],
+  ].map(([look,face,name,text,trial,enter],i)=>[name,`<div class="chapter ${look}">${avatar(face)}<h3>${name}</h3><p>${text}</p>${
+    !i ? btn('start',s.started?'繼續旅途':'啟程入谷','primary') :
+    done[i-1] && enter ? btn(enter,'前往'+name.split('・')[1],'primary') :
+    done[i-1] || official ? btn('guide','接續旅程','primary') : btn(trial,'獨立試玩','primary')}</div>`])
+  const rest=chapters.map(([name,card],i)=>i===now?'':`<details class="tactic"><summary>${name}${done[i]?'<small>已通關</small>':''}</summary>${card}</details>`).join('')
+  // Once all ten are told, the side stories are the road ahead.
+  const side=`<details class="tactic"${ahead<0?' open':''}><summary>山河別卷<small>十篇支線</small></summary><div class="sideLinks">${
+    play?'':btn('sideShelf','選擇封面　›','line wide')}${sideLinks()}</div></details>`
+  show('school','冒險篇章',`${btn('scrollGallery','十卷山河　·　看全景地圖　›','line wide')}
+    ${chapters[now][1]}
+    ${ferryCard()}
+    ${ahead<0?side+rest:rest+side}`,'天機　／　冒險與傳承')
 }
 // Render the same local canvas for preview and download. No profile or journal fields are drawn.
 function card(i) {
@@ -4592,33 +4596,37 @@ function card(i) {
   }
 }
 function knowledge() {
-  const entries=[
-    ...sources.map(({title,cite,plain},i)=>['sourceCard.'+i,'出處・'+title,cite+' '+plain]),
-    ['bellLesson','水火雷','螢橋溪 聽水鈴 白鷺 炎甲 霜甲 蓄勢 震雷 坎水 離火 破招'],
-    ['reflectionLesson','雙面卦影','陰陽 互換 倒讀 聽瓷 回音殿 柿雨窯 迴青'],
-    ['watchLesson','十二更籌','地支 時辰 雪驛 白松驛 鏡雪湖 銜鈴'],
-    ['springStudy','四時輪','二十四節氣 借春 歲鯉 桃溪埠'],
-    ['forgeStudy','五行逆推','寒鐵關 劍爐 相生 相剋'],
-    ['lampLesson','八方引燈','歸燈夜 渡鯨 變爻 方位'],
-    ...gua.map(([name],i)=>['silkStudy.'+i,name+'卦・變爻','織錦 陰陽 初爻 中爻 上爻 變爻']),
-    ...moonNames.map((name,i)=>['moonStudy.'+i,name+'　·　'+moonNames[(i+1)%8]+'之前','月相 觀月 月亮 '+(i===4?'滿月':i===0?'新月':'')]),
-    ...gua.map(([a,b,tip],i)=>['read.'+i,a+'為'+b+'　·　'+bearings[compassGua.indexOf(i)],'八卦 後天方位 '+tip]),
-    ...elements.map((n,i)=>['phases',n+'生'+elements[relation(i)]+'　·　'+n+'剋'+elements[relation(i+5)],'五行 相生 相剋']),
-    ...hours.map((n,i)=>['timeTable',n+'時　·　'+range(i),'十二時辰 地支']),
-    ...terms.map((n,i)=>['terms.'+i,n+'　·　'+longitude(i)+'°','二十四節氣 '+fieldNotes[i]]),
-    ['square','洛書九宮','縱橫十五'],['chart','北斗辨北','觀星 北極星'],
+  const kinds=[
+    ['八卦與方位',[
+      ...gua.map(([a,b,tip],i)=>['read.'+i,a+'為'+b+'　·　'+bearings[compassGua.indexOf(i)],'八卦 後天方位 '+tip]),
+      ['square','洛書九宮','縱橫十五'],['chart','北斗辨北','觀星 北極星']]],
+    ['變爻',gua.map(([name],i)=>['silkStudy.'+i,name+'卦・變爻','織錦 陰陽 初爻 中爻 上爻 變爻'])],
+    ['五行生剋',elements.map((n,i)=>['phases',n+'生'+elements[relation(i)]+'　·　'+n+'剋'+elements[relation(i+5)],'五行 相生 相剋'])],
+    ['十二時辰',hours.map((n,i)=>['timeTable',n+'時　·　'+range(i),'十二時辰 地支'])],
+    ['二十四節氣',terms.map((n,i)=>['terms.'+i,n+'　·　'+longitude(i)+'°','二十四節氣 '+fieldNotes[i]])],
+    ['月相',moonNames.map((name,i)=>['moonStudy.'+i,name+'　·　'+moonNames[(i+1)%8]+'之前','月相 觀月 月亮 '+(i===4?'滿月':i===0?'新月':'')])],
+    ['推演課',[
+      ['bellLesson','水火雷','螢橋溪 聽水鈴 白鷺 炎甲 霜甲 蓄勢 震雷 坎水 離火 破招'],
+      ['reflectionLesson','雙面卦影','陰陽 互換 倒讀 聽瓷 回音殿 柿雨窯 迴青'],
+      ['watchLesson','十二更籌','地支 時辰 雪驛 白松驛 鏡雪湖 銜鈴'],
+      ['springStudy','四時輪','二十四節氣 借春 歲鯉 桃溪埠'],
+      ['forgeStudy','五行逆推','寒鐵關 劍爐 相生 相剋'],
+      ['lampLesson','八方引燈','歸燈夜 渡鯨 變爻 方位']]],
+    ['典籍出處',sources.map(({title,cite,plain},i)=>['sourceCard.'+i,'出處・'+title,cite+' '+plain])],
   ]
-  show('index','知識索引',`<label>查找條目<input id="query" type="search" maxlength="32" placeholder="例如　坤、西南、雨水"></label>
+  const entries=kinds.flatMap(([,list])=>list)
+  show('index','知識索引',`<label for="query">查找條目</label><input id="query" type="search" maxlength="32" placeholder="例如　坤、西南、雨水">
     <small id="hits" role="status"></small><div id="results"></div>`,'傳承書院　／　藏經閣')
   const input=$('#query')
   input.oninput=()=>{
-    const words=input.value.trim().split(/\s+/)
+    const words=input.value.trim().split(/\s+/).filter(Boolean)
     const list=entries.filter(([,name,desc])=>words.every(w=>(name+' '+desc).includes(w)))
-    $('#hits').textContent=list.length?'共 '+list.length+' 條':'沒有符合的條目，試試卦名或方位。'
-    $('#results').innerHTML=list.map(([id,name])=>btn(id,name+'　›','line wide')).join('')
+    $('#hits').textContent=list.length?'共 '+list.length+' 條'+(words.length?'':'。選一類，或直接輸入字詞。'):'沒有符合的條目，試試卦名或方位。'
+    $('#results').innerHTML=words.length ? list.map(([id,name])=>btn(id,name+'　›','line wide')).join('') :
+      kinds.map(([kind,rows])=>`<details class="tactic"><summary>${kind}<small>${rows.length} 條</small></summary>${
+        tiles(...rows.map(([id,name])=>[id,...name.replace('出處・','').split('　·　')]))}</details>`).join('')
   }
   input.oninput()
-  input.focus()
 }
 function book(i = detail) {
   detail = i
@@ -4796,13 +4804,7 @@ function scrollGallery() {
   show('scrollGallery','十卷山河',`<small>本輪通關 ${done.filter(Boolean).length} ／ 10　·　選一幅風景看導覽、修習或前往冒險。</small>
     <div class="silkGallery">${region.map((map,i)=>btn('atlas.'+map,
       '<small>卷'+[...'一二三四五六七八九十'][i]+'　'+(done[i]?'已通關':i===current && s.started?'在此':'')+'</small><b>'+places[map]+'</b>'+avatar(sprites[i===0?0:i+1]),terrainsCSS[map])).join('')}</div>
-    ${orbitLink()}${harvestLink()}${flightLink()}${towerLink()}
-    ${bridgeLink()}
-    ${btn('glazeGate','新篇　·　柿雨窯聽瓷　›','glazeLink wide')}
-    ${btn('frostGate','雪驛　·　白松驛尋人　›','frostLink wide')}
-    ${btn('springGate','借春　·　桃溪埠　›','springLink wide')}
-    ${btn('forgeGate','劍爐篇　·　寒鐵關　›','forgeLink wide')}
-    ${btn('lampGate','外傳　／　歸燈夜　·　三地重遊　›','nightLink wide')}
+    ${sideLinks()}
     ${actions(['guide','接續冒險'],['studyPlan','修習清單'],['close','收起'])}`,'天機　／　行旅畫卷')
 }
 function studyPlan() {
