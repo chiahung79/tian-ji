@@ -4,7 +4,6 @@ import { INVITATION, PREMISE } from '../content/chapter.ts'
 import { BACKUP_LIMIT, BackupError, decodeBackup, type BackupCode } from '../storage/backup.ts'
 import { SLOTS, type Loaded, type Save, type Slot } from '../storage/store.ts'
 import KeepCopy from './KeepCopy.vue'
-import RiverArt from './RiverArt.vue'
 import type { Phase } from './session.ts'
 import { describeSave, occupied, PHASE_NAMES, SLOT_NAMES } from './slots.ts'
 
@@ -73,7 +72,6 @@ async function choose(slot: Slot, event: Event) {
 
 <template>
   <div class="picker">
-    <RiverArt class="banner" :view="{ marks: [], echoes: [], ending: null }" crop="0 24 640 230" />
     <p class="lead"><span v-for="line in INVITATION" :key="line">{{ line }}</span></p>
     <p>{{ PREMISE }}</p>
     <section

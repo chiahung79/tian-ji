@@ -298,6 +298,77 @@ test('[P4] The offline status closes the page at both required sizes', async ({ 
   }
 })
 
+for (const [width, height] of [[320, 568], [360, 740], [390, 844], [430, 932], [740, 360]] as const) {
+  test(`[T19] Place names on the river can be read at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const check = async (where: string) => {
+      const faults = await page.locator('dialog[open] svg.river:visible, body:not(:has(dialog[open])) svg.river:visible').evaluateAll((drawings) =>
+        drawings.flatMap((svg) => {
+          const frame = svg.getBoundingClientRect()
+          // A name may lie on ground, hills and the sand of the bank. Everything with an outline that is on show counts
+          const lines = [...svg.querySelectorAll<SVGPathElement>(':scope > g path:not(.bank)')].filter(
+            (line) => line.getClientRects().length && getComputedStyle(line).stroke !== 'none',
+          )
+          const objects = [...svg.querySelectorAll(':scope > g use'), ...(svg.parentElement?.querySelectorAll('.pin > span') ?? [])]
+          return [...svg.querySelectorAll<SVGTextElement>('.names text')].flatMap((text) => {
+            const matrix = text.getScreenCTM()
+            if (!matrix) return []
+            // Measured from the characters themselves: engines disagree about how much air a text box holds
+            const em = parseFloat(getComputedStyle(text).fontSize)
+            const px = em * matrix.a
+            const last = text.getNumberOfChars() - 1
+            const from = text.getStartPositionOfChar(0)
+            const to = text.getEndPositionOfChar(last)
+            const start = new DOMPoint(from.x + em * 0.04, from.y - em * 0.82).matrixTransform(matrix)
+            const end = new DOMPoint(to.x - em * 0.04, to.y + em * 0.08).matrixTransform(matrix)
+            const ink = { left: start.x, right: end.x, top: start.y, bottom: end.y }
+            if (ink.bottom <= frame.top || ink.top >= frame.bottom) return []
+            const found: string[] = []
+            if (px < 12) found.push(`${px.toFixed(1)}px`)
+            if (ink.top < frame.top || ink.bottom > frame.bottom || ink.left < frame.left || ink.right > frame.right) found.push('cut')
+            const covered = objects.some((node) => {
+              const other = node.getBoundingClientRect()
+              return other.left < ink.right && other.right > ink.left && other.top < ink.bottom && other.bottom > ink.top
+            })
+            if (covered) found.push('under a landmark')
+            const crossed = lines.some((line) => {
+              const back = line.getScreenCTM()?.inverse()
+              for (let i = 0; back && i <= 12; i++)
+                for (let j = 0; j <= 12; j++) {
+                  const point = new DOMPoint(ink.left + ((ink.right - ink.left) * i) / 12, ink.top + ((ink.bottom - ink.top) * j) / 12)
+                  if (line.isPointInStroke(point.matrixTransform(back))) return true
+                }
+              return false
+            })
+            if (crossed) found.push('crossed by a line')
+            return found.map((fault) => `${text.textContent?.trim()}: ${fault}`)
+          })
+        }),
+      )
+      expect.soft(faults, where).toEqual([])
+    }
+    for (const [name, path] of [['第一卷', 'ABABAB'], ['第二卷', 'BAABBA']] as const) {
+      // When I open the picker, weigh each choice, read on and unfold the whole map
+      await page.goto('./')
+      await expect(slot(page, name)).toContainText('空卷')
+      await check('opening')
+      await begin(page, './', name)
+      for (const [i, choice] of [...path].entries()) {
+        await expect(caseHeading(page)).toContainText(`第 0${i + 1} 案`)
+        await check(`${path}, case ${i + 1}`)
+        await option(page, choice).click()
+        await check(`${path}, weighing ${i + 1}`)
+        await page.getByRole('button', { name: '取消' }).click()
+        await decide(page, choice)
+      }
+      await check(`${path}, ending`)
+      await page.getByRole('button', { name: /展開全圖/ }).click()
+      // Then every name in view is at least 12 px, whole, and on open ground
+      await check(`${path}, whole map`)
+    }
+  })
+}
+
 test('[T19] At 360 px nothing scrolls sideways and every target is at least 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   const check = async (where: string) => {

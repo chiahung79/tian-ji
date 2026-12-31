@@ -2,9 +2,11 @@
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { CASES, CHOICE_NAMES, disclose, FIRST_HINT, NOTE_NOTICE, SIGHTS, type Sight } from '../content/chapter.ts'
 import type { Choice, View } from '../domain/chronicle.ts'
+import BellMark from './BellMark.vue'
 import MapStrip from './MapStrip.vue'
 import ModalBox from './ModalBox.vue'
-import { cropAt } from './river.ts'
+import PersonArt from './PersonArt.vue'
+import { lookAt } from './river.ts'
 import RiverArt from './RiverArt.vue'
 import ScoreList from './ScoreList.vue'
 import SealMark from './SealMark.vue'
@@ -41,8 +43,15 @@ function answer(value: string) {
 
 <template>
   <section v-if="current" class="case" aria-labelledby="case-title">
-    <h2 id="case-title" ref="heading" tabindex="-1">第 0{{ current.turn }} 案　{{ current.title }}</h2>
-    <p class="when">{{ current.era }}，{{ current.role }}{{ current.person }}</p>
+    <div class="scene">
+      <div class="heading">
+        <h2 id="case-title" ref="heading" tabindex="-1">第 0{{ current.turn }} 案　{{ current.title }}</h2>
+        <p class="when">{{ current.era }}，{{ current.role }}{{ current.person }}</p>
+      </div>
+      <PersonArt :who="current.person" />
+      <!-- A generation begins: its name stands over the river for a moment. The same words are in the heading. -->
+      <p v-if="current.turn % 2 && (fresh || !view.count)" class="era" aria-hidden="true">{{ current.era }}</p>
+    </div>
 
     <section v-if="echo?.witness" class="echo" aria-label="回音">
       <SealMark :turn="echo.source.turn" :choice="echo.choice" />
@@ -102,7 +111,7 @@ function answer(value: string) {
             {{ SKETCHES[choice] }}
           </button>
         </div>
-        <RiverArt :view="view" :preview="`0${current.turn}${sketch}`" crop="250 360 390 170" />
+        <RiverArt :view="view" :preview="`0${current.turn}${sketch}`" :look="lookAt(`0${current.turn}${sketch}`)" />
         <figcaption>{{ current[sketch].cost }}。</figcaption>
       </figure>
       <p class="hint">{{ NOTE_NOTICE }}{{ current.caution }}</p>
@@ -119,16 +128,12 @@ function answer(value: string) {
       :title="`${CHOICE_NAMES[preview]}：${current[preview].name}`"
       @close="answer"
     >
-      <RiverArt
-        :view="view"
-        :preview="`0${current.turn}${preview}`"
-        :crop="cropAt(`0${current.turn}${preview}`)"
-      />
+      <RiverArt :view="view" :preview="`0${current.turn}${preview}`" :look="lookAt(`0${current.turn}${preview}`)" />
       <p>{{ current[preview].cost }}。</p>
       <p class="hint">落筆後，這一案不能再改。</p>
       <template #actions>
         <button value="cancel" autofocus>取消</button>
-        <button value="confirm" class="primary">確認落筆</button>
+        <button value="confirm" class="primary toll"><BellMark />確認落筆</button>
       </template>
     </ModalBox>
   </section>

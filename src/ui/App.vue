@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { computed, nextTick, shallowRef, toRaw, useTemplateRef } from 'vue'
+import { computed, nextTick, shallowRef, toRaw, useTemplateRef, watch, watchEffect } from 'vue'
 import { SIGHTS, TITLE, type Sight } from '../content/chapter.ts'
 import { replay, type Choice } from '../domain/chronicle.ts'
 import type { Evidence, Theory } from '../domain/inquiry.ts'
 import { idbStore } from '../storage/idb.ts'
 import { emptySave, type Save, type Slot } from '../storage/store.ts'
+import { flow, hush, quiet, strike, wake } from './bell.ts'
 import CasePanel from './CasePanel.vue'
 import CompareBox from './CompareBox.vue'
 import EndingPanel from './EndingPanel.vue'
 import FaultNotice from './FaultNotice.vue'
 import InquiryPanel from './InquiryPanel.vue'
 import ModalBox from './ModalBox.vue'
+import NightArt from './NightArt.vue'
 import ReplaceBox, { type Replacement } from './ReplaceBox.vue'
 import OfflineStatus from './OfflineStatus.vue'
+import { skyOf } from './river.ts'
 import RiverMap from './RiverMap.vue'
 import { createSession } from './session.ts'
 import SlotPicker from './SlotPicker.vue'
@@ -52,6 +55,18 @@ const status = computed(() => {
   if (phase === 'saved') return '已記錄。下次用這個瀏覽器，就能接著讀。'
   return phase ? PHASE_NAMES[phase] : ''
 })
+
+const sky = computed(() => (held.value ? skyOf(view.value.count) : 'night'))
+watchEffect(() => (document.documentElement.dataset.sky = sky.value))
+/** Strokes on the opening sheet. They are play and never recorded. */
+const struck = shallowRef(0)
+function greet() {
+  struck.value += 1
+  strike('night')
+}
+// The bell speaks only for a decision that is on record: never for a preview, a failed write or a loaded chronicle.
+watch(() => state.fresh, (id) => id && strike(skyOf(Number(id.slice(1, 2)) - 1)))
+watch([sky, quiet], () => flow(held.value ? sky.value : null))
 
 /** The latest request to go somewhere; a slow read for an earlier one no longer moves the page. */
 let heading = 0
@@ -117,7 +132,8 @@ async function keepFocus() {
   if (document.activeElement === document.body) title.value?.focus({ preventScroll: true })
 }
 /** Safari does not focus a button that is clicked, and a closing box gives the focus back only to what had it. */
-function focusPressed({ target }: MouseEvent) {
+function pressed({ target }: MouseEvent) {
+  wake()
   if (target instanceof Element) target.closest('button')?.focus({ preventScroll: true })
 }
 async function inspect(id: Evidence) {
@@ -132,14 +148,20 @@ const suppose = (slot: Slot, theory: Theory) => session.setTheory(slot, theory)
 </script>
 
 <template>
-  <div class="sheet" :class="{ choosing: !held }" @click.capture="focusPressed">
+  <div class="sheet" :class="{ choosing: !held }" @click.capture="pressed">
     <header>
       <h1 ref="title" tabindex="-1">{{ TITLE }}</h1>
       <template v-if="held">
         <p>{{ SLOT_NAMES[held.slot] }}</p>
         <p class="status" role="status">{{ status }}</p>
-        <button type="button" class="link" :aria-disabled="state.busy" @click="leave">回到選卷</button>
       </template>
+      <button type="button" class="sound" aria-label="聲音" :aria-pressed="!quiet" @click="hush(!quiet)">
+        <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3.5 9.5v5H7l5 4v-13l-5 4Z" />
+          <path :d="quiet ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9q2 3 0 6M18.5 6.5q3.5 5.5 0 11'" />
+        </svg>
+      </button>
+      <button v-if="held" type="button" class="link" :aria-disabled="state.busy" @click="leave">回到選卷</button>
     </header>
 
     <main>
@@ -147,11 +169,15 @@ const suppose = (slot: Slot, theory: Theory) => session.setTheory(slot, theory)
         <FaultNotice v-if="state.fault" :fault="state.fault" @recover="recover" />
       </div>
 
+      <button v-if="!held" type="button" class="night" aria-label="敲一下鐘" @click="greet">
+        <NightArt :struck="struck" />
+      </button>
       <RiverMap
+        v-else
         class="beside"
         :view="view"
-        :seen="held?.save.inquiry.seen ?? []"
-        :exploring="held !== null && !view.count"
+        :seen="held.save.inquiry.seen"
+        :exploring="!view.count"
         :preview="preview && `0${view.next}${preview}`"
         :fresh="state.fresh"
         @trace="tracing = $event"

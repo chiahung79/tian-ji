@@ -23,8 +23,8 @@ export function describeSave({ moves }: Save): string {
 /** Whether replacing this slot would lose anything. */
 export const occupied = (loaded: Loaded) => loaded.status === 'corrupt' || loaded.save.moves.length > 0
 
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
+export function download(name: string, content: string | Blob, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }))
   Object.assign(document.createElement('a'), { href: url, download: name }).click()
   // Leave the browser time to start reading before the URL goes away.
   setTimeout(() => URL.revokeObjectURL(url), 10_000)

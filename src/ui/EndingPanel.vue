@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from 'vue'
+import { computed, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { AXIS_NAMES, disclose, ENDINGS, QUESTIONS, RULE } from '../content/chapter.ts'
 import { epilogue } from '../content/epilogue.ts'
 import { reasonOf, votes, type Axis, type Ending, type Move, type View } from '../domain/chronicle.ts'
 import type { Loaded, Slot } from '../storage/store.ts'
 import MapStrip from './MapStrip.vue'
+import { paint } from './picture.ts'
 import ScoreList from './ScoreList.vue'
 import SealMark from './SealMark.vue'
-import { SLOT_NAMES } from './slots.ts'
+import { download, SLOT_NAMES } from './slots.ts'
 
 const props = defineProps<{
   view: View
@@ -36,14 +37,31 @@ const reason = computed(() => {
   const tied = (Object.keys(AXIS_NAMES) as Axis[]).filter((axis) => score[axis] === score[ending])
   return `${tied.map((axis) => AXIS_NAMES[axis]).join('與')}同為最高分，最後一筆落在${name}。`
 })
+/** The last attempt to make a picture did not work. */
+const unpainted = shallowRef(false)
+async function keep() {
+  try {
+    // The whole river stands on the page at every width, on narrow screens out of sight
+    const river = document.querySelector<SVGElement>('.map.beside .river')
+    if (!river) throw new Error('No river')
+    download('duchuan-river.png', await paint(river, props.ending, props.view.marks), 'image/png')
+    unpainted.value = false
+  } catch {
+    unpainted.value = true
+  }
+}
 const heading = useTemplateRef<HTMLElement>('heading')
 onMounted(() => heading.value?.focus({ preventScroll: true }))
 </script>
 
 <template>
   <section class="ending" aria-labelledby="ending-title">
-    <p class="when">終章</p>
-    <h2 id="ending-title" ref="heading" tabindex="-1">{{ copy.title }}</h2>
+    <div class="scene">
+      <div class="heading">
+        <p class="when">終章</p>
+        <h2 id="ending-title" ref="heading" tabindex="-1">{{ copy.title }}</h2>
+      </div>
+    </div>
     <div class="closing">
       <p v-for="line in epilogue(view)" :key="line">{{ line }}</p>
       <p>{{ copy.bell }}</p>
@@ -58,6 +76,11 @@ onMounted(() => heading.value?.focus({ preventScroll: true }))
       </li>
     </ul>
     <MapStrip :view="view" :fresh="fresh" @open="emit('map')" />
+
+    <div class="keep">
+      <button type="button" @click="keep">存下這條河</button>
+      <p v-if="unpainted" class="fault" role="alert">這次沒有畫成，請再試一次。這一卷沒有變動。</p>
+    </div>
 
     <section class="invite" aria-label="另一條路">
       <p class="question">{{ question }}</p>

@@ -224,7 +224,7 @@ npm run preview
 
 繁中 Web 單機章節：三代人、六次選擇、四種結局、兩個存檔槽。無帳號、無後端、無第三方請求，首次載入完成後可離線重開。
 
-目前的候選版是 [0.5.0-rc.2](docs/release-candidate.md)。工程狀態 PASS（Old Siao 告知），試玩狀態 PENDING，對外發布 HOLD，進度見 [docs/progress.md](docs/progress.md)。
+目前版本是 0.6.0-rc.1，畫面與聲音重做，規則與存檔不變，內容見 [docs/spec.md](docs/spec.md)，已核准免費靜態網站使用（[R-2026-011](docs/rights/README.md)）。上一個候選版是 [0.5.0-rc.2](docs/release-candidate.md)。工程狀態 PASS（Old Siao 告知），試玩狀態 PENDING，對外發布 HOLD，進度見 [docs/progress.md](docs/progress.md)。
 
 單獨開發《渡川》用 `npm run dev:classic`，建置後用 `npm run preview:classic` 開啟 http://localhost:4173 。候選包使用 Node 22.22.0 與 npm 11.21.3 建置。
 
