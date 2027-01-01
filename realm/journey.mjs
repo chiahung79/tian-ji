@@ -292,11 +292,16 @@ const play = async () => {
   await click('phases')
   await click('cycle.0')
   assert.equal((await save()).studyRing, 0)
+  const told=[]
   for (const answer of [1,2,3,4,0,2,3,4,0,1]) {
     await click('cycle.' + answer)
+    told.push(await page.innerText('#answer'))
     if ((await save()).studyRing !== 1023) await click('phases')
   }
   assert.equal((await save()).studyRing, 1023)
+  // A player read these two the wrong way round. The hint and the prize each start a line of their own.
+  assert.equal(told[6],'火剋金。\n記憶提示：烈火能熔金。')
+  assert.match(told[9],/^水剋火。\n記憶提示：水能滅火。\n十題完成！/)
   await click('close')
   await click('profile')
   console.log('PASS | ferry, both altars, three pearls, dragon fight, two endings, training, title, ten elements')

@@ -2774,7 +2774,7 @@ function steelAnswer(n) {
   storeGame()
   if(play) refresh()
   sound('bell')
-  const result=elements[n]+verb+goal+'。'+(pearls(s)>before?'十題全對，潮珠 ＋1。':'')
+  const result=elements[n]+verb+goal+'。'+(pearls(s)>before?'<br>十題全對，潮珠 ＋1。':'')
   if(clue<0) return show('steelDone','解開了',bars(7)+'<p>'+result+'</p>'+actions(['forgeStudy','繼續修習'],['close','收起']))
   talk(5,forgeClues[clue]+'・出土',result+forgeMemory[clue]+'　解鎖'+forgeGear[clue][2][0]+'，三階靈獸可進化。',
     ['armory.'+clue,'試裝'],['ascendPet.'+pets.indexOf(s.companion),'進化'],['close','繼續尋訪'])
@@ -3755,9 +3755,9 @@ function cycle(i) {
   sound('bell')
   for (const b of modal.querySelectorAll('.wheel button')) b.disabled = true
   const hints = ['木柴燃起火光','火熄之後，灰燼歸土','土裡藏著礦石','想像金器上凝了水珠','水滋養樹木',
-    '樹根穿透土層','水能滅火','土堤擋住洪水','金斧能伐木','烈火能熔金']
-  result.textContent = source + (question < 5 ? '生' : '剋') + elements[i] + '。記憶提示：' + hints[question] + '。' +
-    (!complete && s.studyRing === 1023 ? '十題完成！獲得潮珠一顆，五行鎖戰鬥起始靈力 ＋1。' : '')
+    '樹根穿透土層','烈火能熔金','土堤擋住洪水','金斧能伐木','水能滅火']
+  result.innerHTML = source + (question < 5 ? '生' : '剋') + elements[i] + '。<br>記憶提示：' + hints[question] + '。' +
+    (!complete && s.studyRing === 1023 ? '<br>十題完成！獲得潮珠一顆，五行鎖戰鬥起始靈力 ＋1。' : '')
   modal.querySelector('h3 small').textContent = '修習 ' + ringScore() + ' / 10'
   $('#nextStep').innerHTML = btn(s.studyRing === 1023 ? 'phases.' + ((question+1)%10) : 'phases',
     s.studyRing === 1023 ? '再練一題' : '繼續下一題', 'primary wide')
