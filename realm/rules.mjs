@@ -1957,7 +1957,7 @@ export function duel(s) {
   const marsh = s.map === 7 || s.map === 8, deep = s.map === 8
   const machine = s.map === 5 || s.map === 6
   const core = s.map === 6
-  const total = glaze ? (refire?2340:palace?1500:750) : frost ? (whiteout?2100:lake?1420:760) : spring ? (drought?1650:lotus?1180:640) : furnace ? (hard?[900,1150,1400]:[520,730,940])[level] : quay ? (s.lamps.end?1440:1100) : silk ? (highLoom?(s.silkEnd?1320:1050):496) : lunar ? (abyss?(s.moonEnd?1190:945):448) : rain ? (stage ? (s.rainEnd?1120:900) : 402) : sand ? (cave ? (s.sandEnd ? 1040 : 810) : 372) : wind ? (high ? (s.windEnd ? 920 : 746) : 340) : marsh ? (deep ? (s.marshEnd ? 810 : 636) : 330) : machine ? (core ? (s.cityEnd ? 640 : 492) : 246) : peak ? (s.map === 4 ? 420 : 245) + (s.skyEnding ? 80 : 0) : sea ? (s.finale ? 268 : 210) : s.wolf ? 180 : 138
+  const total = glaze ? (refire?2340:palace?1500:750) : frost ? (whiteout?2100:lake?1200:760) : spring ? (drought?1650:lotus?1180:640) : furnace ? (hard?[900,1150,1400]:[520,730,940])[level] : quay ? (s.lamps.end?1440:1100) : silk ? (highLoom?(s.silkEnd?1320:1050):496) : lunar ? (abyss?(s.moonEnd?1190:945):448) : rain ? (stage ? (s.rainEnd?1120:900) : 402) : sand ? (cave ? (s.sandEnd ? 1040 : 810) : 372) : wind ? (high ? (s.windEnd ? 920 : 746) : 340) : marsh ? (deep ? (s.marshEnd ? 810 : 636) : 330) : machine ? (core ? (s.cityEnd ? 640 : 492) : 246) : peak ? (s.map === 4 ? 420 : 245) + (s.skyEnding ? 80 : 0) : sea ? (s.finale ? 268 : 210) : s.wolf ? 180 : 138
   return {
     ...petStats(s,s.companion),
     reserve:s.reserve ? petStats(s,s.reserve) : null,
@@ -2168,7 +2168,8 @@ export function turn(b, move, bond) {
     (b.hard || b.drought) && enemy?6:0
   const storm=b.frost && frostWind(b).storm && enemy>0
   const warmth=flare?0:Math.min(3,b.heat+Number(b.frost && single))
-  const frostbite=storm && warmth<2?(b.coat===5?21:45):0
+  // Only the worse of the claws and the cold counts. Together they would end a fight from full health.
+  const frostbite=storm && warmth<2?Math.max(0,(b.coat===5?21:45)-incoming):0
   const heat=storm?Math.max(0,warmth-2):warmth
   const absorbed = Math.min(incoming+burn+frostbite,b.shield)
   const received = incoming+burn+frostbite-absorbed
@@ -2179,7 +2180,7 @@ export function turn(b, move, bond) {
   const shield=Math.max(0,ward-absorbed)
   const refill=(b.style===2 && single?9:b.coat===3 && joint?20:0)+(b.frost && single && b.training[1]?8:0)
   const msg =
-    (crack?'破甲！':b.exposed?'露胎 ×1.75 ':'')+(flare?'燃火 ':'')+(storm?(frostbite?'失溫 '+frostbite+' ':'避雪 '):'')+
+    (crack?'破甲！':b.exposed?'露胎 ×1.75 ':'')+(flare?'燃火 ':'')+(storm?(frostbite?'失溫 '+frostbite+' ':warmth<2?'':'避雪 '):'')+
     (reflect?'截星 ＋'+reflect+' ':meteor?'星雨！':'')+(chase?'追星！':'')+(pour?'放流 ＋66 ':highWater?'溢堤！':'')+(dive?'俯衝 ＋54 ':'')+(expired?(b.nightfall?'星舟已遠。':b.deluge?'洪水封路。':b.gale?'風停了。':b.eclipse?'月影已盡。':b.storm?'驟雨封橋。':b.refire?'窯門已封。':b.whiteout?'天色已白。':b.drought?'水已乾涸。':'爐火已熄。'):combo===3?'逐鋒 ＋48 ':burn && !meteor && !highWater?'灼傷 6・':'') + (cut?'雙梭 ＋46 ':'') + (tideStrike?'滿潮 ＋40・盾20 ':'') + (borrow ? '借風 ＋30 ×2 ' : open ? '破勢 ×2 ' : '') + (art ? arts[pets.indexOf(b.companion)][0] : matched && !joint ? armor + (b.wind ? (echo ? ' 同行 ＋12' : ' 截風') : b.machine ? ' 對時！' : '破碎！') : joint ? petNames[pets.indexOf(b.companion)] + (assist?'，連攜合擊！':'，合擊！') : heal ? '回春散' : '') +
     (damage ? ' ' + b.enemyName + ' −' + damage : '') +
     (gain ? ' 你 ＋' + gain : '') +

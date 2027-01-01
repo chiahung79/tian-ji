@@ -1458,6 +1458,34 @@ test('heat gained on the storm turn prevents frostbite, spending it risks damage
   assert.equal(turn({...b,coat:0},8,s.bond).frostbite,45)
   assert.equal(turn({...b,enemy:1},8,s.bond).frostbite,0)
 })
+test('in a storm the claws and the cold never add up, and a wrong answer never costs less than the right one',async()=>{
+  const {moves,frostWind}=await import('./rules.mjs')
+  const at=(map,again)=>{
+    const s={...afterHarvest(fresh()),map}
+    if(!again)Object.assign(s.forge.frost,{end:''})
+    return {...duel(s),hp:100,shield:0,coat:0,guard:0,style:0,form:0}
+  }
+  for(const start of [at(24),at(25),at(25,true)]){
+    const round=[...Array(8).keys()].find(round=>frostWind({...start,round}).storm), claws=stance(start)[3]
+    for(const heat of [0,1,2,3])for(const coat of [0,5])for(const guard of [0,40,60]){
+      const b={...start,round,heat,coat,guard}, right=stance(b)[2], name=`${b.enemyName} heat ${heat} coat ${coat} guard ${guard}`
+      const lost=move=>{const n=turn(b,move,'月白');return b.hp+b.shield-n.hp-n.shield}
+      const cold=heat>1?0:coat===5?21:45
+      const wrong=moves(b).map(m=>m[2]).filter(m=>m>=140 && m!==right)
+      assert.equal(wrong.length,3)
+      for(const move of wrong){
+        assert.equal(lost(move),Math.max(claws-guard,cold,0),name)
+        assert.ok(lost(move)>=lost(right),name)
+        assert.ok(!turn(b,move,'月白').msg.includes('避雪') || cold===0,name)
+        assert.ok(turn(b,move,'月白').hp>0,name+': one mistake from full health')
+      }
+    }
+  }
+})
+test('the leopard is a little lighter at first meeting, the wolf and the whiteout stay as they were',()=>{
+  const total=(map,end)=>{const s={...afterHarvest(fresh()),map};s.forge.frost.end=end;return duel(s).total}
+  assert.deepEqual([total(24,''),total(25,''),total(25,'驛')],[760,1200,2100])
+})
 test('last hit at the whiteout deadline wins once and only the finishing spirit earns a track',async()=>{
   const {finishFrost,relay}=await import('./rules.mjs')
   const s={...postSave(),map:25,victories:26}
