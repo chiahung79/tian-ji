@@ -27,7 +27,8 @@ const run=async(base)=>{
     page.on('request',r=>{
       if (r.url().startsWith('http') && !r.url().startsWith(host.url)) errors.push('outside mount')
     })
-    page.on('response',r=>{if(r.status()>=400)errors.push(r.status())})
+    // This host has no server for the cloud save. An empty browser asks for it once and has to live with the answer.
+    page.on('response',r=>{if(r.status()>=400 && !r.url().endsWith('/api/save'))errors.push(r.status()+' '+r.url())})
     page.setDefaultTimeout(8000)
     const tap=async(...ids)=>{
       for(const id of ids) {
@@ -142,6 +143,13 @@ const keeping=async()=>{
     return {page,notice:()=>page.locator('#notice.visible').count(),asked:()=>page.evaluate(()=>window.asked),close:()=>context.close()}
   }
   try {
+    // The page about privacy keeps its looks under the headers of the host, and leads back into the game.
+    const privacy=await browser.newPage()
+    await privacy.goto(host.url+'privacy/')
+    assert.equal(await privacy.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(5, 36, 44)')
+    await privacy.click('main a')
+    await privacy.waitForSelector('#home')
+    await privacy.close()
     for(const [answer,words] of [[true,/已答應/],[false,/沒有答應/],[null,/沒有答應/]]) {
       const a=await open({answer})
       await a.page.tap('[data-do="profile"]:visible')

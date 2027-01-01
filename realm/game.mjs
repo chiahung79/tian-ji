@@ -182,6 +182,7 @@ function storeGame(candidate = s) {
     s = candidate
     s.revision++
     raw = next
+    cloudSoon()
     return true
   } catch (e) {
     blocked = e.message === 'conflict' ? '其他分頁已存檔，請先匯出進度再重整' : '無法寫入本機，請匯出進度'
@@ -670,6 +671,7 @@ function home() {
   $('.account').lastChild.textContent = s.name || '會員中心'
   speaker()
   saveWarning()
+  if (waiting) void cloudMeet()
 }
 function start() {
   close()
@@ -1867,7 +1869,7 @@ function travelDesk() {
   if(official)return
   const state=blocked || (raw?'已存到此瀏覽器　·　第 '+s.revision+' 次寫入':'還沒有本機存檔')
   show('travelDesk','存檔與換機',`<div class="slot"><div><h3>${places[s.map]} · ${quest(s)[1]}</h3><small role="status">${state}</small></div></div>
-    <h3>留一份備份</h3><p>旅程只存在這個瀏覽器，這些情況會不見。</p>
+    <h3>留一份備份</h3><p>${exchange()?'雲端存檔只帶旅程。暱稱、手記、傳承箋和三格存檔只在這個瀏覽器，這些情況會不見。':'旅程只存在這個瀏覽器，這些情況會不見。'}</p>
     ${rules(['太久沒來','用 Safari 上網滿七天，期間都沒回來玩，進度可能被清掉。'],
       ['主畫面','加到主畫面後從圖示打開，可能是另一份空白旅程。先在這裡匯出，再到那邊匯入。'],['清除紀錄','清除網站資料或關閉無痕視窗，進度會一起消失。'])}
     ${actions(['exportAll','匯出完整備份'],['import','匯入備份'])}
@@ -1877,7 +1879,7 @@ function travelDesk() {
     <h3>換手機或電腦</h3>${rules(['完整備份','連手記與三格存檔一起帶走。請妥善保管明文檔。'],['加密轉移','信匣的加密檔只帶走目前旅程與修習。請分開保存通行碼。'])}
     ${btn('vault','加密轉移　›','line wide')}
     ${btn('checkBackup','檢查明文備份　·　只讀不匯入','line wide')}
-    <small>本機信匣只供同一台電腦手動交換。沒有自動雲端同步。《渡川》需另行備份。</small>
+    <small>本機信匣只供同一台電腦手動交換。${exchange()?'':'沒有自動雲端同步。'}《渡川》需另行備份。</small>
     ${actions(['profile','回會員中心'],['close','收起'])}`,'本機會員　／　旅程管理')
   void askToKeep()
 }
@@ -4905,9 +4907,11 @@ async function openVault(code) {
   const cipher=await crypto.subtle.importKey('raw',rawKey,'AES-GCM',false,['encrypt','decrypt'])
   return {token:code.slice(0,32),cipher,revision:0}
 }
+// What the player wrote stays on this device, whichever way the journey travels.
+const leaving=data=>{ const {observations,cards}=fresh(); return {...data,name:'',note:'',observations,cards} }
+const arriving=data=>({...data,name:s.name,note:s.note,cards:s.cards,observations:s.observations})
 async function sealJourney(session) {
-  const {observations,cards}=fresh()
-  const data={...s,name:'',note:'',observations,cards}
+  const data=leaving(s)
   if(!loadJourney(data)) throw Error()
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const plain=new TextEncoder().encode(JSON.stringify(data))
@@ -4918,7 +4922,7 @@ async function unsealJourney(session,packet) {
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode64(packet.iv)},session.cipher,decode64(packet.box))
   const data=loadJourney(JSON.parse(new TextDecoder().decode(bytes)))
   if (!data) throw Error()
-  return {...data,name:s.name,note:s.note,cards:s.cards,observations:s.observations}
+  return arriving(data)
 }
 async function mailboxRequest(session,path='',packet=null) {
   if (!hasMailbox()) throw Error()
@@ -5008,6 +5012,222 @@ async function vaultCommand(act,arg,file) {
   } finally {
     if(active()) sheet.querySelectorAll('button').forEach(b=>b.disabled=false)
   }
+}
+// The cloud save keeps a copy of the journey of somebody who signed in. The one on this device stays the real one,
+// and nothing here may stop a game. Rules and reasons: docs/cloud-save.md.
+const cloudKey=key+'.cloud', reachable=!!classic && location.protocol!=='file:'
+// `cloud` is the last answer, `waiting` means that nothing is sent until the player has chosen a journey.
+let cloud=null, trying=false, waiting=false, sending=null, sendTimer=0, lastSent=Date.now()
+const ticket=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+const exchange=()=>{ try { return JSON.parse(localStorage.getItem(cloudKey)) } catch { return null } }
+function remember(state) {
+  try {
+    if (state) localStorage.setItem(cloudKey,JSON.stringify(state))
+    else localStorage.removeItem(cloudKey)
+  } catch { /* Then the next visit asks again. */ }
+}
+const stored=()=>raw===null?null:loadJourney(JSON.parse(raw))
+// A journey nobody has begun may be replaced without asking.
+const begun=data=>{
+  const plain=x=>JSON.stringify({...fresh(),...leaving(x),revision:0,sound:true,face:0,coverIndex:0})
+  return !!data && plain(data)!==plain(fresh())
+}
+async function cloudRequest(method='GET',packet=null) {
+  const body=packet && JSON.stringify(packet)
+  const response=await fetch(method==='POST'?'./api/logout':'./api/save',{
+    method,body,cache:'no-store',redirect:'error',headers:body?{'Content-Type':'application/json'}:{},
+    // Lets a save arrive although its page is being closed. Browsers allow this up to 64 KB.
+    keepalive:!!body && body.length<20000, signal:AbortSignal.timeout?.(15000),
+  })
+  if (response.status>=500) throw Error()
+  return {...await response.json(),status:response.status}
+}
+function cloudSend() {
+  return sending ??= sendJourney().catch(()=>{ cloud={...cloud,down:true}; return false }).finally(()=>{ sending=null; lastSent=Date.now(); cloudCard() })
+}
+async function sendJourney() {
+  const state=exchange(), data=state && cloud?.who!==null && !waiting && !blocked && stored()
+  if (!data || data.revision===state.revision) return !!data
+  const version=ticket()
+  // Written down first: a page that is being closed never hears the answer.
+  remember({...state,sent:[...state.sent.slice(-4),{version,revision:data.revision,...(state.keep?{keep:false}:{})}]})
+  const {status}=await cloudRequest('PUT',{base:state.version,next:version,data:JSON.stringify(leaving(data)),keep:!!state.keep})
+  if (cloud) cloud.down=false
+  if (status===200) {
+    remember({...state,version,revision:data.revision,sent:[],keep:!state.keep && !!exchange()?.keep,at:Date.now()})
+    return true
+  }
+  // Another device was here, the copy was deleted, or the sign-in has ended.
+  if ([401,409,410].includes(status)) setTimeout(cloudMeet)
+  return false
+}
+// Called after every save. Three minutes lie between two copies, and leaving the page sends the rest.
+function cloudSoon() {
+  if (sendTimer || !reachable || !exchange()) return
+  sendTimer=setTimeout(()=>{ sendTimer=0; void cloudSend() },Math.max(0,lastSent+180000-Date.now()))
+}
+for (const [el,type] of [[document,'visibilitychange'],[window,'pagehide']])
+  el.addEventListener(type,()=>{
+    if (!reachable || !exchange()) return
+    if (type==='pagehide' || document.hidden) void cloudSend()
+    else void cloudMeet(true) // A tab on a phone may have been asleep for days.
+  })
+// `early` means that the player has only just come, so that a newer journey may still replace the one on the screen.
+async function cloudMeet(early=false,entering=false) {
+  await sending
+  const before=exchange(), data=stored(), ended=cloud?.who===null
+  try { cloud=await cloudRequest() } catch { cloud={down:true} }
+  if (!cloud.ready || (before && !exchange())) return cloudCard()
+  const {step,state}=cloudStep(exchange(),cloud,data?.revision,!begun(data))
+  if (step==='out') {
+    if (before && !ended) toast('雲端存檔的登入已到期，請到會員中心重新登入。',6000)
+    return cloudCard()
+  }
+  remember(state && {...state,at:cloud.updated})
+  waiting=step==='take' || step==='ask'
+  if (step==='send') await cloudSend()
+  else if (step==='gone') toast('雲端存檔已在另一台裝置刪除，這裡的進度還在。',6000)
+  else if (step==='new' && entering) cloudNew()
+  // Nobody loses the ground under their feet: a game that is running goes on, and the home page asks.
+  else if (waiting && early && modal.open && !battle && !official) modal.onclose=()=>{ modal.onclose=null; void cloudMeet(true) }
+  else if (waiting && !(battle || official || blocked || (modal.open && (step==='ask' || panel!=='profile')) || (play && !early))) {
+    if (step==='ask') cloudAsk()
+    else return cloudTake(cloud.data,'已接上雲端進度')
+  }
+  cloudCard()
+}
+function cloudRead(text) {
+  const data=loadJourney(JSON.parse(text))
+  if (!data) toast('雲端的進度來自較新的版本。請重新整理頁面。',6000)
+  return data
+}
+function cloudTake(text,words) {
+  const data=cloudRead(text)
+  previousBackup=localStorage.getItem(recoveryKey)
+  if (!data || !protectedLoad(arriving(data))) return
+  waiting=false
+  home()
+  remember({who:cloud.who,version:cloud.version,revision:s.revision,sent:[],at:Date.now()})
+  toast(words+'　·　'+places[s.map],6000)
+  return true
+}
+const since=time=>{
+  const minutes=Math.floor((Date.now()-time)/60000)
+  return minutes<1?'剛剛':minutes<60?minutes+' 分鐘前':minutes<1440?Math.floor(minutes/60)+' 小時前':Math.floor(minutes/1440)+' 天前'
+}
+const sides=(...rows)=>'<div class="sides">'+rows.map(([name,data,note])=>`<div><small>${name}</small><b>${places[data.map]}</b>
+  <span>${quest(data)[1]}</span><span>勝利 ${data.victories} 次</span><small>${note}</small></div>`).join('')+'</div>'
+function cloudNew() {
+  show('cloudNew','還沒有存檔',`<p>這個 Google 帳號裡沒有存檔。以前存過的話，可能是用了別的帳號。</p>
+    <div class="choices"><a class="line" href="./api/login">換一個帳號</a>${btn('cloudStart','開始存到這個帳號','primary')}</div>`,'會員中心　／　雲端存檔')
+}
+function cloudAsk() {
+  const theirs=cloudRead(cloud.data)
+  if (theirs) show('cloudAsk','要用哪一份？',
+    '<p>這台裝置和雲端的進度不一樣。</p>'+sides(['這台裝置',stored(),'目前的進度'],['雲端',theirs,since(cloud.updated)])+
+    `<div class="choices">${btn('cloudKeep.here','用這台的','line')}${btn('cloudKeep.cloud','用雲端的','line')}</div>
+    <small>沒選的那份會留在雲端，可以從會員中心的「還原上一份」找回來。</small>`,'會員中心　／　雲端存檔')
+}
+async function cloudCommand(act,arg) {
+  if (!reachable || official || battle) return
+  if (blocked) return toast(blocked+'，請先匯出目前進度。')
+  const sheet=modal.firstElementChild, here=()=>modal.open && sheet===modal.firstElementChild
+  const fail=()=>{ if (here()) toast('雲端暫時連不上，進度都還在，請稍後再試。') }
+  // Another device was faster than the click. The question comes again with its journey.
+  const again=()=>{ close(); return cloudMeet(true,true) }
+  sheet?.querySelectorAll('.choices button').forEach(b=>b.disabled=true)
+  try {
+    if (act==='cloudStart' && cloud?.who) {
+      if (!storeGame()) return
+      remember({who:cloud.who,version:'',revision:-1,sent:[]})
+      waiting=false
+      if (!await cloudSend()) return cloud.down?fail():again()
+      profile()
+      return toast('已存到雲端。換手機時登入同一個帳號就好。')
+    }
+    if (act==='cloudChoose' && cloud?.data) return cloudAsk()
+    if (act==='cloudKeep' && cloud?.data && panel==='cloudAsk') {
+      if (arg==='here') {
+        remember({who:cloud.who,version:cloud.version,revision:-1,sent:[],keep:true})
+        waiting=false
+        if (!await cloudSend()) return cloud.down?fail():again()
+        profile()
+        return toast('已改用這台裝置的進度。雲端原本那份留著。')
+      }
+      const next=ticket()
+      const {status}=await cloudRequest('PUT',{base:cloud.version,next,previous:JSON.stringify(leaving(stored()))})
+      if (status===409 || status===410) return again()
+      if (status!==200) return fail()
+      cloud.version=next
+      return cloudTake(cloud.data,'已改用雲端進度')
+    }
+    if (act==='cloudPrevious') {
+      await cloudSend()
+      cloud=await cloudRequest()
+      if (!here()) return
+      if (!cloud.who) return profile()
+      if (!cloud.previous) return toast('目前沒有上一份。從頭啟程、匯入備份或二選一時，才會留下一份。')
+      const data=cloudRead(cloud.previous)
+      return data && show('cloudPrevious','還原上一份？',sides(['現在',stored(),'會變成上一份'],['上一份',data,'會變成目前進度'])+
+        actions(['cloudRestore','還原這一份'],['profile','取消']),'會員中心　／　雲端存檔')
+    }
+    if (act==='cloudRestore' && cloud?.previous && panel==='cloudPrevious') {
+      previousBackup=localStorage.getItem(recoveryKey)
+      if (!protectedLoad(arriving(loadJourney(JSON.parse(cloud.previous))))) return
+      await cloudSend()
+      home()
+      return toast('已還原　·　'+places[s.map],6000)
+    }
+    if (act==='cloudDelete') return show('cloudDelete','刪除雲端存檔？','<p>雲端的目前進度和上一份都會刪掉，無法復原。這台裝置的進度還在，其他裝置也會停止同步。</p>'+
+      actions(['profile','先不要'],['cloudErase','確認刪除']),'會員中心　／　雲端存檔')
+    if (act==='cloudOut' || (act==='cloudErase' && panel==='cloudDelete')) {
+      if (act==='cloudOut') await cloudSend()
+      const {status}=await cloudRequest(act==='cloudOut'?'POST':'DELETE')
+      if (status===401) {
+        cloud={...cloud,ready:true,who:null}
+        return profile()
+      }
+      if (status!==200) return fail()
+      remember(null)
+      cloud=null
+      waiting=false
+      profile()
+      return toast(act==='cloudOut'?'已登出。這台裝置的進度還在。':'雲端存檔已刪除。這台裝置的進度還在。')
+    }
+  } catch { fail() } finally {
+    if (here()) sheet.querySelectorAll('.choices button').forEach(b=>b.disabled=false)
+  }
+}
+const googleLogin=()=>{
+  const agent=navigator.userAgent
+  // Google refuses to let anybody sign in inside the browser of another app.
+  if (/\bLine\//.test(agent)) return `<a class="line" href="./?openExternalBrowser=1#cloud">改用手機的瀏覽器開啟</a>
+    <small>LINE 裡不能登入 Google。在這裡玩的進度不會跟過去，要帶走請先匯出備份。</small>`
+  if (/FBAN|FBAV|Instagram|; wv\)/.test(agent)) return '<small>這個 App 裡不能登入 Google。請用 Safari 或 Chrome 開啟 '+location.host+'。</small>'
+  return `<a class="google" href="./api/login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>使用 Google 帳戶登入</a>`
+}
+// The part of the member centre about the cloud. It is filled in later, so that the page never waits for the net.
+function cloudCard() {
+  const box=$('#cloud'), state=exchange()
+  if (!box) return
+  const more='<small><a href="./privacy/" target="_blank" rel="noopener">會上傳哪些資料　›</a></small>'
+  const card=(line,rest='')=>{ box.innerHTML=`<h3>雲端存檔</h3><p role="status">${line}</p>${rest}${more}` }
+  const ended=cloud?.ready && !cloud.who
+  if (waiting && cloud?.who) return card('兩邊的進度不一樣，選好之前不會上傳。',actions(['cloudChoose','選擇要用哪一份']))
+  if (state && !ended) return card(
+    cloud?.down?'雲端暫時連不上，進度仍存在這台裝置。':sending?'正在上傳新的進度。':
+    stored()?.revision===state.revision?'已同步，'+since(state.at)+'。':'有新的進度，還沒上傳。',
+    tiles(['cloudPrevious','還原上一份','換回被取代的進度'],['cloudOut','登出','進度留在這台裝置'],['cloudDelete','刪除雲端存檔','進度留在這台裝置']))
+  if (!cloud?.ready || !(cloud.open || trying || state)) return void (box.innerHTML='')
+  if (cloud.who) return card('這個 Google 帳號還沒有存檔。',actions(['cloudStart','開始存到這個帳號']))
+  card(state?'登入已到期。重新登入後會繼續同步。':'換手機時登入同一個帳號，進度就會回來。不登入也能照常玩。',googleLogin())
+}
+// Asks the cloud only if somebody opens the member centre, or if this device is signed in.
+function cloudOpen() {
+  if (!reachable || official) return
+  if (!cloud || cloud.down) void cloudMeet()
+  else if (exchange()) void cloudSend()
+  cloudCard()
 }
 // No telemetry. Only this guest run can be exported, by explicit request.
 const buildTag=$('meta[name="trial-build"]').content
@@ -5112,7 +5332,7 @@ function profile() {
     '會員中心',
     `<div class="identity">${avatar(s.face)}<div><small>${s.title || "天機旅人"}</small><h3>${escapeText(s.name) || '無名旅人'}</h3><small>書院修習 ${s.lessons.length} / 3　${s.lessons.length === 3 ? '靜心' : ''}</small></div>${btn('edit','編輯','line')}</div>
   <div class="stats"><div><b>${s.learned.length} / 8</b>卦象拓印</div><div><b>${s.victories}</b>戰鬥勝利</div><div><b>${herbsCount(s.herbs)} / 3</b>星芒草</div></div>
-  <small class="saveState" role="status">${blocked?'暫存中 · '+blocked:raw?'已存於本機 · '+places[s.map]:'進度保存在此瀏覽器'}　·　不會自動同步</small>
+  <small class="saveState" role="status">${blocked?'暫存中 · '+blocked:raw?'已存於本機 · '+places[s.map]:'進度保存在此瀏覽器'}${exchange()?'':'　·　不會自動同步'}</small>
   ${btn('guide', s.started ? places[s.map] + '　／　' + quest(s)[1] + '　›' : '啟程入谷', 'primary wide')}
   <h3>旅程與夥伴</h3>
   ${tiles(['record','旅人紀行簿','結局與首頁封面'],['journal','我的遊記','經歷與手記'],
@@ -5124,9 +5344,10 @@ function profile() {
   <h3>收藏</h3>
   <p class="marks">卦象　${s.marks.map((i) => btn('read.' + i, gua[i][0] + gua[i][1], 'line')).join('') || '在藏經閣可收藏卦象'}</p>
   <p class="marks">傳承箋　${s.cards.map((v,i) => v.trim() ? btn('card.'+i,gua[i][0]+gua[i][1],'line') : '').join('') || btn('library','到圖鑑選一卦製作','line')}</p>
+  <div id="cloud"></div>
   <h3>存檔與備份</h3>
-  ${rules(['存放','會員檔案預設存在此瀏覽器，沒有雲端同步。信匣僅在你操作時轉移。'],['備份','含稱號、傳承箋、手記、收藏、修習、靈獸與《照夜行》進度。'],
-    ['換裝置','請先匯出。'],['戰鬥中斷','會回到開戰前。'])}
+  ${rules(['存放','會員檔案存在此瀏覽器。信匣僅在你操作時轉移。'],['備份','含稱號、傳承箋、手記、收藏、修習、靈獸與《照夜行》進度。'],
+    !exchange() && ['換裝置','請先匯出。'],['戰鬥中斷','會回到開戰前。'])}
   ${blocked ? '<p class="warning">' + blocked + '。目前只暫存於記憶體。</p>' : ''}
   ${tiles(['travelDesk','存檔與換機','該用哪一種'],['slots','三格存檔','寫入與讀取'],['vault','旅途信匣','加密帶到別台'],['exportAll','匯出完整備份','含三格手動存檔'])}
   ${actions(['export', '匯出目前旅途'], ['import', '匯入'])}
@@ -5134,7 +5355,10 @@ function profile() {
   ${btn('reset', '重新開始故事', 'reset')}`,
     '天機　／　本機旅人',
   )
+  cloudOpen()
 }
+// The next copy pushes another journey out of the cloud, so the cloud holds on to that one.
+const keepCloud=()=>{ const state=exchange(); if (state) remember({...state,keep:true}) }
 const slotKey = (i) => key + '.slot.' + i
 const recoveryKey = key + '.before'
 let previousBackup
@@ -5169,7 +5393,10 @@ function protectedLoad(data) {
     const copy=JSON.stringify(s)
     localStorage.setItem(recoveryKey,copy)
     if (localStorage.getItem(recoveryKey)!==copy) throw new Error()
-    if (storeGame({ ...data, revision:s.revision })) return true
+    if (storeGame({ ...data, revision:s.revision })) {
+      keepCloud()
+      return true
+    }
     // A larger incoming journey may exceed quota after the safety copy succeeded.
     if (localStorage.getItem(recoveryKey)===copy) {
       if (previousBackup===null) localStorage.removeItem(recoveryKey)
@@ -7161,6 +7388,16 @@ function command(cmd) {
     case 'profile':
       profile()
       break
+    case 'cloudStart':
+    case 'cloudChoose':
+    case 'cloudKeep':
+    case 'cloudPrevious':
+    case 'cloudRestore':
+    case 'cloudDelete':
+    case 'cloudErase':
+    case 'cloudOut':
+      void cloudCommand(act,arg)
+      break
     case 'record':
       record()
       break
@@ -7240,6 +7477,7 @@ function command(cmd) {
         const forge={...forgeDefaults(),spring,frost,glaze,best:s.forge.best,study:s.forge.study,book:s.forge.book}
         const lamps={...fresh().lamps,book:s.lamps.book,best:s.lamps.best,course:s.lamps.course}
         if (!storeGame({ ...fresh(), orbit:{...orbitDefaults(),best:s.orbit.book.length?s.orbit.best:[0,0],book:s.orbit.book,study:s.orbit.study,review:s.orbit.review},harvest:{...harvestDefaults(),best:s.harvest.book.length?s.harvest.best:[0,0],book:s.harvest.book,study:s.harvest.study},flight:{...flightDefaults(),best:s.flight.best,book:s.flight.book,lesson:s.flight.lesson},tower:{...towerDefaults(),best:s.tower.best,book:s.tower.book,pins:s.tower.pins,study:s.tower.study,review:s.tower.review},bridge:{...bridgeDefaults(),book:s.bridge.book,best:s.bridge.best},bellStudy:s.bellStudy,bellReview:s.bellReview, reflectionStudy:s.reflectionStudy, reflectionReview:s.reflectionReview, watchStudy:s.watchStudy, watchReview:s.watchReview, termStudy:s.termStudy, termReview:s.termReview, forge, lamps, revision, name, face, lessons, seals, marks, note, sound, studyRing, honours, cards, starlit, skies, studies, best, clocks, coverIndex, marshBook, recordTurns, square, flights, windBest, calendar, observations, pins, compass, review, phaseReview, hourReview, caravans, sandBest, rains, rainBest, moons, moonBest, moonStudy, moonReview, silks, silkBest, silkStudy, silkReview, plan })) break
+        keepCloud()
         home()
       }
       break
@@ -7322,6 +7560,20 @@ if (location.hash==='#spar') sparring()
 if (location.hash==='#scroll') scrollGallery()
 if (location.hash==='#mobile')mobile()
 if (location.hash==='#pilot') trialIntro()
+// Google sends people back to one of these. They also open the sign-in while its button is still hidden.
+if (reachable && ['#cloud','#cloud-no'].includes(location.hash)) {
+  const entered=location.hash==='#cloud'
+  trying=true
+  history.replaceState(null,'',location.pathname)
+  if (!entered) toast('登入沒有完成，可以從會員中心再試一次。',6000)
+  void cloudMeet(true,entered).then(taken=>{
+    if (taken || !entered || modal.open || play) return
+    profile()
+    // Safari forgets where a dialog was scrolled to until it has been drawn once.
+    requestAnimationFrame(()=>$('#cloud')?.scrollIntoView({block:'center'}))
+  })
+} else if (reachable && (exchange() || raw===null)) void cloudMeet(true)
+// Safari throws away what a page has stored after seven days without a visit. The sign-in stays, so even an empty browser asks.
 // On an iPhone the icon on the home screen may keep a journey of its own, so an empty one is no reason for alarm.
 if (navigator.standalone && raw===null) toast('這裡還沒有旅程。在 Safari 玩過的話，先到那邊匯出備份，再從這裡的會員中心匯入。',12000)
 // The place where the journey goes on is fetched while a visitor reads the cover.

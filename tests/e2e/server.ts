@@ -65,7 +65,7 @@ export async function serve(dir: string, { base = '/', proper = false, spoil = n
       return void response.writeHead(308, { location: path + '/' }).end()
     if (!path.startsWith(base)) return void response.writeHead(404).end()
     const relative = path.slice(base.length - 1)
-    const file = relative === '/' || (realmPolicy && relative === '/duchuan/') ? relative + 'index.html' : relative
+    const file = relative === '/' || (realmPolicy && relative.endsWith('/')) ? relative + 'index.html' : relative
     const installing = request.headers['sec-fetch-dest'] === 'empty'
     if (installing && site.hold?.path.test(file)) await site.hold.until
     try {

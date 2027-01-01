@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { afterPottery, afterHarvest } from './fixture.mjs'
 import {
+  cloudStep,
   fresh,
   usable,
   gua,
@@ -2220,4 +2221,42 @@ test('blows that need strength saved up are foretold two rounds ahead, never wro
     }
     assert.equal(came>0,map in blows,`map ${map}: ${came} blows`)
   }
+})
+
+test('a device that hears from the cloud never replaces progress on its own', () => {
+  const state = { who: 'me', version: 'v1', revision: 10, sent: [] }
+  const cloud = (version, mine = null, who = 'me') => ({ who, version, mine })
+  const step = (...a) => { const { step, state } = cloudStep(...a); return [step, state?.version, state?.revision] }
+  // Nobody is signed in: what this device remembers stays for the next sign-in.
+  assert.deepEqual(step(state, { who: null }, 12, false), ['out', 'v1', 10])
+  assert.deepEqual(step(state, cloud('v1'), 10, false), ['same', 'v1', 10])
+  assert.deepEqual(step(state, cloud('v1'), 12, false), ['send', 'v1', 10])
+  assert.deepEqual(step(state, cloud('v9'), 10, false), ['take', 'v1', 10])
+  assert.deepEqual(step(state, cloud('v9'), 12, false), ['ask', 'v1', 10])
+  // The first visit with this account.
+  assert.deepEqual(step(null, cloud(''), 12, false), ['new', undefined, undefined])
+  assert.deepEqual(step(null, cloud('v9'), 12, false), ['ask', undefined, undefined])
+  assert.deepEqual(step(null, cloud('v9'), 0, true), ['take', undefined, undefined])
+  // Another account on the same device must not receive the journey of the one before.
+  assert.deepEqual(step(state, cloud('', null, 'other'), 10, false), ['new', undefined, undefined])
+  assert.deepEqual(step(state, cloud('v9', null, 'other'), 10, false), ['ask', undefined, undefined])
+  // Deleted on another device: it stays deleted.
+  assert.deepEqual(step(state, cloud(''), 12, false), ['gone', undefined, undefined])
+  // A browser that was cleared has nothing to lose, even if it still remembers an exchange.
+  assert.deepEqual(step(state, cloud('v9'), 1, true), ['take', 'v1', 10])
+})
+test('a save whose answer got lost counts as sent, and one that never arrived does not', () => {
+  const state = { who: 'me', version: 'v1', revision: 10, sent: [{ version: 'v2', revision: 12 }, { version: 'v3', revision: 14 }] }
+  const step = (...a) => { const { step, state } = cloudStep(...a); return [step, state?.version, state?.revision, state?.sent.length] }
+  // The page was closed while sending v3, and nothing else happened.
+  assert.deepEqual(step(state, { who: 'me', version: 'v3', mine: 'v3' }, 14, false), ['same', 'v3', 14, 0])
+  assert.deepEqual(step(state, { who: 'me', version: 'v3', mine: 'v3' }, 15, false), ['send', 'v3', 14, 0])
+  // Then another device went on from there. That is no conflict, and nobody should be asked.
+  assert.deepEqual(step(state, { who: 'me', version: 'v9', mine: 'v3' }, 14, false), ['take', 'v3', 14, 0])
+  assert.deepEqual(step(state, { who: 'me', version: 'v9', mine: 'v3' }, 15, false), ['ask', 'v3', 14, 0])
+  // v3 was lost on the way: what it held is known to this device only.
+  assert.deepEqual(step(state, { who: 'me', version: 'v9', mine: 'v2' }, 14, false), ['ask', 'v2', 12, 0])
+  assert.deepEqual(step(state, { who: 'me', version: 'v1', mine: null }, 14, false), ['send', 'v1', 10, 0])
+  // The very first save got lost. This is not a deleted journey.
+  assert.deepEqual(step({ who: 'me', version: '', revision: -1, sent: [{ version: 'v1', revision: 5 }] }, { who: 'me', version: '', mine: null }, 5, false), ['send', '', -1, 0])
 })

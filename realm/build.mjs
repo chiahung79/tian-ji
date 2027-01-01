@@ -9,5 +9,7 @@ for (const folder of ['art','sound']) {
 }
 cpSync('dist', 'realm/dist/duchuan', { recursive: true })
 writeFileSync('realm/dist/index.html', assemble())
+mkdirSync('realm/dist/privacy', { recursive: true })
+cpSync('realm/privacy.html', 'realm/dist/privacy/index.html')
 writeFileSync('realm/dist/TianJi-RPG.html', assemble(''))
 console.log('Tian Ji • realm/dist/index.html | offline edition • realm/dist/TianJi-RPG.html')

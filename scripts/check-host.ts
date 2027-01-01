@@ -41,7 +41,7 @@ async function checkHost(address: string, dir: string, realm = false): Promise<s
     .sort()
   for (const file of files) {
     // Players arrive at the folder, and some hosts redirect index.html to it
-    const path = file === 'index.html' ? './' : file
+    const path = file.replace(/(^|\/)index\.html$/, '$1') || './'
     const response = await get(path)
     const header = (name: string) => response.headers.get(name) ?? ''
     const wrong = (what: string) => problems.push(`${path}: ${what}`)

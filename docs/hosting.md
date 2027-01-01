@@ -6,7 +6,7 @@
 
 `tianji.oldsiao.com` 使用 Cloudflare Pages 專案 `tianji`。`.github/workflows/playtest.yml` 只在主專案 main 分支推送網站相關變更或手動啟動時執行。啟用前需在 GitHub Actions 設定 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`，使用有 Pages 編輯權的專用令牌。一般 CI `ci.yml` 維持唯讀。
 
-部署前先以 Chromium 跑完兩套遊戲的瀏覽器測試，未通過就不上傳。接著單元與規則測試、建置及兩套公開授權檢查都通過後，`node realm/pages.mjs` 產生測試站目錄，加入分區安全標頭、禁止索引及 404 頁面。若內容改動導致雜湊不符，先核對對應檔案的核准紀錄。上傳後以 `npm run check:site -- https://tianji.oldsiao.com/` 核對網站。正式上線另依[驗收規格](v1-release.md)辦理。
+部署前先以 Chromium 跑完兩套遊戲的瀏覽器測試，未通過就不上傳。接著單元與規則測試、建置及兩套公開授權檢查都通過後，`node realm/pages.mjs` 產生測試站目錄，加入分區安全標頭、禁止索引及 404 頁面。若內容改動導致雜湊不符，先核對對應檔案的核准紀錄。測試站另帶一個只處理 `/api/` 的小伺服器，用途和開通方式見[雲端存檔](cloud-save.md)，沒有設定時它只回答「未開放」。上傳後以 `npm run check:site -- https://tianji.oldsiao.com/` 核對網站。正式上線另依[驗收規格](v1-release.md)辦理。
 
 ## 主機要做到的事
 

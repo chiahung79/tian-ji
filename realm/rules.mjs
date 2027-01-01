@@ -225,6 +225,17 @@ export function rollbackCounts(current, next) {
       .reduce((n,k)=>n+lost(current[k],next[k]),0),
   }
 }
+// What a device does after hearing from the cloud. `state` is what it remembers of their last exchange: the version
+// it holds, the revision of the journey at that time, and the saves it sent without hearing the answer.
+export function cloudStep(state, cloud, revision, untouched) {
+  if (!cloud.who) return { step: 'out', state }
+  if (state?.who !== cloud.who) state = null
+  // A save that is not in the cloud yet was either lost on the way or deleted somewhere else.
+  if (!cloud.version) return state?.version === '' ? { step: 'send', state: { ...state, sent: [] } } : { step: state ? 'gone' : 'new', state: null }
+  if (state) state = { ...state, ...state.sent.find(v => v.version === cloud.mine), sent: [] }
+  if (state && cloud.version === state.version) return { step: state.revision === revision ? 'same' : 'send', state }
+  return { step: untouched || state?.revision === revision ? 'take' : 'ask', state }
+}
 export function deepen(s) {
   const i=duoIndex(s)
   if (i<0 || s.links[i]>=3) return false

@@ -40,7 +40,7 @@ if (files('realm/dist/sound').length!==music.length || music.some(p=>
 for (const path of entries) {
   const html = read(path)
   problems.push(...auditContent(path, html))
-  if (html !== assemble(path.endsWith('/index.html') ? './duchuan/' : '')) problems.push(path + ': stale build')
+  if (html !== (path.includes('/privacy/') ? read('realm/privacy.html') : assemble(path.endsWith('/index.html') ? './duchuan/' : ''))) problems.push(path + ': stale build')
 }
 const classic = files('dist')
 const copy = files('realm/dist/duchuan')
