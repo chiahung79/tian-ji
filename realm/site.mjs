@@ -226,6 +226,25 @@ const arriving=async()=>{
     assert.equal(await a.veiled(),false,'a known village hides again')
     await a.close()
 
+    // Straight back out of a place that is still on its way: its veil goes with it, and the page still answers.
+    a=await open({...afterMoon(fresh()),map:1,x:807,y:735})
+    a.hold(/village/)
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.lifted('the forest never shows')
+    const travel=async(id,name,...ways)=>{
+      await a.page.tap('#hud [data-do="map"]')
+      for (const way of ['to.'+id,...ways]) await a.page.tap(`dialog [data-do="${way}"]`)
+      for (let i=0;await a.page.locator('#place').innerText()!==name;i++) { assert.ok(i<80,'never arrives at '+name); await a.page.waitForTimeout(50) }
+    }
+    await travel('exit','棲霞村')
+    assert.equal(await a.veiled(),true)
+    let late
+    await Promise.race([travel('gate','迴音林','enter').then(()=>a.hint()),new Promise((_,no)=>{ late=setTimeout(()=>no(Error('turning back at once freezes the page')),6000) })])
+    clearTimeout(late)
+    assert.equal(await a.page.locator('.veil').count(),0,'the veil of the last place covers this one')
+    await a.close()
+
     // A picture that never arrives must not lock anybody out.
     a=await open()
     a.hold(/village/)

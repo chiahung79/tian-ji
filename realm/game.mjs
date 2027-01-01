@@ -14,7 +14,7 @@ import {
   moonEndings, moonNames, moonAttack, rainBoards, rainPath, rainEndings, flowLabel, rainAttack, mirrorBoards, lightPath, mirrorHint, bearingAttack, bearings, compassGua, duos, duoIndex, deepen, sandEndings,
   seasons, terms, longitude, ribbons, collectKite, windEndings, forecast, countBits,
   gua, luo, lines, lineSum, aligned, marshEndings, awaken, formation,
-  arts, pets, petNames, rankOf, pearls, train, elements, relation, badges, tideWeak,
+  arts, pets, petNames, rankOf, pearls, idlePearls, train, elements, relation, badges, tideWeak,
   hours, hourAt, hoursScore, shifts, shiftHours, starTitles, cityEndings, availablePet, moves, relay, omen,
   trials,
   lightSeal,
@@ -918,6 +918,8 @@ function refresh() {
   updateNearby()
   if (play && place !== s.map) {
     place = s.map
+    // The last place may still be on its way. Left here, its veil would cover this one and toast would wait for it forever.
+    field.querySelector('.veil')?.remove()
     coming = veil([world, ...world.querySelectorAll('.actor')], '正在前往' + places[place], (el) => $('#hud').before(el))
   }
 }
@@ -4067,11 +4069,14 @@ function cast(id) {
         '<small>再戰沿用這組搭檔。更換搭檔或回首頁會清除本次演武的錯題。</small>'+
         actions(['fight','再戰一次'],['endSpar','換搭檔'],['reviewList','錯題簿'],['home','回首頁']),'傳承書院　／　獨立演武')
       if (!b.hp) {
+        const idle=idlePearls(s)
         talk(
           sprites[pets.indexOf(b.companion)],
           '先退一步',
-          petNames[pets.indexOf(b.companion)] + (b.expired?(b.refire?'陪你等到封窯。':b.whiteout?'陪你等到了天明。':b.drought?'陪你等到湖水乾涸。':'陪你等到爐火熄滅。'):'替你擋下最後一擊。') + (b.glaze?'陰陽互換要換每條線，上下倒讀只換首尾。先用單招破甲，露胎再合擊。怕灼傷可換文火或雨過袍。':b.frost?'對望六格，順四往前、逆四往後。暴雪時留兩火，不足可穿雪貂裘減傷。':b.spring?'沿春夏秋冬選同一位置的節氣。破招兩次後用逐浪增傷，吞歲時留合擊或契技。':b.furnace?'換上鳴泉、選逐鋒，連續三招逆推，第四招合擊。已通過的層數會保留。':b.quay?'翻轉金爻，選同形的方位卦。先用守燈護身，每五回合保留合擊或契技。':b.silk ? '金色的實線改成斷線，斷線改成實線。兩梭可補衣或留給合擊。每五回合攔下斷錦。' : b.lunar ? '順時針進、逆時針退。潮力蓄滿時合擊可獲護盾。澗墨每五回合出黑潮。' : b.rain ? '木火土金水，生走一步，剋走兩步。逆行就往回數。琴鶴每六回合斷弦，留好合擊。' : b.sand ? '看方位盤，順轉九十度走兩格，對向走四格。每五回合用合擊或契技擋日蝕。' : b.wind ? '招式大字是落點，選擇和來風相同的季節。每六回合用合擊或契技擋下斷線。' : b.marsh ? '缺陣補十五，照鏡補十。第五回合前留好合擊或契技。' : b.machine ? '先看時間，再用對應的地支破招。晷明每四回合的碎鐘要靠合擊或契技擋下。' : b.peak ? '暴雪時架勢會變快。破招兩次，下一回合合擊就能打出雙倍傷害。' : b.sea ? '留意鎖上的五行，每回合用相剋的招式破開它。' : '看清墨狼的架勢，破招就能讓牠停手。藥和氣血都已補滿。'),
+          petNames[pets.indexOf(b.companion)] + (b.expired?(b.refire?'陪你等到封窯。':b.whiteout?'陪你等到了天明。':b.drought?'陪你等到湖水乾涸。':'陪你等到爐火熄滅。'):'替你擋下最後一擊。') + (b.glaze?'陰陽互換要換每條線，上下倒讀只換首尾。先用單招破甲，露胎再合擊。怕灼傷可換文火或雨過袍。':b.frost?'對望六格，順四往前、逆四往後。暴雪時留兩火，不足可穿雪貂裘減傷。':b.spring?'沿春夏秋冬選同一位置的節氣。破招兩次後用逐浪增傷，吞歲時留合擊或契技。':b.furnace?'換上鳴泉、選逐鋒，連續三招逆推，第四招合擊。已通過的層數會保留。':b.quay?'翻轉金爻，選同形的方位卦。先用守燈護身，每五回合保留合擊或契技。':b.silk ? '金色的實線改成斷線，斷線改成實線。兩梭可補衣或留給合擊。每五回合攔下斷錦。' : b.lunar ? '順時針進、逆時針退。潮力蓄滿時合擊可獲護盾。澗墨每五回合出黑潮。' : b.rain ? '木火土金水，生走一步，剋走兩步。逆行就往回數。琴鶴每六回合斷弦，留好合擊。' : b.sand ? '看方位盤，順轉九十度走兩格，對向走四格。每五回合用合擊或契技擋日蝕。' : b.wind ? '招式大字是落點，選擇和來風相同的季節。每六回合用合擊或契技擋下斷線。' : b.marsh ? '缺陣補十五，照鏡補十。第五回合前留好合擊或契技。' : b.machine ? '先看時間，再用對應的地支破招。晷明每四回合的碎鐘要靠合擊或契技擋下。' : b.peak ? '暴雪時架勢會變快。破招兩次，下一回合合擊就能打出雙倍傷害。' : b.sea ? '留意鎖上的五行，每回合用相剋的招式破開它。' : '看清墨狼的架勢，破招就能讓牠停手。藥和氣血都已補滿。')
+            + (idle?'　還有 '+idle+' 顆潮珠，可以先培育靈獸。':''),
           ['fight', '再戰一次'],
+          ...(idle?[['spirits','培育靈獸']]:[]),
           ['close', '回去整備'],
         )
         return

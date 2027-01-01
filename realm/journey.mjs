@@ -139,7 +139,13 @@ const play = async () => {
   }
   for (const move of [5, 2, 2, 5]) await cast(move)
   await heading('先退一步')
-  await click('fight')
+  // Two pearls lie unused and nobody has been trained: that helps more than another try.
+  assert.match(await page.locator('dialog').innerText(),/還有 2 顆潮珠/)
+  await click('spirits')
+  await heading('靈獸閣')
+  await click('close')
+  await click('track')
+  await page.locator('#duel:visible').waitFor()
   for (const move of [2, 8, 1, 2]) await cast(move)
   await heading('殘音')
   // The first real progress is worth a copy: said once, next to the story, and never in its way.

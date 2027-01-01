@@ -71,6 +71,9 @@ export const availablePet = (s,id) => !![s.fox, wolfReady(s), s.finale, s.skyEnd
 export const rankOf = (s) => s.ranks?.[pets.indexOf(s.companion)] ?? 0
 export const pearls = (s) => s.victories + Number(s.reflectionStudy===65535) + Number(s.watchStudy===4095) + Number(s.termStudy===0xffffff) + Number(s.forge.study===1023) + lampCount(s.lamps) + Number(s.lamps.course===255) + countBits(s.patterns) + Number(s.silkStudy===255) + countBits(s.beacons) + Number(s.moonStudy===255) + countBits(s.drops) + countBits(s.ties) + countBits(s.mirrors) + Number(s.compass===255) + countBits(s.kites) + Number(s.calendar === 0xffffff) + herbsCount(s.tiles) + Number(s.square === 3) + herbsCount(s.gears) + Number(s.blueprint) + Number(s.studies === 4095) + herbsCount(s.shells) + herbsCount(s.feathers) + Number(s.starlit) + Number(s.studyRing === 1023)
   + Number(s.garden === 2) + Number(s.lights === 3) - s.ranks.reduce((a, b) => a + b, 0)
+// After a defeat: the pearls that could still make the travelling pair, or a first reserve, stronger.
+export const idlePearls = (s) => (s.reserve ? [s.companion,s.reserve] : pets.filter(id => availablePet(s,id)))
+  .some(id => s.ranks[pets.indexOf(id)] < 3) ? pearls(s) : 0
 export function train(s) {
   if (!s.fox || rankOf(s) >= 3 || pearls(s) < 1) return false
   s.ranks[pets.indexOf(s.companion)]++

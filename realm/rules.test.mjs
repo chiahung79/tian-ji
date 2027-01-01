@@ -1486,6 +1486,18 @@ test('the leopard is a little lighter at first meeting, the wolf and the whiteou
   const total=(map,end)=>{const s={...afterHarvest(fresh()),map};s.forge.frost.end=end;return duel(s).total}
   assert.deepEqual([total(24,''),total(25,''),total(25,'驛')],[760,1200,2100])
 })
+test('a defeat points at pearls only when somebody on the journey can still grow with them',async()=>{
+  const {idlePearls,pets}=await import('./rules.mjs')
+  const at=(ranks,victories,more)=>{const s={...fresh(),fox:true,victories,...more}; ranks.forEach((n,i)=>{s.ranks[pets.indexOf(['fox','dragon'][i])]=n}); return s}
+  const dragon={finale:'燈'}
+  assert.equal(idlePearls(fresh()),0,'nobody to train yet')
+  assert.equal(idlePearls(at([0],0)),0,'no pearl')
+  assert.equal(idlePearls(at([0],2)),2)
+  assert.equal(idlePearls(at([3],5)),0,'the only companion is fully grown')
+  assert.equal(idlePearls(at([3,0],5,dragon)),2,'a second companion could join')
+  assert.equal(idlePearls(at([3,1],6,{...dragon,reserve:'dragon'})),2,'the reserve can still grow')
+  assert.equal(idlePearls(at([3,3],9,{...dragon,reserve:'dragon'})),0,'the team is fully grown')
+})
 test('last hit at the whiteout deadline wins once and only the finishing spirit earns a track',async()=>{
   const {finishFrost,relay}=await import('./rules.mjs')
   const s={...postSave(),map:25,victories:26}
