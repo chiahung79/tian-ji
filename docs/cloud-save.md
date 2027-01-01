@@ -160,8 +160,8 @@ Google 登入不收費，不必在 Google 開啟計費。
 - `scripts/check-host.ts` 要求正式站的 `/api/vault` 回 404，那是本機信匣的路徑，不要拿來用。
 - **真的 Google 接受只要求 `openid`：** 這樣拿不到姓名和 email。Google 文件寫的是「`openid` 之後再加 `profile` 或 `email`」，但 2027-01-01 在正式站實測可以登入。
 - **2027-01-01 在正式站實測：** 離開頁面時上傳、清掉本機進度後自動接回、iPhone 玩過後電腦自動接上，以及 LINE 的外部瀏覽器按鈕。
+- **Google 登入畫面顯示「天機」：** 品牌在 2027-01-01 通過驗證並發布。`oldsiao.com` 的 `google-site-verification` TXT 紀錄，以及首頁最下方的名稱和隱私說明連結都要留著。在「Branding」改名稱、首頁或隱私網址後，要重新按「驗證品牌」，再按「發布」。
 - **還沒在真手機驗證：** Android，以及 iPhone 主畫面圖示開啟時能否登入後轉回。
-- Google 選帳號的畫面顯示「oldsiao.com」而不是「天機」，不影響登入。要換成「天機」得通過 Google 的品牌驗證：網域所有權已在 Search Console 確認（`oldsiao.com` 的 `google-site-verification` TXT 紀錄要留著），首頁最下方也放了名稱和隱私說明。這版上線後，到「Branding」按「Verify Branding」，通過後七天內按「Publish branding」。
 
 ## 依據
 
