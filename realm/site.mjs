@@ -67,9 +67,16 @@ const run=async(base)=>{
     assert.deepEqual(await size(head['og:image'].slice(home.length)),[head['og:image:width'],head['og:image:height']].map(Number))
     assert.deepEqual(await size(touch),[180,180])
     await page.setViewportSize({width:390,height:844})
+    const pictures=[], noted=r=>{ const art=new URL(r.url()).pathname.split('/art/')[1]; if (art) pictures.push(art) }
+    page.on('request',noted)
     await tap('sideShelf')
     const cards=page.locator('.sideShelf button')
     assert.equal(await cards.count(),10)
+    await page.waitForLoadState('networkidle')
+    page.off('request',noted)
+    // Ten full maps are four megabytes, far too much to pay on a phone for ten small cards.
+    assert.deepEqual(pictures,['shelf.webp'])
+    assert.equal(new Set(await cards.evaluateAll(items=>items.map(b=>getComputedStyle(b,'::before').backgroundPosition))).size,10,'two cards show the same picture')
     assert.ok(await cards.evaluateAll(items=>items.every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth)))
     await page.keyboard.press('Escape')
     await page.locator('dialog').waitFor({state:'hidden'})

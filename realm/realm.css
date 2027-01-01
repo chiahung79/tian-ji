@@ -2646,8 +2646,8 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   container-type:inline-size
 }
 .windRose:before {border-radius:50%;outline-color:#fff3bc}
-.windRose span {font:600 14cqi var(--serif);color:#ffe3d4}
-.windRose strong {font:700 19cqi var(--serif);white-space:nowrap}
+.windRose span {font:600 max(12px,14cqi) var(--serif);color:#ffe3d4}
+.windRose strong {font:700 max(12px,19cqi) var(--serif);white-space:nowrap}
 .windTabs,.termRow {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
 .termRow {grid-template-columns:repeat(6,1fr)}
 :is(.windTabs,.termRow) .line {font-size:15px;padding:10px 0}
@@ -3024,8 +3024,9 @@ button.giftRow:hover {background:#144148}
 }
 .lunarChart .phaseDisc {width:21%}
 .lunarChart h3 {margin:4px 0;color:#ffe5ac}
+/* Below 176 pixels the eight names would be smaller than twelve. */
 .sealGrid.moonRose {
-  width:min(16vw,24vh);container-type:inline-size;border-radius:50%;
+  width:max(176px,min(16vw,24vh));container-type:inline-size;border-radius:50%;
   background:radial-gradient(circle,#215a68,#041426ed 66%);padding:0
 }
 .moonRose:before {border-radius:50%}
@@ -3052,6 +3053,9 @@ button.giftRow:hover {background:#144148}
 @media(orientation:portrait){
   #home.ninth .coverDragon {width:min(73vw,36svh);top:28svh}
   .sealGrid.moonRose {top:30%}
+}
+@media(min-width:761px) and (orientation:portrait) {
+  .sealGrid.moonRose {top:33%}
 }
 @media(orientation:landscape) and (min-height:501px){
   #home.ninth .coverDragon {width:min(49vw,79vh);top:45%}
@@ -3376,7 +3380,7 @@ button.giftRow:hover {background:#144148}
 .yearSeal {border-radius:50%;background:#142940f0;color:#ffdf98;grid-template-columns:1fr;place-items:center;align-content:center}
 .yearSeal:before {border-radius:50%}
 .yearSeal b {background:none;border:none}
-.yearSeal small {color:#a7f8f2;font-size:.72em}
+.yearSeal small {color:#a7f8f2;font-size:max(12px,.72em)}
 .koiBar {
   display:flex;gap:8px;align-items:center;padding:3px 9px 3px 3px;position:absolute;right:0;bottom:calc(100% + 9px);
   background:#0f233cf2;border:1px solid #9cc7d7aa;border-radius:6px;white-space:nowrap;color:#ffdaa0;font-size:14px
@@ -3393,6 +3397,10 @@ button.giftRow:hover {background:#144148}
 }
 @media(max-width:760px) and (orientation:portrait) {
   #home.springCover .coverDragon {width:min(78vw,39svh);top:28svh;left:53%}
+}
+/* On a tablet the koi stands inside the panel, which grows by a row. */
+@media(min-width:951px) and (max-width:1080px) {
+  .combatScene:has(+ #fightHud .koiBar) {bottom:max(29%,222px)}
 }
 @media(max-height:520px) and (orientation:landscape) {
   .commands:has(.koiBar) .artbar {justify-content:start;left:0;width:66%;transform:none}
@@ -3513,7 +3521,7 @@ button.giftRow:hover {background:#144148}
 .reflectionReview .bars {width:32px;height:22px}
 .sealGrid.glazeSeal {background:#0e3854ed;gap:0;grid-template-rows:2fr 1fr;box-shadow:0 0 16px #9afafa}
 .glazeSeal .bars {width:66%;height:71%}
-.glazeSeal small {color:#ffdf93;white-space:nowrap;font-size:.72em}
+.glazeSeal small {color:#ffdf93;white-space:nowrap;font-size:max(12px,.72em)}
 .glazeSeal.bare {background:#772f1ef5;box-shadow:0 0 26px #ffdd94}
 @media(prefers-reduced-motion:no-preference) {
   .porcelain.complete svg {animation:porcelainJoin .46s ease-out}
@@ -3850,12 +3858,17 @@ dialog.bridgePanel {width:min(860px,96vw)}
 .sideShelf {display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sideShelf button {
   text-align:left;min-height:95px;padding:14px;border:1px solid #d6b17699;border-radius:5px;
-  background:linear-gradient(90deg,#031c25f5,#071c24a6 46%,#01192418),var(--scene) center/cover;
-  box-shadow:inset 0 0 0 3px #0a222966;text-shadow:0 2px 4px #001118;
+  position:relative;isolation:isolate;overflow:hidden;background:#071c24;text-shadow:0 2px 4px #001118;
 }
+.sideShelf button::before {
+  content:'';position:absolute;z-index:-1;top:50%;left:0;width:100%;aspect-ratio:3/2;translate:0 -50%;
+  background:linear-gradient(90deg,#031c25f5,#071c24a6 46%,#01192418),url(art/shelf.webp) 0 calc(var(--n)*100%/9)/100% 1000%;
+}
+.sideShelf button::after {content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #0a222966}
 .sideShelf strong {font:700 20px var(--serif);letter-spacing:.09em;color:#fff0c3}
 .sideShelf small {display:block;color:#e9fff6;margin-top:5px}
-.sideShelf button:is(:hover,:focus-visible) {border-color:#ffe3a2;box-shadow:inset 0 0 0 3px #ffe3a255}
+.sideShelf button:is(:hover,:focus-visible) {border-color:#ffe3a2}
+.sideShelf button:is(:hover,:focus-visible)::after {box-shadow:inset 0 0 0 3px #ffe3a255}
 @media (orientation:portrait), (max-height:680px) {
   .trailLinks {
     position:fixed;left:5%;top:calc(116px + env(safe-area-inset-top));z-index:3;
@@ -3907,7 +3920,7 @@ body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none
 }
 @keyframes veilWait {to {scale:1.35;box-shadow:0 0 34px #ffd97acc}}
 
-/* Phones: nothing in a fight is smaller than twelve pixels */
+/* Nothing in a fight is smaller than twelve pixels. These are the rules phones need for it. */
 .moonRose strong {display:none}
 @media(max-width:760px),(max-height:500px) and (orientation:landscape) {
   /* The larger words take no more room, or the panel would cover the companion. */
@@ -3915,9 +3928,7 @@ body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none
   .spell small {white-space:nowrap}
   .feedback button {min-height:28px}
   .sealGrid :is(b,strong) {font-size:max(12px,1em)}
-  .windRose span {font-size:max(12px,14cqi)}
-  .windRose strong {font-size:max(12px,19cqi)}
-  :is(.yearSeal,.glazeSeal) small,:is(.auroraDuel,.postDuel) .yearSeal b {font-size:max(12px,.72em)}
+  :is(.auroraDuel,.postDuel) .yearSeal b {font-size:max(12px,.72em)}
   .sealGrid:is(.windRose,.yearSeal,.glazeSeal) {min-width:84px}
   /* Eight names do not fit around a small dial. It shows the phases and names the one that counts. */
   .moonRose span {font-size:0}

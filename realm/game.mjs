@@ -487,21 +487,22 @@ function help() {
 }
 const covers = ['#village','#tide','#stars','#clock','#mist','#wind','#sand','#rain','#moon','#silk']
 function sideShelf() {
+  // In the order of the pictures in shelf.webp.
   const panels=[
-    ['bridge','螢橋溪','循鈴聲渡溪','creek'],
-    ['tower','月汐書樓','補全月相','tower'],
-    ['flight','風鳶峽','御風放鳶','gale'],
-    ['glaze','聽瓷','拼合碎瓷','palace'],
-    ['frost','雪驛','踏雪尋跡','aurora'],
-    ['spring','借春','撥動四時','lotus'],
-    ['forge','寒鐵關','淬鍊斷劍','pass'],
-    ['night','歸燈夜','引燈渡河','quay'],
-    ['harvest','千穗原','開渠分洪','rice'],
-    ['orbit','星渡','番外 · 連星定向','observatory'],
+    ['bridge','螢橋溪','循鈴聲渡溪'],
+    ['tower','月汐書樓','補全月相'],
+    ['flight','風鳶峽','御風放鳶'],
+    ['glaze','聽瓷','拼合碎瓷'],
+    ['frost','雪驛','踏雪尋跡'],
+    ['spring','借春','撥動四時'],
+    ['forge','寒鐵關','淬鍊斷劍'],
+    ['night','歸燈夜','引燈渡河'],
+    ['harvest','千穗原','開渠分洪'],
+    ['orbit','星渡','番外 · 連星定向'],
   ]
   show('sideShelf','山河別卷',`<p>選一幅畫卷看封面。進入獨立試玩時，正篇進度會保留。</p>
-    <div class="sideShelf">${panels.map(([id,title,detail,art])=>
-      btn(id+'Cover','<strong>'+title+'</strong><small>'+detail+'</small>','','style="--scene:var(--'+art+')"')
+    <div class="sideShelf">${panels.map(([id,title,detail],i)=>
+      btn(id+'Cover','<strong>'+title+'</strong><small>'+detail+'</small>','','style="--n:'+i+'"')
     ).join('')}</div>`,'照夜行　／　別卷選集')
 }
 function cover(volume,night=false) {
