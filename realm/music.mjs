@@ -2,19 +2,23 @@
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { fresh, usable } from './rules.mjs'
-import { afterMoon } from './fixture.mjs'
+import { afterMoon, inside } from './fixture.mjs'
 import { effects } from './score.mjs'
 import { readFileSync } from 'node:fs'
 
-const browser=await ({chromium,firefox,webkit}[process.env.TIANJI_ENGINE || 'chromium']).launch()
+const engine=process.env.TIANJI_ENGINE || 'chromium'
+// The strict rule visitors meet, whatever this browser build allows by itself.
+const launch=policy=>({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{args:['--autoplay-policy='+policy]}:{})
+const browser=await launch('document-user-activation-required')
 const errors=[], key='tianji.zhaoye.1'
-const open=async(save,choice)=>{
-  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+const open=async(save,choice,{arriving=false,hash='',from=browser,size=[390,844]}={})=>{
+  const context=await from.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,reducedMotion:'reduce'})
   const page=await context.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{ if (/^https?:/.test(r.url())) errors.push(r.url()) })
   page.setDefaultTimeout(12000)
   if (save) assert.ok(usable(save))
+  if (!arriving) await inside(page)
   await page.addInitScript(([k,save,choice])=>{
     if (!sessionStorage.seeded) {
       if (save) localStorage.setItem(k,JSON.stringify(save))
@@ -32,7 +36,7 @@ const open=async(save,choice)=>{
       return connect.call(this,to,...rest)
     }
   },[key,save,choice])
-  await page.goto(new URL('./dist/TianJi-RPG.html',import.meta.url).href)
+  await page.goto(new URL('./dist/TianJi-RPG.html',import.meta.url).href+hash)
   const tap=async(...ids)=>{
     for (const id of ids) {
       const root=await page.locator('dialog[open]').count()?'dialog ':''
@@ -56,6 +60,112 @@ const open=async(save,choice)=>{
   return {page,tap,tune,playing,loud,outputs:()=>page.evaluate(()=>window.outputs),
     choice:()=>page.evaluate(k=>localStorage.getItem(k+'.ambience'),key),
     close:()=>context.close()}
+}
+const arrival=async()=>{
+  // A page has to stay silent until it is tapped. The opening asks for that tap, so whoever reaches the home page hears it.
+  const opening=g=>g.page.locator('#opening').isVisible(), speaker=g=>g.page.locator('.member [data-do="sound"]').getAttribute('aria-pressed')
+  const quiet=async(g,why)=>{ await g.page.waitForTimeout(400); assert.equal(await g.tune(),'',why) }
+  for (const size of [[320,568],[390,844],[844,390],[1366,768]]) {
+    const g=await open(null,null,{arriving:true,size})
+    assert.equal(await opening(g),true,'nobody is asked for the first tap')
+    await quiet(g,'music before the first tap')
+    const faults=await g.page.evaluate(()=>{
+      // A font keeps empty room above and below its letters, so heights are those of the lines.
+      const out=[], box=el=>{
+        const r=document.createRange(), {top,bottom,height}=el.getBoundingClientRect()
+        r.selectNodeContents(el)
+        const {left,right}=r.getBoundingClientRect()
+        return {left,right,top,bottom,height}
+      }
+      const words=['#enter b','#enter span','#enterQuiet'].map(q=>document.querySelector(q)), boxes=words.map(box)
+      boxes.forEach((r,i)=>{
+        if (r.left<8 || r.right>innerWidth-8 || r.top<8 || r.bottom>innerHeight-8) out.push(words[i].textContent+' leaves the screen')
+        if (i<2 && r.height>parseFloat(getComputedStyle(words[i]).fontSize)*1.9) out.push(words[i].textContent+' breaks')
+        if (parseFloat(getComputedStyle(words[i]).fontSize)<14) out.push(words[i].textContent+' is too small')
+        if (i && r.top<boxes[i-1].bottom) out.push(words[i].textContent+' overlaps')
+      })
+      if (document.querySelector('#enterQuiet').getBoundingClientRect().height<44) out.push('the quiet way is hard to hit')
+      if (document.elementFromPoint(innerWidth/2,innerHeight/3)?.closest('#enter')===null) out.push('a tap on the picture is lost')
+      if (!document.querySelector('#home').inert) out.push('the page behind takes the keyboard')
+      return out
+    })
+    assert.deepEqual(faults,[],size.join('x'))
+    await g.page.touchscreen.tap(size[0]/2,size[1]/3)
+    await g.playing('home')
+    await g.page.locator('#opening').waitFor({state:'hidden'})
+    assert.equal(await g.page.locator('#home').evaluate(el=>el.inert),false)
+    assert.equal(await speaker(g),'true')
+    if (size[0]===390) {
+      await g.page.waitForTimeout(500)
+      assert.ok(await g.loud()>.01,'the home page is silent after the opening')
+      // A reload takes the permission away again, but nobody wants the opening twice. The speaker tells the truth meanwhile.
+      await g.page.reload()
+      assert.equal(await opening(g),false,'the opening comes back with a reload')
+      await quiet(g)
+      await g.page.keyboard.press('Escape')
+      assert.equal(await speaker(g),'false','the speaker promises music nobody hears')
+      await g.tap('learn')
+      await g.playing('home')
+      assert.equal(await g.page.locator('dialog[open]').count(),1,'the first tap closes what it opened')
+      assert.equal(await speaker(g),'true')
+      // The reported fault: the first tap on the speaker turned off what had never been heard.
+      await g.page.reload()
+      await g.tap('sound')
+      await g.playing('home')
+      assert.equal(await speaker(g),'true')
+      await g.tap('sound')
+      await quiet(g,'the speaker no longer turns music off')
+      assert.equal(await speaker(g),'false')
+      assert.equal(await g.choice(),'off')
+    }
+    await g.close()
+  }
+  const silent=await open(null,null,{arriving:true})
+  await silent.page.tap('#enterQuiet')
+  await silent.page.locator('#opening').waitFor({state:'hidden'})
+  await silent.tap('about','close')
+  await quiet(silent,'the quiet way in plays music')
+  assert.equal(await silent.choice(),'off')
+  assert.equal(await silent.outputs(),0)
+  await silent.page.evaluate(()=>sessionStorage.removeItem('tianji.zhaoye.1.opened'))
+  await silent.page.reload()
+  assert.equal(await opening(silent),false,'a quiet traveller is asked again')
+  await silent.close()
+  const keys=await open(null,null,{arriving:true})
+  await keys.page.keyboard.press('Shift')
+  await quiet(keys,'a key on the way to the quiet button plays music')
+  assert.equal(await opening(keys),true)
+  await keys.page.keyboard.press('Enter')
+  await keys.playing('home')
+  await keys.page.locator('#opening').waitFor({state:'hidden'})
+  await keys.close()
+  const linked=await open(null,null,{arriving:true,hash:'#spar'})
+  assert.equal(await opening(linked),false,'the opening stands in front of a link to something else')
+  await linked.close()
+  if (engine==='chromium') {
+    const trusting=await launch('no-user-gesture-required'), g=await open(null,null,{arriving:true,from:trusting})
+    await g.playing('home')
+    await g.page.locator('#opening').waitFor({state:'hidden'})
+    await trusting.close()
+  }
+  console.log('PASS | the opening gives the home page its music, once in a tab, with a quiet way in, and the speaker tells the truth')
+}
+const arriving=async()=>{
+  // On a slow connection the words of the page come long before its program. A menu that does nothing yet must not show up, only to be replaced by the opening.
+  const file=new URL('./dist/TianJi-RPG.html',import.meta.url), words=p=>p.locator('#home article').evaluate(el=>getComputedStyle(el).opacity)
+  const half=await browser.newContext(), early=await half.newPage()
+  await early.setContent(readFileSync(file,'utf8').replace(/<script>[^]*<\/script>/,''))
+  assert.equal(await words(early),'0','a menu without its program is shown')
+  assert.equal(await early.locator('#opening').isVisible(),false)
+  await half.close()
+  const off=await browser.newContext({javaScriptEnabled:false}), plain=await off.newPage()
+  await plain.goto(file.href)
+  assert.equal(await words(plain),'1','without JavaScript the page is empty')
+  await off.close()
+  const g=await open({...fresh(),sound:false})
+  assert.equal(await words(g.page),'1')
+  await g.close()
+  console.log('PASS | the menu appears together with the program that answers it')
 }
 const newcomer=async()=>{
   const g=await open()
@@ -201,6 +311,7 @@ const softness=async()=>{
   console.log('PASS | '+Object.keys(effects).length+' fight sounds are soft, prompt and end by themselves')
 }
 try {
+  await Promise.all([arrival(),arriving()])
   await Promise.all([newcomer(),earlier(),journey(),battle()])
   await Promise.all([blows(),softness()])
   assert.deepEqual(errors,[])

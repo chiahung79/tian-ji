@@ -2,7 +2,7 @@
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { fresh, usable } from './rules.mjs'
-import { afterMoon } from './fixture.mjs'
+import { afterMoon, inside } from './fixture.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
 const browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{args:['--enable-unsafe-swiftshader']}:{})
@@ -10,6 +10,7 @@ const errors=[]
 const open=async(reducedMotion='no-preference',webgl=true,save=null)=>{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion})
   const page=await context.newPage()
+  await inside(page)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{ if (/^https?:/.test(r.url())) errors.push(r.url()) })
   page.setDefaultTimeout(30000)

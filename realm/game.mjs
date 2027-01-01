@@ -308,9 +308,25 @@ function landscape() {
   }
 }
 document.addEventListener('visibilitychange',landscape)
-// Browsers allow sound only after the player acts. This runs after the button's own command.
-for (const type of ['click','keydown']) window.addEventListener(type,()=>{
+// The speaker on the home page shows what is heard, so it stays crossed out until the page may sound.
+function speaker() {
+  const audio = $('.member [data-do="sound"]'), heard = touched && (s.sound || ambience)
+  audio.innerHTML = icon(heard ? 'music' : 'muted')
+  audio.setAttribute('aria-pressed', String(heard))
+}
+const opening=$('#opening'), openedKey=key+'.opened'
+function awake() {
   touched=true
+  // The opening is not repeated when this tab loads again.
+  try { sessionStorage.setItem(openedKey,'1') } catch { /* Then it is. */ }
+  landscape()
+  speaker()
+}
+// Browsers allow sound only after the player acts. This runs after the button's own command.
+for (const type of ['click','keydown']) window.addEventListener(type,e=>{
+  // Keys that walk to the quiet way in must not start the music, and Escape gives no permission.
+  if (!opening.hidden || e.key==='Escape') return
+  if (!touched) awake()
   if (ctx && ctx.state!=='running') void ctx.resume()
   landscape()
 })
@@ -653,9 +669,7 @@ function home() {
   else if(location.hash==='#lantern') cover(9,true)
   else cover(volume >= 0 ? volume : s.coverIndex ? s.coverIndex-1 : s.moonEnd ? 9 : s.rainEnd ? 8 : s.sandEnd ? 7 : s.windEnd ? 6 : s.marshEnd ? 5 : s.cityEnd ? 4 : s.skyEnding ? 3 : s.finale ? 2 : Number(!!s.ending))
   $('.account').lastChild.textContent = s.name || '會員中心'
-  const audio = $('.member [data-do="sound"]')
-  audio.innerHTML = icon(s.sound || ambience ? 'music' : 'muted')
-  audio.setAttribute('aria-pressed', String(s.sound || ambience))
+  speaker()
   saveWarning()
 }
 function start() {
@@ -6919,12 +6933,16 @@ function command(cmd) {
       landscape()
       break
     case 'sound':
-      // The home page has one speaker button for effects and music. The menu keeps them apart.
-      setMusic(play ? ambience : !(s.sound || ambience))
-      s.sound = play ? !s.sound : ambience
-      storeGame()
-      if (play) menu()
-      else home()
+      // Before the first tap nothing was heard, so that tap never means off.
+      if (!touched && (s.sound || ambience)) awake()
+      else {
+        // The home page has one speaker button for effects and music. The menu keeps them apart.
+        setMusic(play ? ambience : !(s.sound || ambience))
+        s.sound = play ? !s.sound : ambience
+        storeGame()
+        if (play) menu()
+        else home()
+      }
       sound('bell')
       break
     case 'map':
@@ -7290,6 +7308,48 @@ function lights(el, num) {
 lights($('#sparkles'), 53)
 lights($('#home'), 30)
 home()
+// The home page has music, and a page may not sound before the first tap. The opening asks for that tap.
+function enter() {
+  const fade = reduced.matches ? 0 : 600
+  awake()
+  $('#home').classList.add('ready')
+  $('#home').inert = false
+  opening.inert = true
+  for (const el of $('#home').children) el.animate([{opacity:0},{}],{duration:fade*2,delay:fade*.8,easing:'ease-out',fill:'backwards'})
+  opening.animate({opacity:0},{duration:fade,easing:'ease-in'}).finished.finally(() => { opening.hidden = true })
+}
+if (ambience && window.AudioContext) {
+  let opened=false
+  try { opened=!!sessionStorage.getItem(openedKey) } catch { /* Then the opening comes with every visit. */ }
+  if (!opened && !location.hash) {
+    opening.hidden = false
+    $('#home').inert = true
+    $('#enter').onclick = enter
+    $('#enterQuiet').onclick = () => {
+      setMusic(false)
+      s.sound = false
+      storeGame()
+      enter()
+    }
+    window.addEventListener('keydown', e => {
+      if (opening.hidden || opening.inert || !['Enter',' '].includes(e.key) || e.target.closest('button')) return
+      e.preventDefault()
+      enter()
+    })
+  }
+  // Some browsers trust a page they know well and let it sound at once. Then nobody has to tap.
+  try {
+    ctx=new AudioContext()
+    ctx.onstatechange=() => {
+      if (ctx.state!=='running' || touched) return
+      if (opening.hidden) awake()
+      else enter()
+    }
+    for (const type of ['pointerdown','keydown']) window.addEventListener(type,() => { ctx.onstatechange=null },{once:true,capture:true})
+  } catch { /* The first tap tries again. */ }
+}
+// Until here only the picture of the page is shown, because its buttons would not answer.
+if (opening.hidden) $('#home').classList.add('ready')
 if (location.hash==='#spar') sparring()
 if (location.hash==='#scroll') scrollGallery()
 if (location.hash==='#mobile')mobile()

@@ -74,6 +74,9 @@ try {
   await Promise.all(sizes.map(async([width,height])=>{
     const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',bypassCSP:true}), p=await context.newPage()
     p.on('pageerror',e=>faults.push(e.message))
+    // Words only. This check runs every command and changes places hundreds of times without a pause, so each tune would start
+    // before the last one is cleared away. That once filled the memory of a whole computer.
+    await p.addInitScript(()=>{ delete window.AudioContext })
     await p.route('**/*',route=>route.request().url().endsWith('/realm/')?route.fulfill({contentType:'text/html',body:page}):route.abort())
     await p.addInitScript(words)
     await p.goto('http://localhost/realm/')

@@ -36,3 +36,5 @@ export function afterHarvest(base) {
   s.harvest.levels[10]=1
   return s
 }
+// Somebody who has passed the opening in this tab. Takes a page or a context, before its first visit.
+export const inside=(target)=>target.addInitScript(()=>sessionStorage.setItem('tianji.zhaoye.1.opened','1'))

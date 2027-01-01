@@ -2,9 +2,11 @@
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { usable, stance, duel, turn } from './rules.mjs'
+import { inside } from './fixture.mjs'
 
 const browser=await ({chromium,firefox,webkit}[process.env.TIANJI_ENGINE || 'chromium']).launch()
 const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+await inside(page)
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('request',r=>{ if (/^https?:/.test(r.url())) errors.push(r.url()) })
