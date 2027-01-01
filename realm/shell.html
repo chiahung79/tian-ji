@@ -27,10 +27,6 @@
 </head>
 <body>
 <audio id="score" loop preload="none"></audio>
-<section id="opening" aria-label="開場" hidden>
-  <button id="enter"><b>天機</b><span>點一下，進入山河</span></button>
-  <button id="enterQuiet">靜音進入</button>
-</section>
 <main id="home">
   <header>
     <button class="brand" data-do="about" aria-label="關於天機">
@@ -53,6 +49,7 @@
       <button data-do="sound" aria-label="切換音效與配樂"></button>
       <button class="account" data-do="profile"><span data-icon="user"></span>會員中心</button>
     </div>
+    <span id="tapHint" hidden>點一下，播放配樂</span>
   </header>
   <i class="coverDragon" aria-hidden="true"></i>
   <article>

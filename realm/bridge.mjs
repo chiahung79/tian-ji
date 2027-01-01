@@ -2,11 +2,9 @@
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { fresh, usable } from './rules.mjs'
-import { inside } from './fixture.mjs'
 
 const browser=await ({chromium,firefox,webkit}[process.env.TIANJI_ENGINE || 'chromium']).launch()
 const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
-await inside(page)
 page.setDefaultTimeout(10000)
 page.setDefaultNavigationTimeout(30000)
 const errors=[]

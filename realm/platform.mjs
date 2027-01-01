@@ -6,7 +6,6 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fresh } from './rules.mjs'
 import { startPreview } from './preview.mjs'
-import { inside } from './fixture.mjs'
 
 const root=await mkdtemp(join(tmpdir(),'tianji-preview-'))
 const server=await startPreview(root,0)
@@ -22,7 +21,6 @@ const expectText=(page,text)=>page.locator('dialog[open]').filter({hasText:text}
 const get=(page,suffix='')=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key+suffix)
 const open=async(data,url=origin+'/#moon')=>{
   const page=await browser.newPage({hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce'})
-  await inside(page)
   page.setDefaultTimeout(10000)
   page.on('pageerror',e=>errors.push(e.name))
   await page.goto(url)

@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { createServer, preview } from 'vite'
 import assert from 'node:assert/strict'
-import { inside } from './fixture.mjs'
 
 const browser = await chromium.launch()
 try {
@@ -20,7 +19,6 @@ try {
         isMobile: true,
       })
       const page = await ctx.newPage()
-      await inside(page)
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.setDefaultTimeout(8000)

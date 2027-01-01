@@ -3,7 +3,6 @@ import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { usable } from './rules.mjs'
-import { inside } from './fixture.mjs'
 
 const browser = await chromium.launch()
 const errors = []
@@ -11,7 +10,6 @@ const page = await browser.newPage({
   viewport: { width: 1366, height: 768 },
   reducedMotion: process.env.TIANJI_MOTION ? 'no-preference' : 'reduce',
 })
-await inside(page)
 page.setDefaultTimeout(10500)
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('request', (req) => {

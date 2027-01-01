@@ -3,13 +3,11 @@ import { chromium, firefox, webkit } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { fresh, usable, bearings, pilotSummary } from './rules.mjs'
-import { inside } from './fixture.mjs'
 
 const browser=await ({chromium,firefox,webkit}[process.env.TIANJI_ENGINE || 'chromium']).launch()
 const sizes=[[320,568],[568,320],[390,844],[844,390],[768,1024],[1440,900]]
 const portrait={width:390,height:844},landscape={width:844,height:390}
 const page=await browser.newPage({viewport:portrait,hasTouch:true,reducedMotion:'reduce'})
-await inside(page)
 page.setDefaultTimeout(10000)
 page.setDefaultNavigationTimeout(30000)
 const errors=[]

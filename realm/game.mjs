@@ -62,7 +62,7 @@ for (const n of document.querySelectorAll('[data-icon]'))
 const whole = text => String(text).replace(/(\d) \/ (?=\d)/g, '$1\u00a0/\u00a0')
 const btn = (act, label, cls = '', attrs = '') =>
   `<button data-do="${act}" class="${cls}" ${attrs}>${whole(label)}</button>`
-const avatar = (n, cls = '') => `<i class="actor a${n} ${cls}" aria-hidden="true"></i>`
+const avatar = (n, cls = '') => `<i class="actor a${n} ${cls}" style="--face:${n}" aria-hidden="true"></i>`
 const escapeText = (str) => str.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const key = 'tianji.zhaoye.1',
@@ -313,19 +313,17 @@ function speaker() {
   const audio = $('.member [data-do="sound"]'), heard = touched && (s.sound || ambience)
   audio.innerHTML = icon(heard ? 'music' : 'muted')
   audio.setAttribute('aria-pressed', String(heard))
+  $('#tapHint').hidden = touched || !ambience || !window.AudioContext
 }
-const opening=$('#opening'), openedKey=key+'.opened'
 function awake() {
   touched=true
-  // The opening is not repeated when this tab loads again.
-  try { sessionStorage.setItem(openedKey,'1') } catch { /* Then it is. */ }
   landscape()
   speaker()
 }
 // Browsers allow sound only after the player acts. This runs after the button's own command.
 for (const type of ['click','keydown']) window.addEventListener(type,e=>{
-  // Keys that walk to the quiet way in must not start the music, and Escape gives no permission.
-  if (!opening.hidden || e.key==='Escape') return
+  // To a browser Escape gives no permission.
+  if (e.key==='Escape') return
   if (!touched) awake()
   if (ctx && ctx.state!=='running') void ctx.resume()
   landscape()
@@ -4835,11 +4833,12 @@ function studyCourses() {
 }
 function scrollGallery() {
   const done=decisions().map(([end])=>!!end)
+  // In the order of the pictures in regions.webp.
   const region=[0,2,3,5,7,9,11,13,15,17]
   const current=region.findLastIndex(map=>map<=s.map)
   show('scrollGallery','十卷山河',`<small>本輪通關 ${done.filter(Boolean).length} ／ 10　·　選一幅風景看導覽、修習或前往冒險。</small>
     <div class="silkGallery">${region.map((map,i)=>btn('atlas.'+map,
-      '<small>卷'+[...'一二三四五六七八九十'][i]+'　'+(done[i]?'已通關':i===current && s.started?'在此':'')+'</small><b>'+places[map]+'</b>'+avatar(sprites[i===0?0:i+1]),terrainsCSS[map])).join('')}</div>
+      '<small>卷'+[...'一二三四五六七八九十'][i]+'　'+(done[i]?'已通關':i===current && s.started?'在此':'')+'</small><b>'+places[map]+'</b>'+avatar(sprites[i===0?0:i+1]),'','style="--n:'+i+'"')).join('')}</div>
     ${sideLinks()}
     ${actions(['guide','接續冒險'],['studyPlan','修習清單'],['close','收起'])}`,'天機　／　行旅畫卷')
 }
@@ -7309,48 +7308,16 @@ function lights(el, num) {
 lights($('#sparkles'), 53)
 lights($('#home'), 30)
 home()
-// The home page has music, and a page may not sound before the first tap. The opening asks for that tap.
-function enter() {
-  const fade = reduced.matches ? 0 : 600
-  awake()
-  $('#home').classList.add('ready')
-  $('#home').inert = false
-  opening.inert = true
-  for (const el of $('#home').children) el.animate([{opacity:0},{}],{duration:fade*2,delay:fade*.8,easing:'ease-out',fill:'backwards'})
-  opening.animate({opacity:0},{duration:fade,easing:'ease-in'}).finished.finally(() => { opening.hidden = true })
-}
-if (ambience && window.AudioContext) {
-  let opened=false
-  try { opened=!!sessionStorage.getItem(openedKey) } catch { /* Then the opening comes with every visit. */ }
-  if (!opened && !location.hash) {
-    opening.hidden = false
-    $('#home').inert = true
-    $('#enter').onclick = enter
-    $('#enterQuiet').onclick = () => {
-      setMusic(false)
-      s.sound = false
-      storeGame()
-      enter()
-    }
-    window.addEventListener('keydown', e => {
-      if (opening.hidden || opening.inert || !['Enter',' '].includes(e.key) || e.target.closest('button')) return
-      e.preventDefault()
-      enter()
-    })
-  }
-  // Some browsers trust a page they know well and let it sound at once. Then nobody has to tap.
-  try {
-    ctx=new AudioContext()
-    ctx.onstatechange=() => {
-      if (ctx.state!=='running' || touched) return
-      if (opening.hidden) awake()
-      else enter()
-    }
-    for (const type of ['pointerdown','keydown']) window.addEventListener(type,() => { ctx.onstatechange=null },{once:true,capture:true})
-  } catch { /* The first tap tries again. */ }
-}
+// An iPhone reports a tap beside all buttons only where something listens for it. Any tap may start the music.
+$('#home').addEventListener('click',() => {})
+// Some browsers trust a page they know well and let it sound at once. Then nobody has to tap.
+if (ambience && window.AudioContext) try {
+  ctx=new AudioContext()
+  ctx.onstatechange=() => { if (ctx.state==='running' && !touched) awake() }
+  for (const type of ['pointerdown','keydown']) window.addEventListener(type,() => { ctx.onstatechange=null },{once:true,capture:true})
+} catch { /* The first tap tries again. */ }
 // Until here only the picture of the page is shown, because its buttons would not answer.
-if (opening.hidden) $('#home').classList.add('ready')
+$('#home').classList.add('ready')
 if (location.hash==='#spar') sparring()
 if (location.hash==='#scroll') scrollGallery()
 if (location.hash==='#mobile')mobile()

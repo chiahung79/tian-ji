@@ -7,7 +7,7 @@ import { chromium, firefox, webkit } from '@playwright/test'
 import { serve } from '../tests/e2e/server.ts'
 
 import { stageSite } from './stage.mjs'
-import { afterMoon, inside } from './fixture.mjs'
+import { afterMoon } from './fixture.mjs'
 import { fresh } from './rules.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
@@ -21,7 +21,6 @@ const run=async(base)=>{
     const {stdout}=await inspect(host.url)
     assert.match(stdout,/\n0 problems/)
     const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce'})
-    await inside(context)
     const page=await context.newPage()
     const errors=[]
     page.on('pageerror',e=>errors.push(e.name))
@@ -132,7 +131,6 @@ const keeping=async()=>{
   const host=await serve(web,{proper:true,realmPolicy})
   const open=async({answer,icon=false,save})=>{
     const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce'}), page=await context.newPage()
-    await inside(page)
     page.setDefaultTimeout(8000)
     await page.addInitScript(({answer,icon,save,saveKey})=>{
       window.asked=0
@@ -178,7 +176,6 @@ const arriving=async()=>{
   const host=await serve(web,{proper:true,realmPolicy})
   const open=async(save,path='')=>{
     const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}}), page=await context.newPage()
-    await inside(page)
     const asked=[], held=new Map
     let gate=/^$/
     page.setDefaultTimeout(8000)

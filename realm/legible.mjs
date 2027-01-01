@@ -1,12 +1,15 @@
 // Opens the covers, the maps, the panels and every kind of fight on phone-sized screens, and the fights on tablets too. Checks that the words can be read, never what a fight scores.
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { duel, starDuel, harvestDuel, flightDuel, towerDuel, bridgeDuel, fresh, omen } from './rules.mjs'
 import { afterMoon } from './fixture.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
 const smallest=12, longest=3
+// What the pictures of a panel may weigh together when it opens, in kilobytes. Four large scenes fit, a list drawn with large pictures does not.
+const heaviest=2200, pictures=new URL('./art/',import.meta.url)
+const weights=Object.fromEntries(readdirSync(pictures).map(name=>[name,Math.round(statSync(new URL(name,pictures)).size/1024)]))
 const save=map=>{
   const s={...afterMoon(fresh()),map,silk:3,silkEnd:'織',peak:6,companion:'stag',reserve:'crane'}
   s.ranks=s.ranks.map(()=>3)
@@ -82,7 +85,7 @@ try {
     await p.addInitScript(words)
     await p.goto('http://localhost/realm/')
     if (!tablets.some(([w])=>w===width)) {
-      const seen=await p.evaluate(({commands,nights,saves,smallest,longest})=>{
+      const seen=await p.evaluate(({commands,nights,saves,smallest,longest,heaviest,weights})=>{
         const out=new Set(), panels=new Set(), $=q=>document.querySelector(q), box=el=>el.getBoundingClientRect()
         const cross=(a,c)=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>1 && Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1
         const read=(root,where)=>{
@@ -110,6 +113,21 @@ try {
             if (lines>longest && el.textContent.trim().length>60) out.add(`${where}: ${lines} lines in one block "${el.textContent.trim().slice(0,30)}"`)
           }
         }
+        const handy=where=>{
+          if (innerWidth!==390) return
+          for (const b of $('dialog').querySelectorAll('button')) {
+            const {width,height}=box(b)
+            if (width && Math.min(width,height)<24) out.add(`${where}: a finger misses "${b.innerText.trim()}", ${Math.round(width)} by ${Math.round(height)}px`)
+          }
+        }
+        const light=where=>{
+          if (innerWidth!==390) return
+          const art=new Set()
+          for (const el of $('dialog').querySelectorAll('*')) if (el.checkVisibility()) for (const part of [null,'::before','::after'])
+            for (const [,name] of getComputedStyle(el,part).backgroundImage.matchAll(/art\/([\w.]+)/g)) art.add(name)
+          const sum=[...art].reduce((total,name)=>total+weights[name],0)
+          if (sum>heaviest) out.add(`${where}: ${art.size} pictures of ${sum} KB`)
+        }
         const apart=(root,q,where)=>{
           // The plate in the middle of the watch dial hides whatever lies under it, not just under its words.
           const labels=window.words(root).filter(({el})=>el.closest(q)).map(word=>word.el.matches('.watchDial b')?{...word,t:box(word.el)}:word)
@@ -133,9 +151,11 @@ try {
           if (!$('dialog').open || /undefined|NaN/.test($('dialog').innerText)) return
           const name=window.at.panel()
           panels.add(name)
+          light(`${where} ${name}`)
           $('dialog').querySelectorAll('details').forEach(fold=>{ fold.open=true }) // Folded words get read as well.
           read($('dialog'),`${where} ${name}`)
           crammed(`${where} ${name}`)
+          handy(`${where} ${name}`)
           apart($('dialog'),'.hourWheel button,.watchDial :is(b,button),.trailSteps span,.beasts button',`${where} ${name}`)
         }
         window.at.put(saves[0])
@@ -169,7 +189,7 @@ try {
         }
         window.at.home()
         return {out:[...out],panels:[...panels]}
-      },{commands,nights,saves:Array.from({length:30},(_,map)=>save(map)),smallest,longest})
+      },{commands,nights,saves:Array.from({length:30},(_,map)=>save(map)),smallest,longest,heaviest,weights})
       faults.push(...seen.out.map(f=>`${width}x${height} ${f}`))
       seen.panels.forEach(name=>opened.add(name))
     }

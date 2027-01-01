@@ -927,7 +927,9 @@ dd {
   gap: 5px;
   position: absolute;
   right: 0;
-  top: 6px;
+  top: -6px;
+  min-height: 44px;
+  padding-left: 12px;
   color: var(--gold);
   font-size: 14px;
 }
@@ -994,7 +996,8 @@ dd {
   display: block;
   font-size: 14px;
   color: #e8bfa7;
-  margin: 24px auto 0;
+  min-height: 44px;
+  margin: 12px auto 0;
 }
 .warning {
   color: #ffbe8e;
@@ -3142,11 +3145,14 @@ button.giftRow:hover {background:#144148}
 .silkGallery {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .silkGallery button {
   min-width:0;position:relative;isolation:isolate;overflow:hidden;text-align:left;
-  padding:14px 8px;border:1px solid #e1b67380;border-radius:3px;min-height:84px
+  padding:14px 8px;border:1px solid #e1b67380;border-radius:3px;min-height:84px;background:#07172d
 }
-.silkGallery button:before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07172df2,#10223090 55%,transparent);z-index:-1}
+.silkGallery button:before {
+  content:"";position:absolute;z-index:-1;top:50%;left:0;width:100%;aspect-ratio:3/2;translate:0 -50%;
+  background:linear-gradient(90deg,#07172df2,#10223090 55%,transparent),url(art/regions.webp) 0 calc(var(--n)*100%/9)/100% 1000%;
+}
 .silkGallery button:is(:hover,:focus-visible) {border-color:var(--gold)}
-.silkGallery .actor {position:absolute;right:0;top:6%;height:90%;width:44%;z-index:-1;transition:transform .25s}
+.silkGallery .actor {position:absolute;right:0;top:50%;translate:0 -50%;width:min(44%,84px);z-index:-1;transition:transform .25s}
 .silkGallery button:hover .actor {transform:scale(1.1)}
 .silkGallery small {font-size:12px;color:#ffe1a8;display:block;text-shadow:1px 2px 2px black}
 .silkGallery b {font:700 clamp(15px,4vw,21px) var(--serif);color:ivory;text-shadow:1px 2px 3px black}
@@ -3206,8 +3212,8 @@ button.giftRow:hover {background:#144148}
   position:relative;isolation:isolate;padding:14px 16px;text-align:left;color:#fff1ce;
   border:1px solid #eab66f80;border-radius:5px;text-shadow:0 1px 4px #041623;overflow:hidden
 }
-.nightLink {background:var(--quay) center 32%/cover;margin:8px 0;font-size:16px}
-.lampList button:before,.nightLink:before {
+.nightLink {background:#092639;margin:8px 0;font-size:16px}
+.lampList button:before {
   content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#051e30fa,#092639ce 48%,#0c325532)
 }
 .lampList button:hover,.nightLink:hover {border-color:#fff1ce}
@@ -3267,7 +3273,7 @@ button.giftRow:hover {background:#144148}
 .kilnDuel .eclipse {background:#49170ee6;box-shadow:inset 3px -4px #ff9656,0 0 36px #ff9656}
 .forgeLink {
   margin:8px 0;padding:15px;border:1px solid #d29458aa;border-radius:5px;font-size:16px;
-  background:linear-gradient(90deg,#121822ed,#2519179c 55%,#25242035),var(--kiln) center 45%/cover;
+  background:#1b1a1f;
   text-shadow:0 1px 4px #170c0a;
 }
 .steelHero,.steelPet {display:flex;align-items:center;justify-content:center;gap:15px;border:1px solid var(--edge);overflow:hidden}
@@ -3343,7 +3349,7 @@ button.giftRow:hover {background:#144148}
   @keyframes koiSwim {to {translate:1% -5%;rotate:3deg}}
 }
 .springLink {
-  background:linear-gradient(90deg,#12203bed,#19274ab3 54%,#30274745),var(--lotus) center 27%/cover;
+  background:#142240;
   margin:8px 0;padding:16px;border:1px solid #eab482aa;border-radius:5px;font-size:16px;text-shadow:0 1px 4px #142234
 }
 .koiPool {position:relative;display:grid;place-items:center;height:clamp(135px,26vh,238px);border:1px solid #f4d1a7aa;overflow:hidden}
@@ -3438,7 +3444,7 @@ button.giftRow:hover {background:#144148}
 }
 .frostLink {
   text-align:left;color:#e4ffff;border:1px solid #90d5d1;border-radius:6px;
-  padding:15px;background:linear-gradient(90deg,#11273afa,#134c5d88),var(--aurora) center 29%/cover
+  padding:15px;background:#122f42
 }
 .snowScores {display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:14px 0}
 .snowScores div+div {border-left:1px solid #8fd0dd66}
@@ -3488,7 +3494,7 @@ button.giftRow:hover {background:#144148}
 #world.palace .poi .a24 {width:300px;height:228px;filter:drop-shadow(0 14px 9px #023e5599)}
 .glazeLink {
   text-align:left;color:#ffefc3;border:1px solid #ddb970;border-radius:6px;
-  padding:15px;background:linear-gradient(90deg,#071d31f7,#0e364288),var(--pottery) center 35%/cover
+  padding:15px;background:#092336
 }
 .porcelain {
   width:min(96%,38svh,316px);display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px auto;
@@ -3540,7 +3546,7 @@ button.giftRow:hover {background:#144148}
 #home.bridgeCover {--isle:var(--creek);--dragon:var(--egret)}
 #home.bridgeCover .coverDragon {width:min(46vw,65vh);top:46%;left:73%;filter:drop-shadow(0 17px 17px #051923ab)}
 .actor.a25 {background:var(--egret) center/contain no-repeat}
-.bridgeLink {text-align:left;border-radius:6px;color:#fff2c8;padding:15px;border:1px solid #a3ccba;background:linear-gradient(95deg,#072635f2,#1d554569),var(--creek) center 38%/cover}
+.bridgeLink {text-align:left;border-radius:6px;color:#fff2c8;padding:15px;border:1px solid #a3ccba;background:#0b2d38}
 .bridgeVista {height:clamp(110px,22svh,185px);background:var(--creek) center 39%/cover;border-radius:6px;margin:14px 0;overflow:hidden}
 .bridgeVista .actor {height:100%;width:54%;margin-left:41%;filter:drop-shadow(0 5px 6px #181923b3)}
 .trailSteps {display:flex;justify-content:space-between;gap:4px;margin:18px auto 22px;color:#e9d2aa;font-size:clamp(12px,3vw,15px)}
@@ -3640,10 +3646,9 @@ dialog.bridgePanel {width:min(860px,96vw)}
 #home.towerCover .coverDragon {width:min(40vw,61vh);top:47%;left:70%;filter:drop-shadow(0 10px 24px #182146)}
 .sourceLink {color:#ffce86}
 .towerLink,.sourceLink {
-  border-radius:5px;padding:14px;text-align:left;border:1px solid #dcba86;
-  background:linear-gradient(90deg,#121f38,#132c48b0 58%,transparent),var(--tower) 70% 49%/cover;color:#ffdfaa
+  border-radius:5px;padding:14px;text-align:left;border:1px solid #dcba86;background:#121f38;color:#ffdfaa
 }
-.sourceLink {margin-top:16px}
+.sourceLink {margin-top:16px;background:linear-gradient(90deg,#121f38,#132c48b0 58%,transparent),var(--tower) 70% 49%/cover}
 .sourceRow {
   padding:12px;display:flex;align-items:center;text-align:left;gap:12px;line-height:1.55;
   background:#142f40;border:1px solid #47798a;border-radius:5px
@@ -3731,7 +3736,7 @@ dialog.bridgePanel {width:min(860px,96vw)}
 :root {--gale:url(art/gale.webp)}
 #home.flightCover {--isle:var(--gale);--dragon:var(--bird)}
 #home.flightCover .coverDragon {width:min(39vw,63vh);left:73%;top:41%;filter:drop-shadow(0 5px 16px #19304599)}
-.flightLink {background:linear-gradient(90deg,#092636,#123f4cb8 55%,transparent),var(--gale) center/cover;text-align:left;padding:15px;border:1px solid #efd1a0;border-radius:6px;color:#fff2cb}
+.flightLink {background:#092636;text-align:left;padding:15px;border:1px solid #efd1a0;border-radius:6px;color:#fff2cb}
 .galeView,.galeMap {position:relative;border-radius:8px;background:var(--gale) center/cover;margin:12px 0;overflow:hidden}
 .galeView {height:clamp(112px,24svh,220px)}
 .galeView .actor {position:absolute;right:11%;height:93%;width:49%}
@@ -3775,7 +3780,7 @@ dialog.bridgePanel {width:min(860px,96vw)}
 .harvest {background:var(--rice) center/cover}
 #home.harvestCover {--isle:var(--rice);--dragon:var(--qilin)}
 #home.harvestCover .coverDragon {width:min(43vw,65vh);left:73%;top:45%;filter:drop-shadow(0 12px 18px #311f0ccc)}
-.grainLink {background:linear-gradient(90deg,#392414,#52311bc9 58%,transparent),var(--rice) center 38%/cover;text-align:left;padding:15px;border:1px solid #e7bd7b;border-radius:5px;color:#fff0c0}
+.grainLink {background:#392414;text-align:left;padding:15px;border:1px solid #e7bd7b;border-radius:5px;color:#fff0c0}
 .grainView {height:clamp(110px,24svh,200px);margin:12px 0;background:var(--rice) center/cover;border-radius:6px;position:relative}
 .grainView .actor {position:absolute;width:46%;height:96%;right:7%}
 .harvest .poi.irrigated span {color:#94ffdd;border-color:#7ffac6}
@@ -3822,7 +3827,7 @@ dialog.bridgePanel {width:min(860px,96vw)}
 .starwatch {background:var(--observatory) center/cover}
 #home.orbitCover {--isle:var(--observatory);--dragon:var(--bird)}
 #home.orbitCover .coverDragon {width:min(40vw,56vh);left:74%;top:49%;filter:drop-shadow(0 14px 20px #131354b3)}
-.orbitLink {background:linear-gradient(90deg,#102247,#122444c9 58%,transparent),var(--observatory) 50% 22%/cover;text-align:left;padding:15px;border:1px solid #9ecbe6;border-radius:5px;color:#fff0c0}
+.orbitLink {background:#102247;text-align:left;padding:15px;border:1px solid #9ecbe6;border-radius:5px;color:#fff0c0}
 .skyView {height:clamp(110px,26svh,230px);margin:12px 0;background:var(--observatory) center 22%/cover;border-radius:6px}
 .starwatch .boatman .actor {filter:hue-rotate(150deg)}
 .starwatch .poi.litStar span {color:#91f9f3;border-color:#65eadf}
@@ -3865,6 +3870,17 @@ dialog.bridgePanel {width:min(860px,96vw)}
   background:linear-gradient(90deg,#031c25f5,#071c24a6 46%,#01192418),url(art/shelf.webp) 0 calc(var(--n)*100%/9)/100% 1000%;
 }
 .sideShelf button::after {content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #0a222966}
+/* The links to the ten scrolls show the same strip. */
+:is(.bridgeLink,.towerLink,.flightLink,.glazeLink,.frostLink,.springLink,.forgeLink,.nightLink,.grainLink,.orbitLink) {position:relative;isolation:isolate;overflow:hidden;text-shadow:0 1px 4px #04141c}
+:is(.bridgeLink,.towerLink,.flightLink,.glazeLink,.frostLink,.springLink,.forgeLink,.nightLink,.grainLink,.orbitLink)::before {
+  content:'';position:absolute;z-index:-1;top:50%;right:0;width:60%;aspect-ratio:3/2;translate:0 -38%;
+  background:url(art/shelf.webp) 0 calc(var(--n)*100%/9)/100% 1000%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#0004 30%,#0009 62%,#000);mask-image:linear-gradient(90deg,transparent,#0004 30%,#0009 62%,#000);
+}
+.bridgeLink {--n:0}.towerLink {--n:1}.flightLink {--n:2}.glazeLink {--n:3}.frostLink {--n:4}
+.springLink {--n:5}.forgeLink {--n:6}.nightLink {--n:7}.grainLink {--n:8}.orbitLink {--n:9}
+/* Rows of small figures share one small sheet, a row for each number. The large pictures weigh half a megabyte apiece. */
+:is(.silkGallery,.beasts,.faces,.tieRow,.pairRows,.giftRow) .actor {background:url(art/pets.webp) 0 calc(var(--face)*100%/19)/100% 2000% no-repeat}
 .sideShelf strong {font:700 20px var(--serif);letter-spacing:.09em;color:#fff0c3}
 .sideShelf small {display:block;color:#e9fff6;margin-top:5px}
 .sideShelf button:is(:hover,:focus-visible) {border-color:#ffe3a2}
@@ -3961,36 +3977,19 @@ body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none
   .location b,#task b {font-size:17px}
 }
 
-/* The opening: the picture of the cover behind it, before its words. */
-#opening {position:fixed;inset:0;z-index:4;font-family:var(--serif)}
+/* The picture of the cover comes first, its words together with the program that answers them. */
 #home:not(.ready) > * {opacity:0}
-#enter {
-  position:absolute;inset:0;width:100%;display:grid;align-content:end;justify-items:center;gap:20px;padding:0 24px 23vh;border:0;cursor:pointer;
-  color:#fff4d2;background:linear-gradient(0deg,#021a21f2,#021a2190 34%,transparent 62%);
+/* A page may not sound before the first tap. */
+#tapHint {
+  position:absolute;right:0;top:calc(100% + 10px);padding:7px 14px;border:1px solid #f1cd8899;border-radius:99px;pointer-events:none;
+  background:#05242ce6;color:#ffe9bd;font:14px/1.4 var(--serif);letter-spacing:.06em;white-space:nowrap;box-shadow:0 4px 18px #00131899
 }
-#enter b {
-  font:700 clamp(64px,19vw,104px)/1 var(--serif);letter-spacing:.2em;margin-right:-.2em;
-  color:transparent;background:linear-gradient(175deg,#fffef5,#fff4cc 55%,#efc77f);background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 4px 20px #001318);
-}
-#enter span {display:flex;align-items:center;gap:min(4vw,16px);font-size:clamp(18px,5.2vw,21px);letter-spacing:.14em;white-space:nowrap;text-shadow:0 2px 18px #001318}
-#enter span::before, #enter span::after {content:'';width:min(8vw,34px);height:1px;background:linear-gradient(90deg,transparent,#f6d49c)}
-#enter span::after {scale:-1 1}
-#enter:focus-visible {outline:0}
-#enter:focus-visible span {text-decoration:underline #f6d49c;text-underline-offset:10px}
-#enterQuiet {
-  position:absolute;left:50%;translate:-50% 0;bottom:max(9vh,env(safe-area-inset-bottom));min-height:44px;padding:8px 20px;border:0;cursor:pointer;
-  background:none;color:#cfe0d8;font:16px var(--serif);letter-spacing:.1em;text-decoration:underline #cfe0d870;text-underline-offset:6px;
-}
-@media (min-width:560px) and (orientation:landscape) {
-  #enter {align-content:center;justify-items:start;padding:0 0 9vh 12%;gap:clamp(14px,3.6vh,28px);background:linear-gradient(90deg,#021a21d8,#021a2170 38%,transparent 62%)}
-  #enter b {font-size:min(21vh,132px)}
-  #enter span::before {display:none}
-  #enterQuiet {left:12%;translate:-20px 0;bottom:17vh}
+/* Phones on their side have two links in that corner. The hint stands below them. */
+@media (max-height:680px) and (orientation:landscape) {
+  #tapHint {position:fixed;right:max(4%,env(safe-area-inset-right));top:calc(18vh + 98px)}
 }
 @media (prefers-reduced-motion:no-preference) {
-  #enter b {animation:openIn 1.5s both}
-  #enter span {animation:openIn 1.1s .7s both,openCall 3.2s 1.9s ease-in-out infinite}
-  #enterQuiet {animation:openIn 1s 1.3s both}
+  #tapHint {animation:hintIn .7s .5s both,hintCall 2.6s 1.4s ease-in-out infinite alternate}
 }
-@keyframes openIn {from {opacity:0;transform:translateY(10px)}}
-@keyframes openCall {50% {opacity:.6}}
+@keyframes hintIn {from {opacity:0;translate:0 -6px}}
+@keyframes hintCall {to {border-color:#ffe3a2;box-shadow:0 0 18px #f1cd8880}}

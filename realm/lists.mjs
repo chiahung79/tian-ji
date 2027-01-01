@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { badges, constellations, courseIds, fresh, pets, towerSites, usable } from './rules.mjs'
-import { afterHarvest, inside } from './fixture.mjs'
+import { afterHarvest } from './fixture.mjs'
 
 const veteran=afterHarvest(fresh())
 veteran.lights=3
@@ -21,7 +21,6 @@ const books=['orbitBook','harvestBook','flightBook','towerBook','bridgeBook','gl
 const browser=await chromium.launch()
 try {
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'}), errors=[]
-  await inside(p)
   p.on('pageerror',e=>errors.push(e.message))
   await p.route('**/*',route=>route.request().url().endsWith('/realm/')?route.fulfill({contentType:'text/html',body:html}):route.abort())
   const begin=async save=>{
