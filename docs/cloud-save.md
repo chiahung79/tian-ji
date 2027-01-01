@@ -161,7 +161,7 @@ Google 登入不收費，不必在 Google 開啟計費。
 - **真的 Google 接受只要求 `openid`：** 這樣拿不到姓名和 email。Google 文件寫的是「`openid` 之後再加 `profile` 或 `email`」，但 2027-01-01 在正式站實測可以登入。
 - **2027-01-01 在正式站實測：** 離開頁面時上傳、清掉本機進度後自動接回、iPhone 玩過後電腦自動接上，以及 LINE 的外部瀏覽器按鈕。
 - **還沒在真手機驗證：** Android，以及 iPhone 主畫面圖示開啟時能否登入後轉回。
-- Google 選帳號的畫面顯示「oldsiao.com」而不是「天機」。推測是品牌還沒送 Google 驗證，不影響登入。
+- Google 選帳號的畫面顯示「oldsiao.com」而不是「天機」，不影響登入。要換成「天機」得通過 Google 的品牌驗證：網域所有權已在 Search Console 確認（`oldsiao.com` 的 `google-site-verification` TXT 紀錄要留著），首頁最下方也放了名稱和隱私說明。這版上線後，到「Branding」按「Verify Branding」，通過後七天內按「Publish branding」。
 
 ## 依據
 

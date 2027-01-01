@@ -144,12 +144,19 @@ const keeping=async()=>{
   }
   try {
     // The page about privacy keeps its looks under the headers of the host, and leads back into the game.
-    const privacy=await browser.newPage()
-    await privacy.goto(host.url+'privacy/')
+    // Google shows the name of the game at the sign-in only if the home page shows that name and the way to this page.
+    // The file for a disk has neither a sign-in nor such a page.
+    const front=await browser.newPage()
+    await front.goto(host.url)
+    await front.waitForSelector('#home.ready')
+    assert.match(await front.innerText('#home footer'),/Tian Ji/)
+    const [privacy]=await Promise.all([front.waitForEvent('popup'),front.click('#home footer a')])
+    assert.equal(privacy.url(),host.url+'privacy/')
+    assert.doesNotMatch(await readFile('realm/dist/TianJi-RPG.html','utf8'),/<footer/)
     assert.equal(await privacy.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(5, 36, 44)')
     await privacy.click('main a')
     await privacy.waitForSelector('#home')
-    await privacy.close()
+    await front.context().close()
     for(const [answer,words] of [[true,/已答應/],[false,/沒有答應/],[null,/沒有答應/]]) {
       const a=await open({answer})
       await a.page.tap('[data-do="profile"]:visible')
