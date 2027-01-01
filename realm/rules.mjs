@@ -2055,6 +2055,22 @@ export function stance(b) {
   return [elements[i] + '鎖', ['纏枝','燎原','山崩','刃雨','怒潮'][i], i, b.enemy * 2 > b.total ? 26 : 39]
 }
 export const tideWeak = (b) => (stance(b)[2] + 3) % 5
+// Blows that need strength saved up, seen two rounds ahead as long as the foe keeps its present phase.
+// The carp only starts at half health, so once that is in reach the word says so.
+export function omen(b) {
+  for (const ahead of [1,2]) {
+    const next={...b,round:b.round+ahead}
+    if ((b.furnace || b.drought || b.whiteout) && next.round>=b.limit) return null
+    if (b.frost) {
+      if (frostWind(next).storm) return {ahead,name:'暴雪',half:false}
+      continue
+    }
+    const half=!!b.lotus && !b.drought && b.enemy*2>b.total && b.enemy*4<=b.total*3
+    const [first,second,weak]=stance(half?{...next,enemy:b.total/2}:next)
+    if (weak===8) return {ahead,name:b.wind || b.sand || b.rain || b.lunar || b.silk ? first : second,half}
+  }
+  return null
+}
 // Map only a wrong knowledge move to a lesson. Healing, special turns and arts are not guesses.
 export function missedLesson(b, move) {
   const weak = stance(b)[2]

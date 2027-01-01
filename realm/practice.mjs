@@ -139,7 +139,7 @@ try {
   await click('close')
   assert.equal((await get()).review,0)
   assert.match(await page.innerText('.life'),/第 5 回合/)
-  assert.match(await page.innerText('.intent'),/日蝕/)
+  assert.match(await page.innerText('.intent b'),/日蝕/)
   const hud=await page.innerText('#fightHud')
   await click('reviewList')
   await click('replay')

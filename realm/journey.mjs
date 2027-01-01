@@ -533,7 +533,8 @@ async function playCity(cast) {
   assert.equal(await page.isDisabled('[data-do="cast.15"]'),false)
   const beat = async () => {
     for (let i=0;i<20 && await page.isVisible('#duel');i++) {
-      const intent = await page.innerText('.intent')
+      // Only the present move. A second line may already name the next blow.
+      const intent = (await page.locator('.intent b,.intent em').allInnerTexts()).join('　')
       const ready = await page.isEnabled('[data-do="cast.8"]')
       const strike = intent.includes('碎鐘') || (intent.includes('破勢') && !intent.includes('逆轉'))
       const id = strike && ready ? 8 : intent.includes('碎鐘') && await page.isEnabled('[data-do="cast.15"]') ? 15 :

@@ -15,7 +15,7 @@ import {
   seasons, terms, longitude, ribbons, collectKite, windEndings, forecast, countBits,
   gua, luo, lines, lineSum, aligned, marshEndings, awaken, formation,
   arts, pets, petNames, rankOf, pearls, train, elements, relation, badges, tideWeak,
-  hours, hourAt, hoursScore, shifts, shiftHours, starTitles, cityEndings, availablePet, moves, relay,
+  hours, hourAt, hoursScore, shifts, shiftHours, starTitles, cityEndings, availablePet, moves, relay, omen,
   trials,
   lightSeal,
   wolfReady,
@@ -3940,11 +3940,13 @@ function fightHud() {
     if (b.sea) return '剋' + elements[relation(i+5)]
     return ['傷害 ' + ((b.companion === 'bird' ? 24 + b.rank * 6 : 15) + b.bonus) + '・格擋','破炎甲','破霜甲','斷蓄勢'][i]
   }
+  const due = omen(b)
+  const warning = due ? `<small class="omen${due.ahead===1?' next':''}">${(due.half?'若已半血，':'')+(due.ahead===1?'下回合':'兩回合後')+due.name}，${b.frost?'留兩格爐火':b.rank?'備好合擊或契技':'留滿兩格靈力'}</small>` : ''
   const health = (name, n, max) =>
     `<div class="health"><b>${name}</b><small>${n} / ${max}</small><div><i style="width:${(100 * n) / max}%"></i></div></div>`
   $('#fightHud').innerHTML = `<div class="life">${health('沈硯'+(b.shield?' 盾'+b.shield:''), b.hp, 100)}
     <span>第 ${b.round + 1}${b.nightfall || b.deluge || b.gale || b.eclipse || b.storm || b.furnace || b.drought || b.whiteout || b.refire?' / '+b.limit:''} 回合</span>${health(b.enemyName, b.enemy, b.total)}</div>
-    ${battleSquare(b,weak)}<div class="intent"><b>${armor}　·　${skill}</b>　傷害 ${burst ? 0 : power} <em>${hint}</em></div>
+    ${battleSquare(b,weak)}<div class="intent"><b>${armor}　·　${skill}</b>　傷害 ${burst ? 0 : power} <em>${hint}</em>${warning}</div>
     <div class="commands">
     ${(b.rank || b.peak || b.reserve) ? `<div class="artbar">
       ${b.peak ? '<strong>' + (burst ? '破勢 ×2' : '破勢 ' + b.stagger + '/2') + '</strong>' : ''}

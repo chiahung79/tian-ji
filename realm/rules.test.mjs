@@ -2138,3 +2138,46 @@ test('nightfall trains the finisher, never grants duplicate victories and closes
   assert.equal(s.orbit.best[1],10)
   assert.ok(usable(s))
 })
+test('blows that need strength saved up are foretold two rounds ahead, never wrongly',async()=>{
+  const {moves,relay,omen,frostWind}=await import('./rules.mjs')
+  const blows={6:'碎鐘',8:'吞月',10:'斷線',12:'日蝕',14:'斷弦',16:'黑潮',18:'斷錦',19:'吞燈',21:'劍雨',23:'吞歲',24:'暴雪',25:'暴雪'}
+  let seed=7
+  const roll=n=>(seed=(seed*48271)%2147483647)%n
+  // First meetings and the harder returns; a plain party and a trained one, so that slow and fast fights both count.
+  const start=(map,again,trained)=>{
+    const s={...afterHarvest(fresh()),map,companion:'fox',reserve:'dragon'}
+    if(!again)Object.assign(s.forge,{spring:{...s.forge.spring,end:''},frost:{...s.forge.frost,end:''}})
+    if(!trained)Object.assign(s,{ranks:s.ranks.map(()=>0),links:s.links.map(()=>0),forge:{...s.forge,gear:[0,0,0]}})
+    s.forge.hard=again
+    return duel(s)
+  }
+  for(let map=1;map<=27;map++)if(map!==20)for(const again of [false,true])for(const trained of [false,true]){
+    let came=0
+    for(let play=0;play<40;play++){
+      let b=start(map,again,trained), told=[]
+      const timed=b.furnace || b.drought || b.whiteout
+      while(b.enemy && b.round<30 && !(timed && b.round>=b.limit)){
+        const now=b.frost?frostWind(b).storm:stance(b)[2]===8, due=told.filter(o=>o.at===b.round)
+        if(now){
+          came++
+          assert.ok(b.round<1 || due.some(o=>o.ahead===1),`map ${map}: no word the round before round ${b.round}`)
+          assert.ok(b.round<2 || b.lotus || due.some(o=>o.ahead===2),`map ${map}: no word two rounds before round ${b.round}`)
+          assert.ok(due.every(o=>o.name===blows[map]),`map ${map}: called ${due.map(o=>o.name)}`)
+        }
+        else assert.ok(due.every(o=>o.half),`map ${map}: round ${b.round} was called and nothing came`)
+        const o=omen(b)
+        if(o){
+          told.push({...o,at:b.round+o.ahead})
+          assert.ok(!timed || b.round+o.ahead<b.limit,`map ${map}: told of a round after the end`)
+        }
+        if(b.reserve && !roll(12))b=relay(b)
+        const good=b.sea?10+(stance(b)[2]+3)%5:stance(b)[2]
+        const list=[good,good,8,15,...moves(b).map(m=>m[2])]
+        let next=null
+        while(!next)next=turn(b,list[roll(list.length)],'月白')
+        b={...next,hp:100}
+      }
+    }
+    assert.equal(came>0,map in blows,`map ${map}: ${came} blows`)
+  }
+})

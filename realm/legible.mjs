@@ -2,7 +2,7 @@
 import { chromium, firefox, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { duel, starDuel, harvestDuel, flightDuel, towerDuel, bridgeDuel, fresh } from './rules.mjs'
+import { duel, starDuel, harvestDuel, flightDuel, towerDuel, bridgeDuel, fresh, omen } from './rules.mjs'
 import { afterMoon } from './fixture.mjs'
 
 const engine=process.env.TIANJI_ENGINE || 'chromium'
@@ -30,6 +30,13 @@ for (const [name,,b] of fights) {
   assert.ok(b,name)
   Object.assign(b,{shield:88,round:9,hp:87,chi:2,stagger:1})
 }
+
+// The same moment one and two rounds before a blow that needs strength saved up, in the tenth round or later.
+const foretold=b=>[1,2].flatMap(ahead=>{
+  const round=[9,10,11,12,13,14,15,16].find(round=>omen({...b,round})?.ahead===ahead)
+  return round ? [['foretold '+ahead,{cooldown:0,round}]] : []
+})
+assert.equal(fights.flatMap(([,,b])=>foretold(b)).length,24,'twelve fights have such a blow')
 
 // Every command the game knows. Those that write files, sign in or time a trial are other suites' work.
 const commands=[...new Set([...readFileSync(new URL('./game.mjs',import.meta.url),'utf8').matchAll(/^ +case '([a-zA-Z]+)'/gm)].map(m=>m[1]))]
@@ -160,26 +167,28 @@ try {
     },{commands,nights,saves:Array.from({length:30},(_,map)=>save(map)),smallest,longest})
     faults.push(...seen.out.map(f=>`${width}x${height} ${f}`))
     seen.panels.forEach(name=>opened.add(name))
-    for (const [name,map,b] of fights) for (const [mood,extra] of [['fresh',{cooldown:0}],['resting',{cooldown:3,stagger:2}]]) {
-      const found=await p.evaluate(([b,map,smallest])=>{
+    for (const [name,map,b] of fights) for (const [mood,extra] of [['fresh',{cooldown:0}],['resting',{cooldown:3,stagger:2}],...foretold(b)]) {
+      const found=await p.evaluate(([b,map,smallest,wanted])=>{
         window.meet(b,map)
         const hud=document.querySelector('#fightHud'), out=[], box=el=>el.getBoundingClientRect(), id=el=>(el.closest('[data-do]')?.dataset.do.replace(/\d+/,'#') ?? '')+' '+el.tagName.toLowerCase()+(el.classList[0]?'.'+el.classList[0]:'')+' in '+(el.parentElement.classList[0] ?? el.parentElement.id)
         for (const {el,text,t,size} of window.words(hud)) {
           if (size<smallest) out.push(`${size}px ${id(el)}`)
           if (t.left<-1 || t.right>innerWidth+1 || t.top<-1 || t.bottom>innerHeight+1) out.push(`off screen ${id(el)} "${text}"`)
           if (el.matches('.life>span,.health b,.health small') && t.height>size*1.9) out.push(`broken line ${id(el)} "${text}"`)
-          const b=el.closest('button,.intent,.health,.sealGrid')
+          const b=el.closest('button,.omen,.intent,.health,.sealGrid')
           if (b && (t.left<box(b).left-1 || t.right>box(b).right+1 || t.top<box(b).top-2 || t.bottom>box(b).bottom+2)) out.push(`spills ${id(el)} "${text}"`)
         }
-        const parts=['.life','.sealGrid','.intent','.artbar','.koiBar','.feedback','.spellbar'].flatMap(q=>[...hud.querySelectorAll(q)].map(el=>[q,box(el)])).filter(([,r])=>r.width && r.height)
+        const parts=['.life','.sealGrid','.intent','.omen','.artbar','.koiBar','.feedback','.spellbar'].flatMap(q=>[...hud.querySelectorAll(q)].map(el=>[q,box(el)])).filter(([,r])=>r.width && r.height)
         parts.forEach(([q,a],i)=>parts.slice(i+1).forEach(([k,c])=>{
+          if (k==='.omen' && q==='.intent' && c.left>=a.left) return // Its second line, where there is room for one.
           const x=Math.min(a.right,c.right)-Math.max(a.left,c.left), y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)
           if (x>2 && y>2) out.push(`${q} and ${k} overlap ${Math.round(y)}px`)
         }))
+        if (!!hud.querySelector('.omen')!==wanted) out.push(wanted?'no word of the coming blow':'a word of a blow that is not due')
         const hidden=box(document.querySelector('.ally')).bottom-box(hud.querySelector('.commands')).top
         if (hidden>2) out.push(`the panel covers ${Math.round(hidden)}px of the companion`)
         return out
-      },[{...b,...extra},map,smallest])
+      },[{...b,...extra},map,smallest,!!omen({...b,...extra})])
       faults.push(...found.map(f=>`${width}x${height} ${name} ${mood}: ${f}`))
     }
     await context.close()
