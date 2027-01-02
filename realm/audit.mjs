@@ -30,10 +30,13 @@ for (const path of media) {
   if(path.endsWith('.svg')) problems.push(...auditContent(path,read(path)))
 }
 const web = read('realm/dist/index.html')
-const urls = new Set([...web.matchAll(/(?:url\(|href="|content="https:\/\/tianji\.oldsiao\.com\/)(art\/[^)"]+)/g)].map(m=>m[1]))
+const urls = new Set([...web.matchAll(/(?:url\(|href="|'|content="https:\/\/tianji\.oldsiao\.com\/)(art\/\w+\.\w+)/g)].map(m=>m[1]))
 if (files('realm/dist/art').length!==images.length || urls.size!==images.length ||
     images.some(p=>!urls.has(p.slice(6)) || !readFileSync(p).equals(readFileSync(p.replace('realm/art/', 'realm/dist/art/')))))
   problems.push('Web artwork differs from the registered sources')
+// Strips, the cover and icons show no blurred picture first. Everything else must have one, and nothing that is gone.
+const whole = images.map(p=>/(\w+)\.\w+$/.exec(p)[1]).filter(name=>!['actors','pets','regions','shelf','lake','lakeside','strings','share','icon','glimpse'].includes(name))
+if (Object.keys(JSON.parse(read('realm/art/glimpse.json'))).sort().join()!==whole.sort().join()) problems.push('Small pictures differ from the large ones')
 if (files('realm/dist/sound').length!==music.length || music.some(p=>
   !web.includes(p.slice(6)) || !readFileSync(p).equals(readFileSync(p.replace('realm/sound/', 'realm/dist/sound/')))))
   problems.push('Web music differs from the registered sources')

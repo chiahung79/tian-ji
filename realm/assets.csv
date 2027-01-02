@@ -1,5 +1,5 @@
 item,kind,source,license,rights,status
-realm/dist/index.html,file,天機官網與照夜行含下列五十三張圖和兩首配樂及自繪標題圖示,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/dist/index.html,file,天機官網與照夜行含下列五十三張圖、一份縮圖檔和兩首配樂及自繪標題圖示,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
 realm/dist/privacy/index.html,file,雲端存檔的隱私說明頁，本專案自撰文字,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
 realm/dist/TianJi-RPG.html,file,照夜行離線單檔含下列五十三張圖和兩首配樂及自繪標題圖示,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
 realm/art/actors.webp,file,本專案以 OpenAI 圖像生成工具依文字重新製作角色圖集,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
@@ -63,3 +63,4 @@ realm/art/shelf.webp,file,裁自本專案十張別卷場景圖的選單縮圖,�
 realm/art/regions.webp,file,裁自本專案十卷場景圖的選單縮圖,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
 realm/art/pets.webp,file,裁自本專案角色圖集與九張靈獸圖的縮圖,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
 realm/art/lakeside.webp,file,裁自本專案月湖白狐圖的直式螢幕版,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved
+realm/art/glimpse.json,file,裁自本專案五十張場景圖與靈獸圖的模糊縮圖,免費靜態網站公開使用,限本版網站使用，依逐檔核准索引,approved

@@ -77,7 +77,8 @@ const run=async(base)=>{
     await page.waitForLoadState('networkidle')
     page.off('request',noted)
     // Ten full maps are four megabytes, far too much to pay on a phone for ten small cards.
-    assert.deepEqual(pictures,['shelf.webp'])
+    // Strips of small pictures may still be on their way from before the tap.
+    assert.deepEqual(pictures.filter(name=>!['pets.webp','regions.webp','shelf.webp','tower.svg'].includes(name)),[])
     assert.equal(new Set(await cards.evaluateAll(items=>items.map(b=>getComputedStyle(b,'::before').backgroundPosition))).size,10,'two cards show the same picture')
     assert.ok(await cards.evaluateAll(items=>items.every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth)))
     await page.keyboard.press('Escape')
@@ -137,7 +138,7 @@ const pieces=async()=>{
     assert.ok(brotliCompressSync(whole.slice(0,styles)).length<10_000,'the picture needs more than the first round trip')
     for(const [width,height,lake] of [[390,844,'lakeside'],[375,548,'lakeside'],[844,390,'lake'],[768,1024,'lake'],[1440,900,'lake']]) {
       const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}), page=await context.newPage(), where=width+'x'+height, asked=[]
-      page.on('request',r=>asked.push(r.url().split('/').pop()))
+      page.on('request',r=>asked.push(new URL(r.url()).pathname.split('/').pop()))
       const see=()=>page.evaluate(()=>{
         const clear=q=>{let o=1;for(let e=document.querySelector(q);e;e=e.parentElement)o*=getComputedStyle(e).opacity;return o}
         const box=q=>{const {x,y,width}=document.querySelector(q).getBoundingClientRect();return [x,y,width].map(Math.round)}
@@ -166,7 +167,7 @@ const pieces=async()=>{
     // Somebody in volume three opens at volume three. The fox and the title of volume one would only flash by.
     const context=await browser.newContext({reducedMotion:'reduce'}), page=await context.newPage(), asked=[]
     await page.addInitScript(s=>localStorage.setItem('tianji.zhaoye.1',s),JSON.stringify({...fresh(),coverIndex:3}))
-    page.on('request',r=>asked.push(r.url().split('/').pop()))
+    page.on('request',r=>asked.push(new URL(r.url()).pathname.split('/').pop()))
     await page.route(host.url,route=>route.fulfill({contentType:'text/html',body:whole.slice(0,program)}))
     await page.goto(host.url)
     assert.deepEqual(await page.evaluate(()=>['h1','article p'].map(q=>getComputedStyle(document.querySelector(q)).opacity)),['0','0'],'volume one before volume three')
@@ -250,7 +251,7 @@ const arriving=async()=>{
     if (save) await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[saveKey,JSON.stringify(save)])
     if (sparing) await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
     await page.route('**/art/*',async route=>{
-      const name=route.request().url().split('/').pop()
+      const name=new URL(route.request().url()).pathname.split('/').pop()
       asked.push(name)
       if (gate.test(name)) await new Promise(done=>held.set(name,done))
       await route.continue().catch(()=>{})
@@ -395,14 +396,158 @@ const arriving=async()=>{
     a.free('cavern.webp')
     await a.lifted('the fight stays covered')
     await a.close()
-    console.log('PASS | '+engine+' pictures ahead of the first tap, a veil over half places and no lock without them')
+    // Whoever opens a cover or a panel sees the view at once, blurred, and the large picture takes its place when it arrives.
+    a=await open()
+    const look=selector=>a.page.locator(selector).first().evaluate(el=>getComputedStyle(el).backgroundImage)
+    const small=/url\("data:image\/webp/, settled=async(selector,large)=>{
+      for (let i=0;;i++) { const now=await look(selector); if (large.test(now) && !small.test(now)) return; assert.ok(i<60,selector+' stays blurred'); await a.page.waitForTimeout(50) }
+    }
+    await a.go()
+    await a.until('glimpse.json')
+    await a.until('village.webp')
+    a.hold(/sky|bird|isle|long|tiger/)
+    await a.page.waitForTimeout(300)
+    await a.page.locator('.eyebrow button').nth(1).tap()
+    await a.page.locator('.eyebrow button').nth(2).tap()
+    await a.until('sky.webp')
+    await a.until('bird.webp')
+    for (const part of ['#home','.coverDragon']) assert.match(await look(part),small,part+' is empty while its picture is on the way')
+    // The cover that was left first arrives first. It must not take the small picture of this one away.
+    for (const name of ['isle.webp','long.webp']) a.free(name)
+    await a.page.waitForTimeout(300)
+    for (const part of ['#home','.coverDragon']) assert.match(await look(part),small,part+' is emptied by the cover before it')
+    assert.ok(!a.asked.includes('qilin.webp'),'the next cover takes the line away from this one')
+    a.free('sky.webp')
+    a.free('bird.webp')
+    await settled('#home',/sky\.webp/)
+    await settled('.coverDragon',/bird\.webp/)
+    // Who leafs through the covers most likely opens the next one.
+    await a.until('city.webp')
+    await a.until('qilin.webp')
+    a.hold(/court|tiger|marsh|terrace|lotus|hare/)
+    await a.page.tap('nav [data-do="atlas"]')
+    await a.page.locator('dialog [data-do="atlas.8"]').dispatchEvent('click')
+    await a.until('court.webp')
+    assert.match(await look('dialog .vista'),small,'a place in the atlas is empty while its picture is on the way')
+    a.free('court.webp')
+    await settled('dialog .vista',/court\.webp/)
+    await a.page.keyboard.press('Escape')
+    // Nine closed chapters must not fetch nine maps. The one somebody opens is there at once.
+    await a.page.tap('nav [data-do="school"]')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('marsh.webp') && !a.asked.includes('terrace.webp'),'closed chapters fetch their pictures')
+    await a.page.locator('dialog summary').filter({hasText:'卷六'}).tap()
+    await a.until('terrace.webp')
+    await a.page.waitForTimeout(100)
+    assert.match(await look('dialog .windChapter'),small,'an opened chapter is empty while its picture is on the way')
+    await a.close()
+
+    // Somebody who sets out at once gets the village first. Somebody who looks around instead gets the small pictures at once.
+    a=await open()
+    a.hold(/village/)
+    await a.go()
+    await a.until('village.webp')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('glimpse.json'),'the small pictures take the line away from the village')
+    a.hold(/village|sky|bird/)
+    await a.page.locator('.eyebrow button').nth(2).tap()
+    await a.until('glimpse.json')
+    await a.page.waitForTimeout(300)
+    assert.match(await look('#home'),small,'an early tap finds an empty cover')
+    a.free('sky.webp')
+    a.free('bird.webp')
+    await a.until('city.webp')
+    await a.close()
+
+    // Whoever reloads the page on another cover is a visitor like any other.
+    a=await open(null,'#stars')
+    await a.go()
+    await a.until('village.webp')
+    await a.until('pets.webp')
+    await a.close()
+
+    // The strips of small pictures come after the place where the journey goes on, and not once it has begun.
+    a=await open()
+    a.hold(/village/)
+    await a.go()
+    await a.until('village.webp')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('pets.webp'),'the panels take the line away from the village')
+    a.free('village.webp')
+    for (const name of ['pets.webp','regions.webp','shelf.webp','tower.svg']) await a.until(name)
+    await a.close()
+    a=await open()
+    a.hold(/village/)
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.until('village.webp')
+    a.free('village.webp')
+    await a.lifted('the village never shows')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('shelf.webp'),'the panels of the cover are fetched in the middle of the game')
+    await a.close()
+    a=await open(null,'',true)
+    await a.go()
+    await a.page.locator('.eyebrow button').nth(2).tap()
+    await a.until('bird.webp')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.some(name=>/glimpse|pets|city/.test(name)),'pictures are fetched ahead against the wish to save data')
+    await a.close()
+
+    console.log('PASS | '+engine+' pictures ahead of the first tap, a small one at once in covers and panels, a veil over half places and no lock without them')
   } finally {await host.stop()}
+}
+// A picture is asked for once. Safari drops what it has fetched ahead unless the page holds on to it, and then the place stands empty after all.
+// On the next visit no browser even asks whether the picture has changed.
+const again=async()=>{
+  const sent=[], host=await serve(web,{proper:true,realmPolicy,spoil:file=>{ if (file.startsWith('/art/')) sent.push(file) }})
+  const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}}), page=await context.newPage()
+  page.setDefaultTimeout(8000)
+  await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[saveKey,JSON.stringify({...fresh(),started:true,mirror:true,fox:true,fire:true,thunder:true,companion:'fox',map:0,x:807,y:331})])
+  // Many other pictures make a browser throw away those that nobody holds.
+  const crowd=()=>page.evaluate(async()=>{
+    const canvas=Object.assign(document.createElement('canvas'),{width:600,height:600}), pen=canvas.getContext('2d')
+    for (let i=0;i<40;i++) {
+      pen.fillStyle='hsl('+Math.random()*360+' 50% 50%)'
+      pen.fillRect(0,0,600,600)
+      const image=new Image
+      image.src=canvas.toDataURL('image/png')
+      await image.decode()
+    }
+  })
+  const visit=async()=>{
+    await page.goto(host.url)
+    await page.locator('#start').waitFor()
+    for (const i of [1,2,3,4,5]) {
+      await page.locator('.eyebrow button').nth(i).tap()
+      await page.waitForTimeout(700)
+      await crowd()
+    }
+    await page.locator('#start').evaluate(()=>document.querySelector('[data-do="cover.0"]').click())
+    await page.tap('#start')
+    await page.waitForTimeout(1500)
+    await crowd()
+    await page.evaluate(()=>document.querySelector('.poi[data-do="to.gate"]').click())
+    for (let i=0;await page.locator('#place').innerText()!=='迴音林';i++) { assert.ok(i<80,'never arrives in the forest'); await page.waitForTimeout(50) }
+    await page.waitForTimeout(500)
+    return sent.splice(0)
+  }
+  try {
+    const first=await visit()
+    for (const name of ['bird','tiger','hare','grove']) assert.ok(first.includes('/art/'+name+'.webp'),name+' was never sent')
+    assert.deepEqual(first.filter((file,i)=>first.indexOf(file)!==i),[],'pictures are sent twice in one visit')
+    if (engine==='webkit') return console.log('PASS | webkit every picture is sent once') // This one keeps nothing between two pages here.
+    await page.goto('about:blank')
+    assert.deepEqual(await visit(),[],'pictures from the last visit are asked for again')
+    console.log('PASS | '+engine+' every picture is sent once, and not again on the next visit')
+  } finally {await context.close();await host.stop()}
 }
 try {
   for (const base of ['/','/tianji/']) await run(base)
   await pieces()
   await keeping()
   await arriving()
+  await again()
 }
 finally {
   await browser.close()

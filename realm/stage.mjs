@@ -11,7 +11,7 @@ export function stageSite() {
   if (files.some(f=>!f.isFile() && !f.isDirectory())) throw Error('Unexpected file type')
   const paths=files.filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name).slice(root.length+1))
     .filter(file=>file!=='TianJi-RPG.html').sort()
-  const allowed=/^(index\.html|privacy\/index\.html|art\/\w+\.(webp|svg|jpg|png)|sound\/\w+\.mp3|duchuan\/(index\.html|licenses\.json|sw\.js|assets\/[\w-]+\.(css|js|svg)))$/
+  const allowed=/^(index\.html|privacy\/index\.html|art\/\w+\.(webp|svg|jpg|png|json)|sound\/\w+\.mp3|duchuan\/(index\.html|licenses\.json|sw\.js|assets\/[\w-]+\.(css|js|svg)))$/
   if(paths.some(file=>!allowed.test(file)))throw Error('Unexpected web file')
   const policies=['index.html','duchuan/index.html'].map(file=>{
     const page=readFileSync(join(root,file),'utf8')

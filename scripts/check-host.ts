@@ -54,7 +54,7 @@ async function checkHost(address: string, dir: string, realm = false): Promise<s
     if (!TYPES[extname(file)]?.test(header('content-type'))) wrong(`content-type is ${header('content-type') || 'missing'}`)
     if (header('x-content-type-options') !== 'nosniff') wrong('x-content-type-options is not nosniff')
     const cache = header('cache-control')
-    const hashed = file.startsWith('assets/')
+    const hashed = file.startsWith('assets/') || (realm && file.startsWith('art/'))
     const rests = Number(/max-age=(\d+)/.exec(cache)?.[1] ?? 0) >= 31_536_000 && !/no-cache|no-store/.test(cache)
     if (hashed ? !rests : !/\bno-cache\b/.test(cache)) {
       wrong(`cache-control is ${cache || 'missing'}, expected ${hashed ? 'max-age=31536000, immutable' : 'no-cache'}`)

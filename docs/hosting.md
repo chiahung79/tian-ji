@@ -15,7 +15,7 @@
 | 來源 | 固定的 HTTPS 網域與路徑。放在子路徑時，沒有結尾斜線的網址要轉址到有斜線的 |
 | 找不到檔案 | 回 404，不可回首頁 |
 | `./`、`sw.js`、`licenses.json` | `Cache-Control: no-cache` |
-| `assets/` 內的檔案 | `Cache-Control: public, max-age=31536000, immutable` |
+| `assets/` 內的檔案，以及主站 `art/` 的圖片（網址帶 `?v=` 內容雜湊） | `Cache-Control: public, max-age=31536000, immutable` |
 | MIME 類型 | HTML `text/html`、JS `text/javascript`、CSS `text/css`、SVG `image/svg+xml`、JSON `application/json` |
 | 內容 | 關閉自動插入程式碼、HTML 改寫、外部字型與統計。可以壓縮，解壓後必須與建置逐位元相同 |
 

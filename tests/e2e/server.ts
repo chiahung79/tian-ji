@@ -81,7 +81,7 @@ export async function serve(dir: string, { base = '/', proper = false, spoil = n
       if (proper) {
         Object.assign(answer.headers, PROPER_HOST)
         if (realmPolicy && !file.startsWith('/duchuan/')) answer.headers['content-security-policy'] = realmPolicy
-        if (file.startsWith('/assets/') || (realmPolicy && file.startsWith('/duchuan/assets/'))) answer.headers['cache-control'] = 'public, max-age=31536000, immutable'
+        if (file.startsWith('/assets/') || (realmPolicy && /^\/(art|duchuan\/assets)\//.test(file))) answer.headers['cache-control'] = 'public, max-age=31536000, immutable'
       }
       spoil?.(file, answer)
       if (proper) {

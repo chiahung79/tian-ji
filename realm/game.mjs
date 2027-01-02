@@ -106,14 +106,15 @@ try {
 }
 // Online, a slow connection brings the pictures seconds after the page, and the offline edition holds them all.
 // Nobody should look at half a place: a veil hides it until it is complete, or for fifteen seconds at most.
-const here = new Set()
+// The pictures themselves are kept: Safari throws away what it has fetched as soon as nothing holds it.
+const here = new Map()
 const artOf = (els) => [...new Set(els.flatMap((el) =>
-  [...getComputedStyle(el).backgroundImage.matchAll(/url\("(.+?)"\)/g)].map((m) => m[1])))].filter((url) => !here.has(url))
+  [...getComputedStyle(el).backgroundImage.matchAll(/url\("(?!data:)(.+?)"\)/g)].map((m) => m[1])))].filter((url) => !here.has(url))
 const bring = (urls) => Promise.all(urls.map(async (url) => {
   const image = new Image
   image.src = url
   await image.decode().catch(() => {}) // A place without its picture is still a place to play in.
-  here.add(url)
+  here.set(url, image)
 }))
 function fetchAhead(...looks) {
   if (!classic || navigator.connection?.saveData) return
@@ -122,6 +123,33 @@ function fetchAhead(...looks) {
   const coming = bring(artOf(probes))
   for (const el of probes) el.remove()
   return coming
+}
+// Covers and panels show a small blurred picture at once. All small ones come in one file, named like the large ones, which replace them on arrival.
+let small = {}, stock, sharp = Promise.resolve()
+const fetchSmall = () => navigator.connection?.saveData ? undefined : stock ??= fetch('art/glimpse.json').then((r) => r.json())
+  .then((all) => { small = all; void glimpse($('#home'), $('.coverDragon'), ...modal.querySelectorAll('[class]')) })
+  .catch(() => {}) // Without them a picture is simply waited for.
+async function glimpse(...els) {
+  if (!classic) return
+  // A closed chapter needs no picture yet.
+  await Promise.all(els.filter((el) => !el.closest('details:not([open])')).map(async (el) => {
+    const turn = el.turn = {}
+    el.style.backgroundImage = ''
+    const missing = artOf([el]), stands = (url) => small[/(\w+)\.\w+(\?|$)/.exec(url)?.[1]]
+    if (!missing.length) return
+    // Somebody looks around before the page has fetched what comes first.
+    if (document.readyState === 'complete') void fetchSmall()
+    if (missing.some(stands)) el.style.backgroundImage = missing.reduce((look, url) =>
+      stands(url) ? look.replace(url, 'data:image/webp;base64,' + stands(url)) : look, getComputedStyle(el).backgroundImage)
+    await bring(missing)
+    if (el.turn === turn) el.style.backgroundImage = ''
+  }))
+}
+modal.addEventListener('toggle', (e) => void glimpse(...e.target.querySelectorAll('[class]')), true)
+// Who leafs through covers or places most likely opens the next one.
+function leaf(...looks) {
+  const now = sharp
+  void now.then(() => { if (sharp === now && !play) void fetchAhead(...looks) })
 }
 // Once this place is complete, whoever waits here for a fight is fetched, then the next place on the road with its people.
 async function scout() {
@@ -395,6 +423,7 @@ function show(id, title, html, kicker = '天機　／　照夜行', type = '') {
   }
   modal.querySelector('.close').focus({ preventScroll: true })
   modal.scrollTop = 0
+  sharp = glimpse(...modal.querySelectorAll('[class]'))
 }
 const actions = (...options) =>
   '<div class="choices">' +
@@ -632,6 +661,7 @@ function cover(volume,night=false) {
     $('#start').innerHTML='歸燈夜'+icon('arrow')
     $('#coverLinks').innerHTML=btn('lampLesson','引燈課　↗')+btn('lampLog','歸燈簿　↗')+btn('scrollGallery','十卷山河　↗')
   }
+  sharp = glimpse($('#home'), $('.coverDragon'))
 }
 function previewTide() {
   show('preview', '借一段旅途', `<div class="vista isle"></div>
@@ -6646,6 +6676,7 @@ function command(cmd) {
       break
     case 'cover':
       cover(Number(arg))
+      if (arg<9) leaf(['isle','sky','city','marsh','terrace','cavern','rain','harbor','brocade'][arg],'actor a'+sprites[Number(arg)+2])
       if (location.protocol !== 'file:') history.replaceState(null, '', covers[Number(arg)])
       break
     case 'previewSand':
@@ -7016,6 +7047,7 @@ function command(cmd) {
       break
     case 'atlas':
       atlas(arg ? Number(arg) : s.map)
+      if (arg) leaf(terrainsCSS[Number(arg)+1])
       break
     case 'startClock':
       if (s.map !== 5 || s.clock) break
@@ -7593,5 +7625,13 @@ if (reachable && ['#cloud','#cloud-no'].includes(location.hash)) {
 // On an iPhone the icon on the home screen may keep a journey of its own, so an empty one is no reason for alarm.
 if (navigator.standalone && raw===null) toast('這裡還沒有旅程。在 Safari 玩過的話，先到那邊匯出備份，再從這裡的會員中心匯入。',12000)
 // The place where the journey goes on is fetched while a visitor reads the cover.
-if (!location.hash) addEventListener('load', () => fetchAhead('actor a0', 'actor a' + petId(), terrainsCSS[s.map]))
+// The small pictures follow, and the strips of the panels one by one until the journey begins.
+if (classic && !navigator.connection?.saveData) addEventListener('load', async () => {
+  // An address that leads straight into a panel or a trial asks for other pictures.
+  const landing = !location.hash || covers.includes(location.hash)
+  if (landing) await fetchAhead('actor a0', 'actor a' + petId(), terrainsCSS[s.map])
+  await fetchSmall()
+  if (!landing) return
+  for (const strip of ['art/pets.webp', 'art/regions.webp', 'art/shelf.webp', 'art/tower.svg']) if (!play) await bring([strip])
+})
 requestAnimationFrame(tick)

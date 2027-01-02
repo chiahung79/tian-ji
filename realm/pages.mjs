@@ -9,6 +9,9 @@ const headers = `/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
   Content-Security-Policy: ${realmPolicy}
+/art/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 /duchuan/*
   ! Content-Security-Policy
   Content-Security-Policy: ${classicPolicy}
