@@ -131,6 +131,14 @@
   box-sizing: border-box;
 }
 
+/* A thumb held on the page reads on. It does not pick up words. Nothing here is typed.
+   Firefox needs to hear it for a dialog as well. */
+body,
+dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 body,
 h1,
 h2,

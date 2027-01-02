@@ -272,3 +272,20 @@ test('[E9] The first sheet and the last one lead back to the main game', async (
   await expect(back).toHaveCount(1)
   expect(await parent()).toBe(true)
 })
+
+test('[E10] A thumb resting on the words does not pick them up', async ({ page }) => {
+  // A phone picks up the word under a long press. A double click asks for the same word.
+  const taken = async (words = page.locator('p:visible').first()) => {
+    await words.dblclick({ position: { x: 14, y: 12 } })
+    return page.evaluate(() => String(getSelection()))
+  }
+  await page.goto('./')
+  await expect(slot(page, '第一卷')).toContainText('空卷')
+  expect(await taken()).toBe('')
+  await start(page)
+  await expect(option(page, 'A')).toBeVisible()
+  expect(await taken()).toBe('')
+  // Firefox lets the words of a box be picked up unless it is told otherwise
+  await option(page, 'A').click()
+  expect(await taken(page.locator('dialog[open] p').first())).toBe('')
+})

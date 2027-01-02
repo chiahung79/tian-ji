@@ -25,6 +25,17 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* A thumb held on the page plays the game. It does not pick up words. Firefox needs to hear it for a dialog as well. */
+body,
+dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
 button,
 .asbtn {
   font: inherit;
@@ -75,8 +86,6 @@ svg.ico {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .primary,
 .line,

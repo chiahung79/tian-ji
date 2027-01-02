@@ -91,6 +91,8 @@ try {
         const read=(root,where)=>{
           for (const {el,node,text,t,size} of window.words(root)) {
             if (size<smallest) out.add(`${where}: ${size}px "${text}"`)
+            // A thumb that rests on a word must not pick it up. What a player writes stays theirs to select.
+            if (getComputedStyle(el).webkitUserSelect!=='none' && !el.closest('textarea')) out.add(`${where}: a long press selects "${text}"`)
             for (const {0:count,index} of node.data.matchAll(/\d+\s\/\s\d+/g)) {
               const r=document.createRange()
               r.setStart(node,index)
@@ -151,6 +153,7 @@ try {
           if (!$('dialog').open || /undefined|NaN/.test($('dialog').innerText)) return
           const name=window.at.panel()
           panels.add(name)
+          for (const el of $('dialog').querySelectorAll('input:not([type=file]),textarea')) if (getComputedStyle(el).webkitUserSelect==='none') out.add(`${where} ${name}: nothing can be selected in #${el.id}`)
           light(`${where} ${name}`)
           $('dialog').querySelectorAll('details').forEach(fold=>{ fold.open=true }) // Folded words get read as well.
           read($('dialog'),`${where} ${name}`)
