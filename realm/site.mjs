@@ -242,12 +242,13 @@ const keeping=async()=>{
 // A slow connection brings the pictures seconds after the page. Here every picture waits until the test lets it through.
 const arriving=async()=>{
   const host=await serve(web,{proper:true,realmPolicy})
-  const open=async(save,path='')=>{
+  const open=async(save,path='',sparing=false)=>{
     const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}}), page=await context.newPage()
     const asked=[], held=new Map
     let gate=/^$/
     page.setDefaultTimeout(8000)
     if (save) await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[saveKey,JSON.stringify(save)])
+    if (sparing) await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
     await page.route('**/art/*',async route=>{
       const name=route.request().url().split('/').pop()
       asked.push(name)
@@ -321,6 +322,42 @@ const arriving=async()=>{
     assert.equal(await a.page.locator('.veil').count(),0,'the veil of the last place covers this one')
     await a.close()
 
+    // While a newcomer looks around the village, the forest behind the gate is fetched, but never before the village itself.
+    a=await open({...fresh(),started:true,mirror:true,fox:true})
+    a.hold(/village/)
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.until('village.webp')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('grove.webp'),'the next place takes the line away from this one')
+    a.free('village.webp')
+    await a.lifted('the village never shows')
+    await a.until('grove.webp')
+    await a.page.waitForTimeout(300)
+    // From here on no picture gets through: whatever is missing would leave a veil.
+    a.hold(/./)
+    await travel('gate','迴音林')
+    assert.equal(await a.veiled(),false,'the forest was fetched and is waited for all the same')
+    await a.close()
+
+    // In a later chapter it is the first opponent, who does not stand on the map, and then the next place with its people.
+    a=await open({...afterMoon(fresh()),map:13,x:835,y:780,rain:2,rainEnd:'',rains:[],rainBest:0,moon:0,moonEnd:'',moons:[],beacons:0,moonBest:0,victories:13})
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.until('strings.svg')
+    assert.ok(a.asked.indexOf('crane.webp')<a.asked.indexOf('strings.svg') && a.asked.includes('crane.webp'),'the opponent is not fetched first')
+    await a.close()
+
+    // Whoever asks the phone to save data gets a picture only when it is needed.
+    a=await open({...fresh(),started:true,mirror:true,fox:true},'',true)
+    await a.go()
+    await a.page.locator('#start').tap()
+    await a.until('village.webp')
+    await a.lifted('the village never shows')
+    await a.page.waitForTimeout(400)
+    assert.ok(!a.asked.includes('grove.webp'),'the next place is fetched against the wish to save data')
+    await a.close()
+
     // A picture that never arrives must not lock anybody out.
     a=await open()
     a.hold(/village/)
@@ -329,6 +366,10 @@ const arriving=async()=>{
     assert.equal(await a.veiled(),true)
     await a.page.clock.runFor(16000)
     await a.lifted('one lost picture locks the game')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('grove.webp'),'the next place is fetched while this one is still missing')
+    a.free('village.webp')
+    await a.until('grove.webp')
     await a.close()
 
     // The companion in reserve is fetched before it is called.

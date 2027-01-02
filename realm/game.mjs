@@ -119,8 +119,22 @@ function fetchAhead(...looks) {
   if (!classic || navigator.connection?.saveData) return
   const probes = looks.map((look) => Object.assign(document.createElement('i'), { className: look, hidden: true }))
   document.body.append(...probes)
-  void bring(artOf(probes))
+  const coming = bring(artOf(probes))
   for (const el of probes) el.remove()
+  return coming
+}
+// Once this place is complete, whoever waits here for a fight is fetched, then the next place on the road with its people.
+async function scout() {
+  const from = place
+  await bring(artOf([world, ...world.querySelectorAll('.actor')]))
+  if (place !== from || !play || official || s.lamps.trip) return
+  await fetchAhead('actor a' + rival(duel(s)))
+  if (place !== from) return
+  const now = s, map = s.map ? s.map + 1 : s.wolf ? 2 : 1
+  if (map === places.length) return
+  let people
+  try { s = { ...now, map }; people = locations() } finally { s = now }
+  await fetchAhead(terrainsCSS[map], ...people.filter((o) => o.actor >= 0).map((o) => 'actor a' + o.actor))
 }
 async function veil(els, text, put) {
   const missing = classic ? artOf(els) : []
@@ -936,6 +950,7 @@ function refresh() {
     // The last place may still be on its way. Left here, its veil would cover this one and toast would wait for it forever.
     field.querySelector('.veil')?.remove()
     coming = veil([world, ...world.querySelectorAll('.actor')], '正在前往' + places[place], (el) => $('#hud').before(el))
+    void coming.then(scout)
   }
 }
 function mapScreen() {
@@ -3852,6 +3867,7 @@ function chase() {
     ['close', '下次再說'],
   )
 }
+const rival = b => b.orbit?9:b.harvest?10:b.flight?9:b.tower?20:b.bridge?25:b.glaze?(b.palace?24:10):b.frost?(b.lake?23:7):b.spring?(b.lotus?22:18):b.furnace?forgeActors[b.level]:b.quay?20:b.silk ? 19 : b.lunar ? 18 : b.rain ? 17 : b.sand ? 15 : b.wind ? 13 : b.marsh ? 11 : b.machine ? 10 : s.map === 4 ? 9 : b.sea ? 8 : 7
 function fight(encounter) {
   clearTimeout(timer)
   $('#notice').classList.remove('visible')
@@ -3864,7 +3880,7 @@ function fight(encounter) {
   $('#duel').hidden = false
   $('#duel').className = battle.orbit?'sandDuel towerDuel flightDuel orbitDuel':battle.harvest?'towerDuel harvestDuel':battle.flight?'sandDuel towerDuel flightDuel':battle.tower?'harborDuel towerDuel':battle.bridge?'bridgeDuel':battle.peak ? terrainsCSS[s.map] + 'Duel' : battle.sea ? 'seaDuel' : ''
   $('#duel').innerHTML =
-    `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally form'+battle.form)}${avatar(battle.orbit?9:battle.harvest?10:battle.flight?9:battle.tower?20:battle.bridge?25:battle.glaze?(battle.palace?24:10):battle.frost?(battle.lake?23:7):battle.spring?(battle.lotus?22:18):battle.furnace?forgeActors[battle.level]:battle.quay?20:battle.silk ? 19 : battle.lunar ? 18 : battle.rain ? 17 : battle.sand ? 15 : battle.wind ? 13 : battle.marsh ? 11 : battle.machine ? 10 : s.map === 4 ? 9 : battle.sea ? 8 : 7, 'monster')}<div id="impact"></div><b id="damage"></b><b id="gained"></b></div><div id="fightHud"></div>`
+    `<div class="combatScene">${avatar(0, 'fighter')}${avatar(petId(), 'ally form'+battle.form)}${avatar(rival(battle), 'monster')}<div id="impact"></div><b id="damage"></b><b id="gained"></b></div><div id="fightHud"></div>`
   arena.enter($('.combatScene'))
   hear([])
   fightHud()
