@@ -134,18 +134,22 @@ const arrival=async()=>{
   console.log('PASS | the home page tells that a tap brings the music, and the speaker tells the truth')
 }
 const arriving=async()=>{
-  // On a slow connection the words of the page come long before its program. A menu that does nothing yet must not show up.
-  const file=new URL('./dist/TianJi-RPG.html',import.meta.url), words=p=>p.locator('#home article').evaluate(el=>getComputedStyle(el).opacity)
+  // On a slow connection the page comes long before its program. The title may be read meanwhile. A button or link that does nothing yet must not show up.
+  const file=new URL('./dist/TianJi-RPG.html',import.meta.url), menu=p=>p.evaluate(()=>{
+    const seen=[...document.querySelectorAll('#home :is(button,a)')].map(el=>{let o=1;for(;el;el=el.parentElement)o*=getComputedStyle(el).opacity;return o})
+    return [Math.min(...seen),Math.max(...seen)]
+  })
   const half=await browser.newContext(), early=await half.newPage()
   await early.setContent(readFileSync(file,'utf8').replace(/<script>[^]*<\/script>/,''))
-  assert.equal(await words(early),'0','a menu without its program is shown')
+  assert.deepEqual(await menu(early),[0,0],'a menu without its program is shown')
   await half.close()
   const off=await browser.newContext({javaScriptEnabled:false}), plain=await off.newPage()
   await plain.goto(file.href)
-  assert.equal(await words(plain),'1','without JavaScript the page is empty')
+  assert.deepEqual(await menu(plain),[1,1],'without JavaScript the page is empty')
+  assert.equal(await plain.evaluate(()=>getComputedStyle(document.querySelector('.launch'),'::before').content),'none','without JavaScript nothing is on its way')
   await off.close()
   const g=await open({...fresh(),sound:false})
-  assert.equal(await words(g.page),'1')
+  assert.deepEqual(await menu(g.page),[1,1])
   await g.close()
   console.log('PASS | the menu appears together with the program that answers it')
 }

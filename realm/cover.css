@@ -1,0 +1,38 @@
+/* The picture of the cover. These few rules open the page, so the lake is there with the first bytes, blurred until the picture has arrived. */
+:root {
+  --lake: url(art/lake.webp);
+  --haze: url(data:image/webp;base64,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);
+}
+/* An upright screen shows little more than half of the lake. This picture is that half. */
+@media (max-aspect-ratio: 18/25) {
+  :root {--lake: url(art/lakeside.webp)}
+}
+html {
+  background: #051a21;
+}
+#home {
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg,#031619db,transparent 21%,transparent 65%,#03191f9e 80%,#02171cef),
+    linear-gradient(90deg,#00181d55,transparent 61%),
+    var(--lake) center center/cover,
+    var(--haze) center center/cover;
+}
+@media(max-width:980px) {
+  #home {background-position:59% center}
+}
+@media(max-width:760px), (max-aspect-ratio: 4/5) {
+  #home {
+    background:
+      linear-gradient(#02191ced 0%,#041b2399 12%,transparent 28%, transparent 40%, #041d24d9 60%,#031c22 70%),
+      var(--lake) 74% top/auto 70% no-repeat,
+      var(--haze) 74% top/auto 70% no-repeat, #031c22;
+  }
+}
+@media(max-height:620px) and (orientation:landscape) {
+  #home {background:linear-gradient(0deg,#011b22ef,transparent 38%,#021a2150 80%,#021a21b0),var(--lake) center/cover,var(--haze) center/cover}
+}
+.further #home:not(.ready) {
+  background: #051a21;
+}

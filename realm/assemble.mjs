@@ -2,11 +2,14 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 export function assemble(classic = './duchuan/', prefix = '') {
   const read = (name, format = 'utf8') => readFileSync(new URL(name, import.meta.url), format)
-  const css = read('realm.css').replace(
+  const dress = (text) => text.replace(
     /art\/\w+\.(webp|svg)/g,
     (src, ext) => classic ? prefix + src :
       'data:image/' + (ext==='svg'?'svg+xml':ext) + ';base64,' + read(src, 'base64'),
   )
+  const css = dress(read('realm.css'))
+  // A file on a disk holds the whole lake already. Half of it again would only make the file larger.
+  const cover = dress(classic ? read('cover.css') : read('cover.css').replace(/^.*lakeside.*\n/m, ''))
   const rules = read('rules.mjs').replace(/^export /gm, '')
   const score = read('score.mjs').replace(/^export /gm, '')
   const motion = read('motion.mjs').replace(/^export /gm, '')
@@ -17,15 +20,17 @@ export function assemble(classic = './duchuan/', prefix = '') {
     /\r\n?/g,
     '\n',
   )
-  const digest = createHash('sha256').update(js).digest('base64')
-  return read('shell.html')
+  const digest = (code) => createHash('sha256').update(code).digest('base64'), shell = read('shell.html')
+  return shell
     // A file on somebody's disk has no address to share, no icon beside it and no sign-in to explain.
     .replace(/^ *<(?:meta property="og:|meta name="(?:twitter:|apple-)|link rel="apple-|footer>).*\n/gm, (tag) => classic ? tag.replace('href="', 'href="' + prefix) : '')
-    .replace('TRIAL_BUILD',createHash('sha256').update(js).update(css).update(read('shell.html')).digest('hex').slice(0,16))
-    .replace('SCRIPT_HASH', digest)
+    .replace('TRIAL_BUILD',createHash('sha256').update(js).update(cover).update(css).update(shell).digest('hex').slice(0,16))
+    .replace('SCRIPT_HASH', digest(js))
+    .replace('EARLY_HASH', digest(/<script id="early">([^]*?)<\/script>/.exec(shell)[1]))
     .replace("base-uri 'none'", classic ? "connect-src 'self'; base-uri 'none'" : "base-uri 'none'")
     .replace('img-src data:', classic ? "img-src 'self' data:" : 'img-src data:')
     .replace('media-src data:', classic ? "media-src 'self'" : 'media-src data:')
+    .replace('/* COVER */', () => cover)
     .replace('/* STYLE */', () => css)
     .replace('/* GAME */', () => js)
 }

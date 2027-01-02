@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile, rm } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { join } from 'node:path'
+import { brotliCompressSync } from 'node:zlib'
 import { chromium, firefox, webkit } from '@playwright/test'
 import { serve } from '../tests/e2e/server.ts'
 
@@ -125,6 +127,57 @@ const run=async(base)=>{
       console.log('PASS | missing web artwork holds release')
     }
   } finally {await host.stop()}
+}
+// On a slow line the page arrives in pieces, and five seconds of an empty screen look broken. Its first bytes bring the lake, the words follow,
+// and what can be pressed waits for the program. Nothing may jump when that arrives.
+const pieces=async()=>{
+  const host=await serve(web,{proper:true,realmPolicy})
+  try {
+    const whole=await readFile(join(web,'index.html'),'utf8'), program=whole.lastIndexOf('<script>'), styles=whole.indexOf('<style>',whole.indexOf('<main id="home">'))
+    assert.ok(brotliCompressSync(whole.slice(0,styles)).length<10_000,'the picture needs more than the first round trip')
+    for(const [width,height,lake] of [[390,844,'lakeside'],[375,548,'lakeside'],[844,390,'lake'],[768,1024,'lake'],[1440,900,'lake']]) {
+      const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}), page=await context.newPage(), where=width+'x'+height, asked=[]
+      page.on('request',r=>asked.push(r.url().split('/').pop()))
+      const see=()=>page.evaluate(()=>{
+        const clear=q=>{let o=1;for(let e=document.querySelector(q);e;e=e.parentElement)o*=getComputedStyle(e).opacity;return o}
+        const box=q=>{const {x,y,width}=document.querySelector(q).getBoundingClientRect();return [x,y,width].map(Math.round)}
+        return {title:clear('h1'),start:clear('#start'),link:clear('#home footer a'),at:[box('h1'),box('article p')],looks:getComputedStyle(document.querySelector('#home')).backgroundImage}
+      })
+      await page.route(host.url,route=>route.fulfill({contentType:'text/html',body:whole.slice(0,styles)}))
+      await page.goto(host.url)
+      const first=await page.evaluate(()=>({looks:getComputedStyle(document.querySelector('#home')).backgroundImage,tall:document.querySelector('#home').offsetHeight}))
+      assert.match(first.looks,/data:image\/webp/,where+' no shape of the lake')
+      assert.equal(first.tall,height,where)
+      assert.deepEqual(asked.filter(name=>/^lake/.test(name)),[lake+'.webp'],where)
+      await page.unroute(host.url)
+      await page.route(host.url,route=>route.fulfill({contentType:'text/html',body:whole.slice(0,program)}))
+      await page.goto(host.url)
+      const before=await see()
+      assert.deepEqual([before.title,before.start,before.link],[1,0,0],where+' words first, then buttons')
+      assert.equal(before.looks,first.looks,where+' the picture changes with the large styles')
+      await page.unroute(host.url)
+      await page.goto(host.url)
+      await page.waitForSelector('#home.ready')
+      const after=await see()
+      assert.deepEqual([after.title,after.start,after.link],[1,1,1],where)
+      assert.deepEqual(after.at,before.at,where+' the words jump')
+      await context.close()
+    }
+    // Somebody in volume three opens at volume three. The fox and the title of volume one would only flash by.
+    const context=await browser.newContext({reducedMotion:'reduce'}), page=await context.newPage(), asked=[]
+    await page.addInitScript(s=>localStorage.setItem('tianji.zhaoye.1',s),JSON.stringify({...fresh(),coverIndex:3}))
+    page.on('request',r=>asked.push(r.url().split('/').pop()))
+    await page.route(host.url,route=>route.fulfill({contentType:'text/html',body:whole.slice(0,program)}))
+    await page.goto(host.url)
+    assert.deepEqual(await page.evaluate(()=>['h1','article p'].map(q=>getComputedStyle(document.querySelector(q)).opacity)),['0','0'],'volume one before volume three')
+    await page.unroute(host.url)
+    await page.goto(host.url)
+    await page.waitForSelector('#home.ready.third')
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('h1')).opacity),'1')
+    assert.deepEqual(asked.filter(name=>/^lake/.test(name)),[],'volume three does not need the lake')
+    await context.close()
+    console.log(`PASS | ${engine} the lake with the first bytes, then the words, then the buttons, and nothing jumps`)
+  } finally { await host.stop() }
 }
 // Safari drops what a site keeps after seven days of use without a visit, and an icon on the home screen starts an empty journey.
 // A player hears of both before anything is lost, and the browser is asked to keep the journey only where that is explained.
@@ -306,6 +359,7 @@ const arriving=async()=>{
 }
 try {
   for (const base of ['/','/tianji/']) await run(base)
+  await pieces()
   await keeping()
   await arriving()
 }

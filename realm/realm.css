@@ -1818,16 +1818,11 @@ li::marker {
   }
 }
 
-/* Moon lake */
-:root {--lake:url(art/lake.webp)}
+/* Moon lake. Its picture is in cover.css. */
 #home {
   display: grid;
   grid-template-rows: auto 1fr auto;
   overflow-y: auto;
-  background:
-    linear-gradient(180deg,#031619db,transparent 21%,transparent 65%,#03191f9e 80%,#02171cef),
-    linear-gradient(90deg,#00181d55,transparent 61%),
-    var(--lake) center center/cover;
   font-family: var(--serif);
   padding: 0 5% max(5vh,env(safe-area-inset-bottom));
 }
@@ -2023,13 +2018,9 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   #home {padding-inline:4%}
   article {margin-left:2%}
   aside button {gap:8px}
-  #home {background-position:59% center}
 }
 @media(max-width:760px), (max-aspect-ratio: 4/5) {
   #home {
-    background:
-      linear-gradient(#02191ced 0%,#041b2399 12%,transparent 28%, transparent 40%, #041d24d9 60%,#031c22 70%),
-      var(--lake) 74% top/auto 70% no-repeat, #031c22;
     padding: 0 5% max(3vh,env(safe-area-inset-bottom));
   }
   header {height:auto;flex-wrap:wrap;padding-top:max(10px,env(safe-area-inset-top))}
@@ -2059,7 +2050,7 @@ aside small {display:block;color:#c0d8d4;letter-spacing:.18em;font-weight:400;fo
   #home footer a {line-height:30px}
 }
 @media(max-height:620px) and (orientation:landscape) {
-  #home {padding:0 4% 3vh; background:linear-gradient(0deg,#011b22ef,transparent 38%,#021a2150 80%,#021a21b0),var(--lake) center/cover}
+  #home {padding:0 4% 3vh}
   header {height:14vh;padding:0;flex-wrap:nowrap}
   nav {width:auto;order:0;height:100%;gap:2vw}
   nav button {font-size:13px}
@@ -4005,8 +3996,9 @@ body:has(#guest:not([hidden]),#duel:not([hidden])) #storageWarning {display:none
   .location b,#task b {font-size:17px}
 }
 
-/* The picture of the cover comes first, its words together with the program that answers them. */
-#home:not(.ready) > * {opacity:0}
+/* The picture of the cover comes first, then its words. Whatever can be pressed waits for the program that answers. */
+#home:not(.ready) :is(button,a,aside,.eyebrow,.trailLinks), .further #home:not(.ready) :is(h1,article p) {opacity:0}
+#home:not(.ready) .launch::before {content:'正在備妥行囊……';position:absolute;color:#ffe9bd;letter-spacing:.1em;animation:veilNote .4s 1s both}
 /* A page may not sound before the first tap. */
 #tapHint {
   position:absolute;right:0;top:calc(100% + 10px);padding:7px 14px;border:1px solid #f1cd8899;border-radius:99px;pointer-events:none;
