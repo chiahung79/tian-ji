@@ -73,6 +73,8 @@ const terrainsCSS = ['village', 'grove', 'isle', 'snow', 'sky', 'city', 'forge',
 const places = ['棲霞村', '迴音林', '潮音洲', '星落關', '觀星臺', '百工城', '藏鐘室', '霧隱澤', '沉玉庭', '棲風谷', '懸歲臺', '流沙驛', '千燈窟', '聽雨坪', '懸琴臺', '望潮港', '潮下城', '丹楓里', '雲錦臺', '歸燈渡', '寒鐵關', '逆火劍爐', '桃溪埠', '沉月臺', '白松驛', '鏡雪湖', '柿雨窯', '回音殿', '千穗原', '天衡臺']
 const sprites = [4,7,8,9,10,11,13,15,17,18,19]
 const petId = () => sprites[pets.indexOf(s.companion)]
+// The scenes of the covers two to ten, then their spirits.
+const coverLooks = ['isle','sky','city','marsh','terrace','cavern','rain','harbor','brocade',...sprites.slice(2).map((n) => 'actor a' + n)]
 const allyName = () => petNames[pets.indexOf(s.companion)]
 let legacyKey=key+'.pre23'
 let legacy=null
@@ -107,22 +109,57 @@ try {
 // Online, a slow connection brings the pictures seconds after the page, and the offline edition holds them all.
 // Nobody should look at half a place: a veil hides it until it is complete, or for fifteen seconds at most.
 // The pictures themselves are kept: Safari throws away what it has fetched as soon as nothing holds it.
-const here = new Map()
+// Those in "here" are unpacked as well and can be shown at once. All of them unpacked would take 300 MB.
+const held = new Map(), here = new Set()
+let wanted = Promise.resolve()
+function fetchOne(url) {
+  if (!held.has(url)) {
+    const image = held.set(url, new Image).get(url)
+    image.onerror = () => held.delete(url)
+    image.src = url
+  }
+  return held.get(url)
+}
 const artOf = (els) => [...new Set(els.flatMap((el) =>
   [...getComputedStyle(el).backgroundImage.matchAll(/url\("(?!data:)(.+?)"\)/g)].map((m) => m[1])))].filter((url) => !here.has(url))
-const bring = (urls) => Promise.all(urls.map(async (url) => {
-  const image = new Image
-  image.src = url
-  await image.decode().catch(() => {}) // A place without its picture is still a place to play in.
-  here.set(url, image)
-}))
-function fetchAhead(...looks) {
-  if (!classic || navigator.connection?.saveData) return
+function bring(urls) {
+  const coming = Promise.all(urls.map(async (url) => {
+    await fetchOne(url).decode().catch(() => {}) // A place without its picture is still a place to play in.
+    here.add(url)
+  }))
+  wanted = Promise.all([wanted, coming])
+  return coming
+}
+function artFor(...looks) {
   const probes = looks.map((look) => Object.assign(document.createElement('i'), { className: look, hidden: true }))
   document.body.append(...probes)
-  const coming = bring(artOf(probes))
+  const urls = artOf(probes)
   for (const el of probes) el.remove()
-  return coming
+  return urls
+}
+function fetchAhead(...looks) {
+  if (classic && !navigator.connection?.saveData) return bring(artFor(...looks))
+}
+// In the end every picture is here: the strips of the panels, the covers, then all the rest, two at a time.
+// What somebody is waiting for goes first. On a slow line two others on their way would hold it up for seconds, so there only one is.
+async function fetchAll() {
+  const lake = getComputedStyle(document.documentElement).getPropertyValue('--lake')
+  const rest = [...document.querySelectorAll('style')].flatMap((el) => el.textContent.match(/art\/\w+\.\w+\?v=\w+/g) ?? [])
+    .filter((src) => !src.includes('/lake') || lake.includes(src)) // An upright screen has a lake of its own.
+  const queue = [...new Set([...['art/pets.webp', 'art/regions.webp', 'art/shelf.webp', 'art/tower.svg', ...artFor(...coverLooks), ...rest]
+    .map((src) => new URL(src, document.baseURI).href)])]
+  const lane = async (spare) => {
+    for (let url; (url = queue.shift());) {
+      for (let now; now !== wanted;) {
+        await (now = wanted)
+        await new Promise((done) => setTimeout(done)) // Whoever waited for that may want the next thing.
+      }
+      const image = fetchOne(url), start = performance.now()
+      if (!image.complete) await new Promise((done) => ['load', 'error'].forEach((type) => image.addEventListener(type, done)))
+      if (spare && performance.now() - start > 1500) return
+    }
+  }
+  await Promise.all([lane(), lane(true)])
 }
 // Covers and panels show a small blurred picture at once. All small ones come in one file, named like the large ones, which replace them on arrival.
 let small = {}, stock, sharp = Promise.resolve()
@@ -165,7 +202,7 @@ async function scout() {
   await fetchAhead(terrainsCSS[map], ...people.filter((o) => o.actor >= 0).map((o) => 'actor a' + o.actor))
 }
 async function veil(els, text, put) {
-  const missing = classic ? artOf(els) : []
+  const missing = classic ? artOf(els).filter((url) => !held.get(url)?.complete) : []
   if (!missing.length) return
   const el = document.createElement('div')
   el.className = 'veil'
@@ -980,7 +1017,7 @@ function refresh() {
     // The last place may still be on its way. Left here, its veil would cover this one and toast would wait for it forever.
     field.querySelector('.veil')?.remove()
     coming = veil([world, ...world.querySelectorAll('.actor')], '正在前往' + places[place], (el) => $('#hud').before(el))
-    void coming.then(scout)
+    void scout()
   }
 }
 function mapScreen() {
@@ -6676,7 +6713,7 @@ function command(cmd) {
       break
     case 'cover':
       cover(Number(arg))
-      if (arg<9) leaf(['isle','sky','city','marsh','terrace','cavern','rain','harbor','brocade'][arg],'actor a'+sprites[Number(arg)+2])
+      if (arg<9) leaf(coverLooks[arg],coverLooks[Number(arg)+9])
       if (location.protocol !== 'file:') history.replaceState(null, '', covers[Number(arg)])
       break
     case 'previewSand':
@@ -7625,13 +7662,11 @@ if (reachable && ['#cloud','#cloud-no'].includes(location.hash)) {
 // On an iPhone the icon on the home screen may keep a journey of its own, so an empty one is no reason for alarm.
 if (navigator.standalone && raw===null) toast('這裡還沒有旅程。在 Safari 玩過的話，先到那邊匯出備份，再從這裡的會員中心匯入。',12000)
 // The place where the journey goes on is fetched while a visitor reads the cover.
-// The small pictures follow, and the strips of the panels one by one until the journey begins.
+// The small pictures follow, then everything else.
 if (classic && !navigator.connection?.saveData) addEventListener('load', async () => {
   // An address that leads straight into a panel or a trial asks for other pictures.
-  const landing = !location.hash || covers.includes(location.hash)
-  if (landing) await fetchAhead('actor a0', 'actor a' + petId(), terrainsCSS[s.map])
+  if (!location.hash || covers.includes(location.hash)) await fetchAhead('actor a0', 'actor a' + petId(), terrainsCSS[s.map])
   await fetchSmall()
-  if (!landing) return
-  for (const strip of ['art/pets.webp', 'art/regions.webp', 'art/shelf.webp', 'art/tower.svg']) if (!play) await bring([strip])
+  await fetchAll()
 })
 requestAnimationFrame(tick)

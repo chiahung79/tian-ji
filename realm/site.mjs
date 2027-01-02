@@ -1,6 +1,6 @@
 // Static host rehearsal only. Each mount uses a fresh origin and a disposable browser profile.
 import assert from 'node:assert/strict'
-import { readFile, rm } from 'node:fs/promises'
+import { readFile, readdir, rm } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { join } from 'node:path'
@@ -69,16 +69,12 @@ const run=async(base)=>{
     assert.deepEqual(await size(head['og:image'].slice(home.length)),[head['og:image:width'],head['og:image:height']].map(Number))
     assert.deepEqual(await size(touch),[180,180])
     await page.setViewportSize({width:390,height:844})
-    const pictures=[], noted=r=>{ const art=new URL(r.url()).pathname.split('/art/')[1]; if (art) pictures.push(art) }
-    page.on('request',noted)
     await tap('sideShelf')
     const cards=page.locator('.sideShelf button')
     assert.equal(await cards.count(),10)
-    await page.waitForLoadState('networkidle')
-    page.off('request',noted)
-    // Ten full maps are four megabytes, far too much to pay on a phone for ten small cards.
-    // Strips of small pictures may still be on their way from before the tap.
-    assert.deepEqual(pictures.filter(name=>!['pets.webp','regions.webp','shelf.webp','tower.svg'].includes(name)),[])
+    // Ten full maps are four megabytes, far too much to wait for on a phone for ten small cards.
+    assert.deepEqual(await page.evaluate(()=>[...new Set([...document.querySelectorAll('dialog *')].flatMap(el=>[null,'::before','::after']
+      .flatMap(part=>[...getComputedStyle(el,part).backgroundImage.matchAll(/art\/(\w+)/g)].map(m=>m[1]))))]),['shelf'])
     assert.equal(new Set(await cards.evaluateAll(items=>items.map(b=>getComputedStyle(b,'::before').backgroundPosition))).size,10,'two cards show the same picture')
     assert.ok(await cards.evaluateAll(items=>items.every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth)))
     await page.keyboard.press('Escape')
@@ -243,7 +239,9 @@ const keeping=async()=>{
 // A slow connection brings the pictures seconds after the page. Here every picture waits until the test lets it through.
 const arriving=async()=>{
   const host=await serve(web,{proper:true,realmPolicy})
-  const open=async(save,path='',sparing=false)=>{
+  const everything=(await readdir(join(web,'art'))).filter(name=>!['lake.webp','icon.png','share.jpg'].includes(name))
+  // Most of these checks look at one picture at a time. There the pictures nobody waits for stay behind the first two of them.
+  const open=async(save,path='',sparing=false,rest=false)=>{
     const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}}), page=await context.newPage()
     const asked=[], held=new Map
     let gate=/^$/
@@ -253,6 +251,7 @@ const arriving=async()=>{
     await page.route('**/art/*',async route=>{
       const name=new URL(route.request().url()).pathname.split('/').pop()
       asked.push(name)
+      if (!rest && /^(pets|regions)\./.test(name)) return
       if (gate.test(name)) await new Promise(done=>held.set(name,done))
       await route.continue().catch(()=>{})
     })
@@ -466,8 +465,8 @@ const arriving=async()=>{
     await a.until('pets.webp')
     await a.close()
 
-    // The strips of small pictures come after the place where the journey goes on, and not once it has begun.
-    a=await open()
+    // The strips of small pictures come after the place where the journey goes on.
+    a=await open(null,'',false,true)
     a.hold(/village/)
     await a.go()
     await a.until('village.webp')
@@ -476,15 +475,53 @@ const arriving=async()=>{
     a.free('village.webp')
     for (const name of ['pets.webp','regions.webp','shelf.webp','tower.svg']) await a.until(name)
     await a.close()
-    a=await open()
+    // In the end every picture is here, the covers before the other places.
+    a=await open(null,'',false,true)
+    await a.go()
+    for (const name of everything) await a.until(name)
+    assert.ok(a.asked.indexOf('panda.webp')<a.asked.indexOf('kiln.webp'),'the covers are not first')
+    assert.deepEqual(a.asked.filter((name,i)=>a.asked.indexOf(name)!==i),[],'a picture is loaded twice')
+    await a.close()
+    // What somebody is waiting for goes before all that.
+    a=await open(null,'',false,true)
+    a.hold(/pets|regions|brocade|panda/)
+    await a.go()
+    await a.until('pets.webp')
+    await a.until('regions.webp')
+    await a.page.locator('.eyebrow button').nth(9).tap()
+    await a.until('brocade.webp')
+    await a.until('panda.webp')
+    a.free('pets.webp')
+    a.free('regions.webp')
+    await a.page.waitForTimeout(400)
+    assert.ok(!a.asked.includes('shelf.webp'),'the cover somebody has opened shares the line with pictures nobody waits for')
+    a.free('brocade.webp')
+    a.free('panda.webp')
+    await a.until('shelf.webp')
+    await a.close()
+    // On a slow line only one picture nobody waits for is on its way at a time.
+    a=await open(null,'',false,true)
+    a.hold(/pets|regions|shelf|tower|isle/)
+    await a.go()
+    await a.until('pets.webp')
+    await a.until('regions.webp')
+    await a.page.clock.runFor(2000)
+    a.free('pets.webp')
+    a.free('regions.webp')
+    await a.until('shelf.webp')
+    await a.page.waitForTimeout(300)
+    assert.ok(!a.asked.includes('tower.svg'),'two pictures nobody waits for share a slow line')
+    await a.close()
+    // So do the place somebody plays in and the next one on the road. The rest keeps coming during the game.
+    a=await open({...fresh(),started:true,mirror:true,fox:true},'',false,true)
     a.hold(/village/)
     await a.go()
     await a.page.locator('#start').tap()
     await a.until('village.webp')
     a.free('village.webp')
     await a.lifted('the village never shows')
-    await a.page.waitForTimeout(300)
-    assert.ok(!a.asked.includes('shelf.webp'),'the panels of the cover are fetched in the middle of the game')
+    for (const name of everything) await a.until(name)
+    assert.ok(a.asked.indexOf('grove.webp')<a.asked.indexOf('pets.webp'),'the forest waits for pictures of other places')
     await a.close()
     a=await open(null,'',true)
     await a.go()
@@ -500,7 +537,8 @@ const arriving=async()=>{
 // A picture is asked for once. Safari drops what it has fetched ahead unless the page holds on to it, and then the place stands empty after all.
 // On the next visit no browser even asks whether the picture has changed.
 const again=async()=>{
-  const sent=[], host=await serve(web,{proper:true,realmPolicy,spoil:file=>{ if (file.startsWith('/art/')) sent.push(file) }})
+  const sent=[], held=new Set, host=await serve(web,{proper:true,realmPolicy,spoil:file=>{ if (file.startsWith('/art/')) { sent.push(file); held.add(file) } }})
+  const everything=(await readdir(join(web,'art'))).filter(name=>!['lake.webp','icon.png','share.jpg'].includes(name))
   const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844}}), page=await context.newPage()
   page.setDefaultTimeout(8000)
   await page.addInitScript(([k,v])=>localStorage.setItem(k,v),[saveKey,JSON.stringify({...fresh(),started:true,mirror:true,fox:true,fire:true,thunder:true,companion:'fox',map:0,x:807,y:331})])
@@ -530,6 +568,7 @@ const again=async()=>{
     await page.evaluate(()=>document.querySelector('.poi[data-do="to.gate"]').click())
     for (let i=0;await page.locator('#place').innerText()!=='迴音林';i++) { assert.ok(i<80,'never arrives in the forest'); await page.waitForTimeout(50) }
     await page.waitForTimeout(500)
+    for (let i=0;everything.some(name=>!held.has('/art/'+name));i++) { assert.ok(i<200,'not every picture arrives'); await page.waitForTimeout(50) }
     return sent.splice(0)
   }
   try {
